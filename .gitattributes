@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.jpeg binary
 *.png binary
+# Les .ics de test gardent leurs fins de ligne CRLF, comme les vrais exports.
+*.ics -text
