@@ -1,4 +1,4 @@
-import type { Creneau, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
+import type { Alias, Creneau, EntreeJournal, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -45,6 +45,12 @@ export interface Etat {
   demo?: boolean;
   /** Préférences de journée, utilisées par « Placer pour moi ». */
   preferences?: Preferences;
+  /** Journal de révision, en ajout seul (ADR 0007) : l'état FSRS se recalcule en le rejouant. */
+  journal?: EntreeJournal[];
+  /** Cartes dont la question a été retouchée : ancien id → nouvel id (ajout seul). */
+  alias?: Alias;
+  /** Nouvelles cartes par jour (défaut 10). */
+  nouvellesParJour?: number;
 }
 
 /** Journée de travail par jour de la semaine (0 = dimanche), minutes depuis minuit ; `null` = jour sans travail. */
@@ -75,6 +81,8 @@ export type Action =
   /** Remplacer tâches et créneaux d'un coup (supprimer, laisser tomber, annuler). */
   | { type: "remplacer_taches"; taches: Tache[]; creneaux: Creneau[] }
   | { type: "preferences"; preferences: Preferences }
+  | { type: "reviser_carte"; entree: EntreeJournal }
+  | { type: "nouvelles_par_jour"; valeur: number }
   | { type: "creer_vue"; vue: Vue }
   | { type: "supprimer_vue"; id: Id }
   | { type: "creer_note"; note: NoteBrouillon }

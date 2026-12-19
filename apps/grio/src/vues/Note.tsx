@@ -3,7 +3,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { Link2 } from "lucide-react";
+import { CircleHelp, Link2 } from "lucide-react";
 import { questionsDe, titreDeNote } from "@grio/core";
 import { RangerDans } from "../composants/RangerDans";
 import { LienNote } from "../composants/LienNote";
@@ -43,7 +43,7 @@ function Editeur({ id, texte, changer, aller }: { id: string; texte: string; cha
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       Markdown,
-      Placeholder.configure({ placeholder: "Écris. Une ligne qui commence par « ? » devient une question de révision." }),
+      Placeholder.configure({ placeholder: "Écris. Une ligne qui commence par « ? » devient une carte de révision, la réponse en dessous." }),
       LienNote.configure({
         titreDe: (cible) => {
           const { index: ix } = courant.current;
@@ -95,6 +95,27 @@ function Editeur({ id, texte, changer, aller }: { id: string; texte: string; cha
     setLiaison({ de: from, a: to, requete: texteSel, position: { x: c.left, y: c.bottom + 6 } });
   };
 
+  /**
+   * Bouton « Question » (J9). Avec une sélection : une ligne « ? » est insérée au-dessus du
+   * paragraphe, qui reste en place et devient la réponse ; l'élève formule la question
+   * (effet de génération). Sans sélection : la ligne courante devient une question.
+   */
+  const question = () => {
+    if (!editeur) return;
+    const { $from, empty } = editeur.state.selection;
+    const bloc = $from.depth > 0 ? $from.before($from.depth) : 0;
+    const texteBloc = $from.parent.textContent;
+    if (empty || !texteBloc.trim()) {
+      if (texteBloc.startsWith("?")) return;
+      editeur.chain().focus().insertContentAt(bloc + 1, "? ").run();
+      return;
+    }
+    editeur.chain().focus()
+      .insertContentAt(bloc, { type: "paragraph", content: [{ type: "text", text: "? " }] })
+      .setTextSelection(bloc + 3)
+      .run();
+  };
+
   const inserer = (cible: string, titreConnu?: string) => {
     if (!editeur || !liaison) return;
     const titre = titreConnu ?? courant.current.index.titre(cible) ?? "";
@@ -109,6 +130,9 @@ function Editeur({ id, texte, changer, aller }: { id: string; texte: string; cha
       <div className="barre-editeur" role="toolbar" aria-label="Outils de la note">
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={lier} title="Sélectionne un mot puis « Lier », ou tape [[">
           <Link2 className="ico" />Lier
+        </button>
+        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={question} title="Sélectionne la réponse puis « Question » : écris la question au-dessus">
+          <CircleHelp className="ico" />Question
         </button>
       </div>
       <EditorContent editor={editeur} />

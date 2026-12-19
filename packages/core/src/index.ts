@@ -10,3 +10,5 @@ export * from "./ics.js";
 export * from "./rangement.js";
 export * from "./liens.js";
 export * from "./taches.js";
+export * from "./fsrs.js";
+export * from "./cartes.js";

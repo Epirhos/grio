@@ -6,9 +6,11 @@ import { Pastille, varCouleur } from "../composants/communs";
 import { dateLocale, dateLocaleDe, heureCourte, heureDecimale, jourLong } from "../donnees/temps";
 import type { Aller } from "../navigation";
 import { echeanceLisible, ouverte, TacheLigne } from "../composants/TacheLigne";
+import { useFileDuJour } from "./Reviser";
 
 export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => void }) {
   const { etat, envoyer } = useEtat();
+  const revision = useFileDuJour();
   const [seance, setSeance] = useState<null | "en_cours" | "fin">(null);
   const [texteReprise, setTexteReprise] = useState("");
   const aujourdhui = dateLocale();
@@ -93,6 +95,15 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
           </div>
         ) : <p className="vide">Rien à rendre cette semaine. <button className="btn discret" onClick={ajouter}>Ajouter une tâche</button></p>}
       </section>
+
+      {revision.file.length > 0 && (
+        <section className="bloc">
+          <button className="ligne bloc-reviser" onClick={() => aller({ nom: "reviser" })}>
+            <span className="titre"><b>Réviser</b> · {revision.file.length} carte{revision.file.length > 1 ? "s" : ""}</span>
+            <span className="fin">≈ {revision.minutes} min</span>
+          </button>
+        </section>
+      )}
 
       {ceSoir.length > 0 && (
         <section className="bloc">

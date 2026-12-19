@@ -33,7 +33,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
-| M1 | Je crée des cartes depuis une note et les révise (répétition espacée) | Sélection → carte ; file du jour ; FSRS | P0 |
+| M1 | Je crée des cartes depuis une note et les révise (répétition espacée) | Sélection → carte ; file du jour ; FSRS · fait (J9) | P0 |
 | M2 | « Reformule d'abord » : je résume avant de voir la comparaison | Après un cours : 3 phrases demandées, puis écarts signalés | P1 |
 
 ## Transverse

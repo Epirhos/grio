@@ -1,4 +1,4 @@
-import { appliquer } from "@grio/core";
+import { appliquer, cartesDe, rapprocher } from "@grio/core";
 /**
  * État de l'app : un réducteur React. La sauvegarde passe par `stockage.ts`
  * (coffre local dans l'app, localStorage dans un navigateur), 400 ms après
@@ -75,15 +75,22 @@ function reduire(etat: Etat, action: Action): Etat {
           return action.espaceId ? { ...reste, espaceId: action.espaceId } : reste;
         }),
       };
-    case "maj_note":
-      return {
-        ...etat,
-        notes: etat.notes.map((n) =>
-          n.id === action.id
-            ? { ...n, titre: action.titre ?? n.titre, texte: action.texte ?? n.texte, modifieLe: new Date().toISOString() }
-            : n,
-        ),
-      };
+    case "maj_note": {
+      const notes = etat.notes.map((n) =>
+        n.id === action.id
+          ? { ...n, titre: action.titre ?? n.titre, texte: action.texte ?? n.texte, modifieLe: new Date().toISOString() }
+          : n,
+      );
+      // Question retouchée : son historique de révision la suit (alias).
+      const note = notes.find((n) => n.id === action.id);
+      const journal = (etat.journal ?? []).filter((e) => e.noteId === action.id);
+      const ajouts = note && action.texte !== undefined && journal.length ? rapprocher(cartesDe(note), journal, etat.alias ?? {}) : {};
+      return { ...etat, notes, ...(Object.keys(ajouts).length ? { alias: { ...etat.alias, ...ajouts } } : {}) };
+    }
+    case "reviser_carte":
+      return { ...etat, journal: [...(etat.journal ?? []), action.entree] };
+    case "nouvelles_par_jour":
+      return { ...etat, nouvellesParJour: action.valeur };
     case "reprise":
       return { ...etat, reprise: action.texte };
     case "theme":
