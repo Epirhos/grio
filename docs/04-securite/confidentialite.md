@@ -29,10 +29,13 @@ Tout ce que tu écris dans Grio reste **sur ton appareil**. Grio n'a pas de comp
 - Pas de télémétrie ni de statistiques d'usage envoyées.
 - **Pas d'accès réseau pour tes données.** Un import `.ics` est un fichier que tu choisis. L'abonnement par lien, quand il arrivera, ne contactera que l'adresse que tu donnes.
 
-## Assistant IA (à venir, via MCP)
-- L'assistant ne voit que ce que tu autorises.
-- Toute écriture de l'assistant est une **proposition** que tu valides.
-- Les notes marquées privées ne lui sont jamais transmises.
+## Assistant IA (via MCP, désactivé par défaut)
+- Grio n'appelle aucune IA. Si tu l'actives (Réglages › Assistant IA), un assistant que tu as installé peut **lire** les cours que tu choisis, sans rien pouvoir modifier.
+- Ce qu'il lit part chez **son** fournisseur, selon les conditions de celui-ci (dont l'âge minimum) : Grio te le dit avant l'activation.
+- Les notes marquées « Privée » et les cours non partagés ne lui sont jamais transmis.
+- Chaque lecture est notée dans `acces-ia.jsonl`, dans ton coffre, visible et effaçable dans Grio, purgée après 30 jours.
+- Le mode examen coupe l'accès pendant une durée choisie.
+- Plus tard, toute écriture de l'assistant sera une **proposition** que tu valides.
 
 ## Élèves mineurs
 Grio ne collecte aucune donnée personnelle sur un serveur : il n'y a donc rien à autoriser pour un parent. Un parent ou un établissement peut vérifier ce qui est stocké en ouvrant simplement le dossier du coffre.

@@ -4,8 +4,21 @@
   "private": true,
   "type": "module",
   "description": "Serveur MCP sans état de Grio (local et distant).",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "dependencies": {
-    "@grio/core": "*"
+    "@grio/core": "*",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build": "esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/grio-mcp.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" && esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/lib.js --packages=external --alias:@grio/core=../core/src/index.ts"
+  },
+  "bin": {
+    "grio-mcp": "./dist/grio-mcp.js"
   }
 }

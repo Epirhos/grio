@@ -3,7 +3,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { CircleHelp, Link2 } from "lucide-react";
+import { CircleHelp, Link2, Lock, LockOpen } from "lucide-react";
 import { questionsDe, titreDeNote } from "@grio/core";
 import { RangerDans } from "../composants/RangerDans";
 import { LienNote } from "../composants/LienNote";
@@ -201,6 +201,11 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
       <p className="fil">
         <button onClick={() => aller({ nom: "classeur", onglet: e && estActivite(e) ? "activites" : "cours" })}>Classeur</button> /
         {e ? <button onClick={() => aller({ nom: "espace", id: e.id })}>{e.nom}</button> : <span> À ranger</span>}
+        <button className={`privee${n.privee ? " active" : ""}`} aria-pressed={!!n.privee}
+          title={n.privee ? "Privée : jamais transmise à un assistant IA" : "Marquer privée : jamais transmise à un assistant IA"}
+          onClick={() => envoyer({ type: "note_privee", id, privee: !n.privee })}>
+          {n.privee ? <Lock className="ico" /> : <LockOpen className="ico" />}{n.privee ? "Privée" : "Rendre privée"}
+        </button>
       </p>
       <RangerDans note={n} />
       <input className="titre-note" value={n.titre} placeholder="Titre (facultatif)" aria-label="Titre de la note" onChange={(ev) => envoyer({ type: "maj_note", id, titre: ev.target.value })} />

@@ -1,10 +1,11 @@
 /**
  * Réglages, volontairement courts : la journée de travail (utilisée par « Placer pour moi »)
- * et le thème. Chaque jour a ses heures ; un jour peut être sans travail.
+ * le thème et l'accès d'un assistant IA (lecture seule, désactivé par défaut). Chaque jour a ses heures ; un jour peut être sans travail.
  */
 import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { PREFERENCES_PAR_DEFAUT, type Preferences } from "../etat/types";
+import { AssistantIA } from "./AssistantIA";
 
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const ordre = [1, 2, 3, 4, 5, 6, 0];
@@ -56,6 +57,9 @@ export function Reglages({ fermer }: { fermer: () => void }) {
           <button aria-pressed={etat.theme === "light"} onClick={() => envoyer({ type: "theme", theme: "light" })}>Clair</button>
           <button aria-pressed={etat.theme === "dark"} onClick={() => envoyer({ type: "theme", theme: "dark" })}>Sombre</button>
         </div>
+
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Assistant IA</span>
+        <AssistantIA />
       </div>
     </div>
   );

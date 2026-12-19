@@ -87,6 +87,14 @@ function reduire(etat: Etat, action: Action): Etat {
       const ajouts = note && action.texte !== undefined && journal.length ? rapprocher(cartesDe(note), journal, etat.alias ?? {}) : {};
       return { ...etat, notes, ...(Object.keys(ajouts).length ? { alias: { ...etat.alias, ...ajouts } } : {}) };
     }
+    case "note_privee":
+      return { ...etat, notes: etat.notes.map((n) => {
+        if (n.id !== action.id) return n;
+        const { privee: _p, ...reste } = n;
+        return action.privee ? { ...reste, privee: true } : reste;
+      }) };
+    case "reglages_ia":
+      return { ...etat, ia: action.ia };
     case "reviser_carte":
       return { ...etat, journal: [...(etat.journal ?? []), action.entree] };
     case "nouvelles_par_jour":

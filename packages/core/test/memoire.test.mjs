@@ -96,3 +96,11 @@ test("entrelacer les cours, durée médiane, jour qui commence à 4 h", () => {
   assert.equal(debutJourRevision(nuit).getDate(), 11);
   assert.equal(debutJourRevision(new Date(2027, 0, 12, 9)).getHours(), 4);
 });
+
+import { noteVersFichier, fichierVersNote } from "../dist/index.js";
+test("note privée : l'en-tête garde le drapeau", () => {
+  const f = noteVersFichier({ id: "a1", titre: "Journal", texte: "x", modifieLe: t0, privee: true });
+  assert.match(f, /\nprivee: true\n/);
+  assert.equal(fichierVersNote(f, "z").privee, true);
+  assert.equal(fichierVersNote(noteVersFichier({ id: "a2", titre: "t", texte: "x", modifieLe: t0 }), "z").privee, undefined);
+});

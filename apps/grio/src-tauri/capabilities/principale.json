@@ -1,13 +1,18 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "principale",
-  "description": "Droits de la fenêtre principale : cœur Tauri et les quatre commandes du coffre, rien d'autre.",
-  "windows": ["principale"],
+  "description": "Droits de la fenêtre principale : cœur Tauri, les quatre commandes du coffre et les trois de l'assistant IA (journal, effacement, chemin du serveur), rien d'autre.",
+  "windows": [
+    "principale"
+  ],
   "permissions": [
     "core:default",
     "allow-charger-coffre",
     "allow-enregistrer-etat",
     "allow-enregistrer-note",
-    "allow-supprimer-note"
+    "allow-supprimer-note",
+    "allow-journal-ia",
+    "allow-effacer-journal-ia",
+    "allow-infos-mcp"
   ]
 }

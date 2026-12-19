@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-infos-mcp"
+description = "Enables the infos_mcp command without any pre-configured scope."
+commands.allow = ["infos_mcp"]
+
+[[permission]]
+identifier = "deny-infos-mcp"
+description = "Denies the infos_mcp command without any pre-configured scope."
+commands.deny = ["infos_mcp"]

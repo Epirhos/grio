@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-journal-ia"
+description = "Enables the journal_ia command without any pre-configured scope."
+commands.allow = ["journal_ia"]
+
+[[permission]]
+identifier = "deny-journal-ia"
+description = "Denies the journal_ia command without any pre-configured scope."
+commands.deny = ["journal_ia"]

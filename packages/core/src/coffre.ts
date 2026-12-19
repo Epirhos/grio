@@ -26,6 +26,8 @@ export interface NoteCoffre {
   creeLe?: IsoDateTime;
   /** Créneau pendant lequel la note a été prise : garde le contexte (quand, quel cours). */
   creneauId?: Id;
+  /** Note privée : jamais transmise à un assistant IA (ADR 0008). */
+  privee?: boolean;
 }
 
 /** Identifiant sûr pour un nom de fichier : lettres, chiffres, tiret, 1 à 64 caractères. */
@@ -42,6 +44,7 @@ export function noteVersFichier(n: NoteCoffre): string {
     `modifie: ${n.modifieLe}`,
     ...(n.creeLe ? [`cree: ${n.creeLe}`] : []),
     ...(n.creneauId ? [`creneau: ${JSON.stringify(n.creneauId)}`] : []),
+    ...(n.privee ? ["privee: true"] : []),
     "---",
     n.texte,
   ].join("\n");
@@ -88,6 +91,7 @@ export function fichierVersNote(contenu: string, idParDefaut: Id, espaceParDefau
     modifieLe: lire("modifie") ?? new Date(0).toISOString(),
     ...(lire("cree") ? { creeLe: lire("cree") as string } : {}),
     ...(lire("creneau") ? { creneauId: lire("creneau") as string } : {}),
+    ...(lire("privee") === "true" ? { privee: true } : {}),
   };
 }
 

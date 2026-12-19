@@ -25,6 +25,8 @@ export interface NoteBrouillon {
   creeLe?: IsoDateTime;
   /** Créneau en cours quand la note a été prise. */
   creneauId?: Id;
+  /** Privée : jamais transmise à un assistant IA. */
+  privee?: boolean;
   /** Cours seulement proposé par Grio (créneau en cours), pas encore choisi par l'élève. Non écrit sur le disque. */
   propose?: boolean;
 }
@@ -51,6 +53,18 @@ export interface Etat {
   alias?: Alias;
   /** Nouvelles cartes par jour (défaut 10). */
   nouvellesParJour?: number;
+  /** Assistant IA (ADR 0008) : lu par le serveur MCP à chaque appel. Absent = désactivé. */
+  ia?: ReglagesIA;
+}
+
+export interface ReglagesIA {
+  actif: boolean;
+  /** « tous » ou les ids des cours partagés. */
+  cours: "tous" | Id[];
+  /** Mode examen : accès coupé jusqu'à cette date. */
+  examenJusqua?: IsoDateTime;
+  /** Date de lecture de l'écran d'information. */
+  accepteLe?: IsoDateTime;
 }
 
 /** Journée de travail par jour de la semaine (0 = dimanche), minutes depuis minuit ; `null` = jour sans travail. */
@@ -88,6 +102,8 @@ export type Action =
   | { type: "creer_note"; note: NoteBrouillon }
   | { type: "supprimer_note"; id: Id }
   | { type: "maj_note"; id: Id; titre?: string; texte?: string }
+  | { type: "note_privee"; id: Id; privee: boolean }
+  | { type: "reglages_ia"; ia: ReglagesIA }
   /** Modification réversible du Planning (voir `Changement` dans @grio/core). */
   | { type: "changer_creneaux"; changement: Changement }
   /** Ranger une note : `null` = la remettre « À ranger ». */

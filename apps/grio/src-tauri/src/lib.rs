@@ -5,6 +5,7 @@
 //! explicitement dans `capabilities/principale.json`.
 
 mod coffre;
+mod ia;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -13,7 +14,10 @@ pub fn run() {
             coffre::charger_coffre,
             coffre::enregistrer_etat,
             coffre::enregistrer_note,
-            coffre::supprimer_note
+            coffre::supprimer_note,
+            ia::journal_ia,
+            ia::effacer_journal_ia,
+            ia::infos_mcp
         ])
         .run(tauri::generate_context!())
         .expect("Grio n'a pas pu démarrer");

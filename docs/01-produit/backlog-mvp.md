@@ -40,7 +40,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
-| X1 | Mon assistant IA lit mes cours via MCP (lecture seule) | 5 outils de lecture fonctionnels depuis Claude Desktop | P0 |
+| X1 | Mon assistant IA lit mes cours via MCP (lecture seule) | 5 outils de lecture fonctionnels depuis Claude Desktop · fait (J10 : 7 outils, fermé par défaut) | P0 |
 | X2 | Mode focus avec parking des idées | Minuteur + touche « parking » ; fin de bloc → trier les idées | P1 |
 | X3 | Fonctionne sur Windows, macOS, Linux, Android, iOS, tablette | Build et lancement OK sur chaque plateforme | P0 |
 | X4 | Fonctionne hors-ligne | Toutes les fonctions MVP sans réseau | P0 |
