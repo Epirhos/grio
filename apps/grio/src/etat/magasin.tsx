@@ -4,7 +4,7 @@
  * la dernière modification, et immédiatement quand la fenêtre se ferme.
  */
 import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
-import { etatDeDemo } from "../donnees/demo";
+import { etatVide } from "../donnees/demo";
 import { charger, enregistrer } from "./stockage";
 import type { Action, Etat } from "./types";
 
@@ -23,6 +23,19 @@ function reduire(etat: Etat, action: Action): Etat {
         ...etat,
         espaces: [...etat.espaces, ...action.espaces],
         creneaux: [...etat.creneaux.filter((c) => c.sourceId !== action.sourceId), ...action.creneaux],
+      };
+    case "creer_espace":
+      return { ...etat, espaces: [...etat.espaces, action.espace] };
+    case "maj_espace":
+      return { ...etat, espaces: etat.espaces.map((e) => (e.id === action.id ? { ...e, ...action.modif } : e)) };
+    case "remplacer_espace":
+      return { ...etat, espaces: etat.espaces.map((e) => (e.id === action.espace.id ? action.espace : e)) };
+    case "supprimer_espace":
+      // Seulement pour un espace vide (vérifié par l'interface) ; on nettoie aussi les vues.
+      return {
+        ...etat,
+        espaces: etat.espaces.filter((e) => e.id !== action.id),
+        vues: etat.vues.map((v) => ({ ...v, espaceIds: v.espaceIds.filter((x) => x !== action.id) })),
       };
     case "creer_tache":
       return { ...etat, taches: [action.tache, ...etat.taches] };
@@ -61,8 +74,8 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   const [erreur, setErreur] = useState("");
   useEffect(() => {
     charger()
-      .then((e) => setInitial(e ?? etatDeDemo()))
-      .catch((err: unknown) => { setErreur(String(err)); setInitial(etatDeDemo()); });
+      .then((e) => setInitial(e ?? etatVide()))
+      .catch((err: unknown) => { setErreur(String(err)); setInitial(etatVide()); });
   }, []);
   if (!initial) return null;
   return <Magasin initial={initial} erreur={erreur}>{children}</Magasin>;
@@ -92,7 +105,7 @@ function Magasin({ initial, erreur, children }: { initial: Etat; erreur: string;
   useEffect(() => { if (erreur) console.error("Coffre illisible, données de démonstration chargées :", erreur); }, [erreur]);
   return (
     <Contexte.Provider value={{ etat, envoyer }}>
-      {erreur && <div className="alerte" role="alert">Ton coffre n'a pas pu être lu. Grio affiche une démonstration et n'écrit rien : tes fichiers restent intacts.</div>}
+      {erreur && <div className="alerte" role="alert">Ton coffre n'a pas pu être lu. Grio n'écrit rien : tes fichiers restent intacts.</div>}
       {children}
     </Contexte.Provider>
   );

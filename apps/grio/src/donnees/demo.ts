@@ -1,6 +1,6 @@
 /**
- * Données de démonstration, calées sur la semaine en cours pour que le Planning
- * ne soit jamais vide au premier lancement. Remplacées par l'import `.ics` au jalon J3.
+ * Données de démonstration, calées sur la semaine en cours. Chargées seulement
+ * sur demande (« Voir une démonstration ») : le premier lancement est vide.
  */
 import { ajouterJours, type Creneau, type Espace, type TypeCreneau } from "@grio/core";
 import type { Etat } from "../etat/types";
@@ -45,6 +45,7 @@ export function etatDeDemo(): Etat {
   });
   return {
     version: 1,
+    demo: true,
     espaces: ESPACES,
     creneaux,
     taches: [
@@ -58,6 +59,14 @@ export function etatDeDemo(): Etat {
     ],
     vacances: [ajouterJours(lundi, 28), ajouterJours(lundi, 35)],
     reprise: "",
+    theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+  };
+}
+
+/** Premier lancement : rien de pré-rempli, l'élève crée ses cours et activités. */
+export function etatVide(): Etat {
+  return {
+    version: 1, espaces: [], creneaux: [], taches: [], vues: [], notes: [], vacances: [], reprise: "",
     theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   };
 }

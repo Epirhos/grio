@@ -10,22 +10,25 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J0 | Préparation | Dossier organisé, design system, ADR, prototype HTML | — | ✅ 19 déc. 2026 |
 | J1 | Squelette | App Tauri 2, tokens, coquille Large/Compact, Aujourd'hui, Classeur (Cours · Activités), Planning (vues, Répéter, créneaux), Réviser (questions « ? »), notes en texte brut | X3, C1, C1b | ✅ 19 déc. 2026 (fenêtre Windows à valider sur ta machine) |
 | J2 | Coffre + notes | Coffre Markdown, éditeur TipTap (LaTeX, code, tableaux), liste des notes | N1, N2, X5 | Notes écrites et relues après redémarrage · **fait le 19 déc. 2026** (ADR 0005). LaTeX et tableaux reportés |
-| J3 | Agenda | Import `.ics` (export CESI / Moodle), vue semaine (réf. 01) et frise du jour (réf. 02) | T1, T2 | Ton vrai emploi du temps affiché · **import de fichier fait le 19 déc. 2026** ; à valider avec ton export réel ; abonnement par URL à venir |
-| J4 | Capture contextuelle | Note rattachée au créneau courant, arborescence cursus | N3 | Note prise en cours → bien rangée |
-| J5 | Tâches (saisie en une ligne et placement : avancés, faits le 19 déc.) | Arbre de tâches, échéances, % ; saisie naturelle simple | K1, K2, K3 | Tes CER suivis dans Grio |
-| J6 | Mémoire | Cartes + FSRS + file du jour | M1 | 1 révision par jour pendant 1 semaine |
-| J7 | MCP lecture | Serveur MCP local branché sur Claude Desktop | X1 | « Qu'ai-je à rendre cette semaine ? » répond juste |
-| J8 | Mobile | Build Android (téléphone + tablette), puis iOS via Mac/CI | X3 | Grio sur ton téléphone |
-| J9 | Lexique, focus, reformule | N4, N5, X2, M2 | — | MVP complet |
+| J3 | Agenda | Import `.ics` (export CESI / Moodle), vue semaine (réf. 01) et frise du jour (réf. 02) | T1, T2 | **Import de fichier fait le 19 déc. 2026**, optionnel : pas d'export disponible, l'emploi du temps se saisit à la main (J6) |
+| J4 | Mes cours et activités | Premier lancement vide (démo sur demande) ; créer, renommer, recolorer, archiver un cours ou une activité | E1, E2 | Tes vrais cours et activités créés en moins de 2 min · **fait le 19 déc. 2026** ([cours-et-activites.md](../02-design/cours-et-activites.md)) |
+| J5 | Note en 2 clics | « Nouvelle note » = action principale (barre latérale, « + » téléphone, Ctrl N) ; puce de cours proposée (en cours → dernier/prochain → « À ranger »), changée d'un geste ; fin du rattachement imposé | N3, N3b | Note dans un cours qui n'a pas lieu maintenant en ≤ 2 clics, PC et téléphone |
+| J6 | Planning à la main | Copier / coller / dupliquer / déplacer des créneaux ; coller une semaine sur une autre ; Ctrl C / Ctrl V, appui long et stylet | C10 | Emploi du temps du semestre saisi à la main en < 10 min |
+| J7 | Toutes les notes et leurs liens | Écran « Notes » : toutes les notes (filtre par cours, recherche) ; liens `[[note]]` entre notes, rétroliens, carte des liens mettant en évidence les notes reliées | N6, N7 | Retrouver une note et voir ce qui y renvoie en 1 écran |
+| J8 | Tâches (suite) | Sous-tâches, avancement, préférences de journée (saisie en une ligne et placement : faits le 19 déc.) | K1, K2, K3 | Tes CER suivis dans Grio |
+| J9 | Mémoire | Cartes + FSRS + file du jour | M1 | 1 révision par jour pendant 1 semaine |
+| J10 | MCP lecture | Serveur MCP local branché sur Claude Desktop | X1 | « Qu'ai-je à rendre cette semaine ? » répond juste |
+| J11 | Mobile | Build Android (téléphone + tablette), puis iOS via Mac/CI | X3 | Grio sur ton téléphone |
+| J12 | Lexique, focus, reformule | N4, N5, X2, M2 | — | MVP complet |
 
-## Prochaine action concrète (J1)
+Ordre revu le 19 déc. 2026 après tes retours :
+- les cours par défaut n'étaient qu'une démonstration ;
+- la note de cours est l'action principale ;
+- une note était rattachée à un cours au hasard ;
+- copier-coller dans le Planning ;
+- pas d'export `.ics` disponible ;
+- toutes les notes et leurs liens dans un écran dédié.
 
-```bash
-# depuis la racine du dépôt
-npm install
-npm create tauri-app@latest apps/grio -- --template react-ts --manager npm
-# puis brancher packages/ui (tokens) et packages/core dans apps/grio
-npm run tauri dev -w apps/grio
-```
+## Prochaine action
 
-Vérifier avant : Visual Studio Build Tools (charge de travail « Développement Desktop C++ »).
+J5 : la note en 2 clics.

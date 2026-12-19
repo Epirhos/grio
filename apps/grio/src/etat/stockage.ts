@@ -20,8 +20,13 @@ interface Coffre {
 
 /** Ajoute les champs apparus depuis la création des données (migration douce). */
 export function normaliser(e: Etat): Etat {
-  return { ...e, taches: e.taches ?? [], notes: e.notes ?? [], vues: e.vues ?? [] };
+  const n = { ...e, taches: e.taches ?? [], notes: e.notes ?? [], vues: e.vues ?? [] };
+  // Données créées avant le drapeau « demo » : reconnues à leurs espaces de démonstration.
+  if (n.demo === undefined && n.espaces.length > 0 && n.espaces.every((x) => IDS_DEMO.has(x.id))) n.demo = true;
+  return n;
 }
+
+const IDS_DEMO = new Set(["cyber", "gl", "maths", "anglais", "reseaux", "basket", "ecriture", "travail"]);
 
 /** Empreinte de chaque note déjà écrite : on n'écrit que ce qui a changé. */
 const ecrites = new Map<string, string>();

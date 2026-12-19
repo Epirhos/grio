@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { BookOpen, CalendarDays, Layers, Moon, Plus, Sun, SunMedium, ChevronRight } from "lucide-react";
+import { BookOpen, CalendarDays, Layers, Moon, Plus, Sun, SunMedium } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
+import { etatVide } from "../donnees/demo";
+import { useState } from "react";
 import type { Aller, Route } from "../navigation";
 import { Marque, Pastille } from "./communs";
 
@@ -21,7 +23,8 @@ function rubrique(r: Route): string {
   return r.nom === "espace" || r.nom === "note" ? "classeur" : r.nom;
 }
 
-export function Coquille({ route, aller, ajouter, children }: { route: Route; aller: Aller; ajouter: () => void; children: ReactNode }) {
+export function Coquille({ route, aller, ajouter, nouvelEspace, children }: { route: Route; aller: Aller; ajouter: () => void; nouvelEspace: (genre: "cours" | "activite") => void; children: ReactNode }) {
+  const [quitterDemo, setQuitterDemo] = useState(false);
   const { etat, envoyer } = useEtat();
   const actifs = etat.espaces.filter((e) => !e.archive);
   const matieres = actifs.filter((e) => !estActivite(e));
@@ -49,11 +52,15 @@ export function Coquille({ route, aller, ajouter, children }: { route: Route; al
             </button>
           ))}
         </nav>
-        <p className="etiquette groupe">Matières</p>
+        <div className="etiquette groupe">
+          <button onClick={() => aller({ nom: "classeur", onglet: "cours" })}>Cours</button>
+          <button className="ajout-groupe" onClick={() => nouvelEspace("cours")} aria-label="Nouveau cours"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>
+        </div>
         <nav className="nav">{matieres.map(lien)}</nav>
-        <button className="etiquette groupe" onClick={() => aller({ nom: "classeur", onglet: "activites" })}>
-          Activités <ChevronRight className="ico" style={{ width: 14, height: 14 }} />
-        </button>
+        <div className="etiquette groupe">
+          <button onClick={() => aller({ nom: "classeur", onglet: "activites" })}>Activités</button>
+          <button className="ajout-groupe" onClick={() => nouvelEspace("activite")} aria-label="Nouvelle activité"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>
+        </div>
         <nav className="nav">{activites.map(lien)}</nav>
         <div className="pied">
           <button className="btn discret" onClick={() => envoyer({ type: "theme", theme: etat.theme === "dark" ? "light" : "dark" })}>
@@ -63,7 +70,21 @@ export function Coquille({ route, aller, ajouter, children }: { route: Route; al
         </div>
       </aside>
 
-      <main className="principal-zone">{children}</main>
+      <main className="principal-zone">
+        {etat.demo && (
+          <div className="bandeau-demo" role="note">
+            Démonstration : ces cours et activités sont des exemples.
+            {quitterDemo ? (
+              <>
+                <span>Tout effacer et commencer avec les tiens ?</span>
+                <button className="btn" onClick={() => { setQuitterDemo(false); envoyer({ type: "reinitialiser", etat: { ...etatVide(), theme: etat.theme } }); aller({ nom: "aujourdhui" }); }}>Oui, repartir de zéro</button>
+                <button className="btn discret" onClick={() => setQuitterDemo(false)}>Non</button>
+              </>
+            ) : <button className="btn" onClick={() => setQuitterDemo(true)}>Commencer avec mes cours</button>}
+          </div>
+        )}
+        {children}
+      </main>
 
       <nav className="onglets" aria-label="Onglets">
         {PRINCIPALES.slice(0, 2).map(({ nom, libelle, Icone }) => (

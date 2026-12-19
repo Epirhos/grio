@@ -33,6 +33,8 @@ export interface Etat {
   /** Phrase « où tu en étais », écrite à la fin d'une séance. */
   reprise: string;
   theme: "light" | "dark";
+  /** Données de démonstration : un bandeau propose de repartir de zéro. */
+  demo?: boolean;
 }
 
 export type Action =
@@ -41,6 +43,10 @@ export type Action =
   | { type: "supprimer_creneau"; id: Id }
   /** Remplace tous les créneaux d'une source importée (réimport sans doublons). */
   | { type: "importer_creneaux"; sourceId: Id; creneaux: Creneau[]; espaces: Espace[] }
+  | { type: "creer_espace"; espace: Espace }
+  | { type: "maj_espace"; id: Id; modif: Partial<Omit<Espace, "id">> }
+  | { type: "remplacer_espace"; espace: Espace }
+  | { type: "supprimer_espace"; id: Id }
   | { type: "creer_tache"; tache: Tache }
   | { type: "etat_tache"; id: Id; etat: EtatTache }
   | { type: "creer_vue"; vue: Vue }
@@ -54,3 +60,13 @@ export type Action =
 
 /** Une matière s'affiche avec un point plein, une activité avec un anneau. */
 export const estActivite = (e: Pick<Espace, "type">) => e.type !== "matiere";
+
+/**
+ * Couleur pour un nouvel espace : la moins utilisée parmi ceux du même genre
+ * (cours ou activité), puis parmi tous, pour se distinguer d'un coup d'œil.
+ */
+export function couleurLibre(espaces: Pick<Espace, "type" | "couleur" | "archive">[], activite: boolean): CleCouleur {
+  const actifs = espaces.filter((e) => !e.archive);
+  const usage = (c: string, memeGenre: boolean) => actifs.filter((e) => e.couleur === c && (!memeGenre || estActivite(e) === activite)).length;
+  return [...COULEURS].sort((x, y) => usage(x, true) - usage(y, true) || usage(x, false) - usage(y, false))[0] ?? "blue";
+}

@@ -6,7 +6,7 @@
 import { useMemo, useRef, useState } from "react";
 import { devinerEspace, lireIcs, type CalendrierIcs, type Espace } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
-import { COULEURS, estActivite } from "../etat/types";
+import { couleurLibre, estActivite } from "../etat/types";
 import { dateLocaleDe, decalageLocal, jourCourt } from "../donnees/temps";
 import { Pastille } from "./communs";
 import { annoncer } from "./Annonce";
@@ -82,10 +82,7 @@ function DialogueImport({ cal, fichier, fermer, importe }: { cal: CalendrierIcs;
       const c = choix[t] ?? "";
       if (c === NOUVEAU) {
         // La couleur la moins utilisée, pour distinguer le nouvel espace d'un coup d'œil.
-        // D'abord parmi les matières (pastille pleine), puis tous espaces confondus.
-        const tous = [...actifs, ...nouveaux];
-        const usage = (c: string, matieresSeules: boolean) => tous.filter((x) => x.couleur === c && (!matieresSeules || !estActivite(x))).length;
-        const couleur = [...COULEURS].sort((x, y) => usage(x, true) - usage(y, true) || usage(x, false) - usage(y, false))[0] ?? "blue";
+        const couleur = couleurLibre([...actifs, ...nouveaux], false);
         const e: Espace = { id: nouvelId(), nom: t, type: "matiere", couleur };
         nouveaux.push(e);
         espacePour.set(t, e.id);

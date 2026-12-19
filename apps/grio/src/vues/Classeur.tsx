@@ -4,6 +4,7 @@ import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import { dateLocaleDe, dureeMinutes, joursDeLaSemaine, lundiCourant } from "../donnees/temps";
 import type { Aller } from "../navigation";
+import { Plus } from "lucide-react";
 
 const UNITES = { minutes: "min", seances: "séances", mots: "mots", publications: "publications" } as const;
 
@@ -16,13 +17,17 @@ export function avancementHebdo(espace: Espace, creneaux: ReturnType<typeof useE
   return { fait, total: espace.objectif.valeur, unite: UNITES[espace.objectif.unite] };
 }
 
-export function Classeur({ onglet, aller }: { onglet: "cours" | "activites"; aller: Aller }) {
+export function Classeur({ onglet, aller, nouvelEspace }: { onglet: "cours" | "activites"; aller: Aller; nouvelEspace: (genre: "cours" | "activite") => void }) {
   const { etat } = useEtat();
   const liste = etat.espaces.filter((e) => !e.archive && (onglet === "activites") === estActivite(e));
+  const archives = etat.espaces.filter((e) => e.archive && (onglet === "activites") === estActivite(e));
 
   return (
     <div className="page">
-      <h1>Classeur</h1>
+      <div className="entete">
+        <h1>Classeur</h1>
+        <div className="droite"><button className="btn" onClick={() => nouvelEspace(onglet === "activites" ? "activite" : "cours")}><Plus className="ico" />{onglet === "activites" ? "Nouvelle activité" : "Nouveau cours"}</button></div>
+      </div>
       <div className="segments" role="group" aria-label="Intercalaires">
         <button aria-pressed={onglet === "cours"} onClick={() => aller({ nom: "classeur", onglet: "cours" })}><Pastille espace={{ type: "matiere", couleur: "blue" }} />Cours</button>
         <button aria-pressed={onglet === "activites"} onClick={() => aller({ nom: "classeur", onglet: "activites" })}><Pastille espace={{ type: "sport", couleur: "rose" }} />Activités</button>
@@ -39,6 +44,7 @@ export function Classeur({ onglet, aller }: { onglet: "cours" | "activites"; all
                 </button>
               );
             })}
+            {liste.length === 0 && <p className="vide">Aucun cours. « Nouveau cours » en crée un.</p>}
           </div>
         ) : (
           <>
@@ -59,6 +65,19 @@ export function Classeur({ onglet, aller }: { onglet: "cours" | "activites"; all
           </>
         )}
       </section>
+
+      {archives.length > 0 && (
+        <section className="bloc">
+          <span className="etiquette">Archivés · masqués, rien n'est perdu</span>
+          <div className="lignes">
+            {archives.map((e) => (
+              <button key={e.id} className="ligne" style={{ color: "var(--text-2)" }} onClick={() => aller({ nom: "espace", id: e.id })}>
+                <Pastille espace={e} />{e.nom}<span className="fin">Ouvrir</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
