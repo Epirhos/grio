@@ -6,6 +6,10 @@ import { Coquille } from "./composants/Coquille";
 import { noteVide, suggererRangement } from "@grio/core";
 import { nouvelId, useEtat } from "./etat/magasin";
 import { ChoixNote } from "./composants/ChoixNote";
+import { FicheTache } from "./composants/FicheTache";
+import { Reglages } from "./composants/Reglages";
+import { FicheContexte } from "./etat/fiche";
+import { Taches } from "./vues/Taches";
 import type { Route } from "./navigation";
 import { Aujourdhui } from "./vues/Aujourdhui";
 import { Classeur } from "./vues/Classeur";
@@ -21,6 +25,13 @@ export function App() {
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);
   const [recherche, setRecherche] = useState(false);
+  const [ficheId, setFicheId] = useState<string | null>(null);
+  const [reglages, setReglages] = useState(false);
+  useEffect(() => {
+    const ouvrir = () => setReglages(true);
+    window.addEventListener("grio:reglages", ouvrir);
+    return () => window.removeEventListener("grio:reglages", ouvrir);
+  }, []);
   const nouvelleNoteRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -82,13 +93,18 @@ export function App() {
     case "planning": contenu = <Planning />; break;
     case "reviser": contenu = <Reviser aller={aller} />; break;
     case "espace": contenu = <VueEspace id={route.id} aller={aller} nouvelleNote={nouvelleNote} />; break;
+    case "taches": contenu = <Taches ajouter={() => setSaisie(true)} />; break;
     case "note": contenu = <Suspense fallback={null}><VueNote id={route.id} aller={aller} /></Suspense>; break;
   }
 
   return (
     <>
+      <FicheContexte.Provider value={setFicheId}>
       <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>
       {saisie && <SaisieRapide fermer={() => setSaisie(false)} nouvelleNote={() => nouvelleNote()} />}
+      {ficheId && <FicheTache key={ficheId} id={ficheId} fermer={() => setFicheId(null)} aller={aller} />}
+      {reglages && <Reglages fermer={() => setReglages(false)} />}
+      </FicheContexte.Provider>
       {recherche && <ChoixNote etiquette="Retrouver une note" choisir={(id) => { setRecherche(false); aller({ nom: "note", id }); }} fermer={() => setRecherche(false)} />}
       <Annonce />
     </>

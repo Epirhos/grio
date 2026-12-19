@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Copy, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
   ajouterJours, changement, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
-  filtrerParVue, lundiDe, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
+  filtrerParVue, lundiDe, pasAvant, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
   type Changement, type Creneau, type PressePapier, type Vue,
 } from "@grio/core";
 import { useGlisser, useHistorique, type Depot } from "./editionPlanning";
 import { nouvelId, useEtat } from "../etat/magasin";
-import { estActivite } from "../etat/types";
+import { estActivite, PREFERENCES_PAR_DEFAUT } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import { BoutonImport } from "../composants/ImportIcs";
 import { enHeures, minutesPlanifiees, ouverte, TacheLigne } from "../composants/TacheLigne";
@@ -148,7 +148,7 @@ export function Planning() {
 
   const besoin = (t: { dureeEstimee?: number }) => t.dureeEstimee ?? 60;
   const aPlanifier = etat.taches
-    .filter((t) => ouverte(t) && minutesPlanifiees(t.id, etat.creneaux) < besoin(t))
+    .filter((t) => !t.parentId && ouverte(t) && minutesPlanifiees(t.id, etat.creneaux) < besoin(t))
     .sort((a, b) => (a.echeance ?? "9999").localeCompare(b.echeance ?? "9999"));
 
   const proposer = (tacheId: string) => {
@@ -156,8 +156,13 @@ export function Planning() {
     if (!t) return;
     const maintenant = new Date();
     const reste = besoin(t) - minutesPlanifiees(t.id, etat.creneaux);
+    // Préférences de journée + jamais avant la fin estimée des tâches dont elle dépend.
+    const prefs = etat.preferences ?? PREFERENCES_PAR_DEFAUT;
+    const apres = pasAvant(etat.taches, etat.creneaux, t);
     const r = placerTache({ ...t, dureeEstimee: reste }, etat.creneaux, {
       maintenant: { date: dateLocale(maintenant), heure: heureCourte(maintenant.toISOString()) }, decalage: decalageLocal, nouvelId,
+      journees: prefs.journees, ...(prefs.pause ? { pause: prefs.pause } : {}),
+      ...(apres && Date.parse(apres) > maintenant.getTime() ? { pasAvant: { date: dateLocaleDe(apres), heure: heureCourte(apres) } } : {}),
     });
     setTacheChoisie(null);
     setPropositions({ tacheId, creneaux: r.propositions, manque: r.manque });

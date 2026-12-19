@@ -25,9 +25,9 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
-| K1 | Je crée tâches et sous-tâches multi-niveaux avec échéance | Arbre illimité, % d'avancement calculé | P0 |
+| K1 | Je crée tâches et sous-tâches multi-niveaux avec échéance | Arbre de 3 niveaux (jugé par le panel), avancement calculé · fait (J8) | P0 |
 | K2 | Je saisis « CER prosit 3 pour jeudi 18 h » | Titre + échéance extraits, modifiables avant validation | P1 |
-| K3 | Je déclare des dépendances entre tâches | Une tâche bloquée est signalée | P1 |
+| K3 | Je déclare des dépendances entre tâches | Une tâche en attente est signalée (neutre, jamais bloquante) · fait (J8) | P1 |
 
 ## Mémoire
 

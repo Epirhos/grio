@@ -1,0 +1,62 @@
+/**
+ * Réglages, volontairement courts : la journée de travail (utilisée par « Placer pour moi »)
+ * et le thème. Chaque jour a ses heures ; un jour peut être sans travail.
+ */
+import { X } from "lucide-react";
+import { useEtat } from "../etat/magasin";
+import { PREFERENCES_PAR_DEFAUT, type Preferences } from "../etat/types";
+
+const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+const ordre = [1, 2, 3, 4, 5, 6, 0];
+const versHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const versMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+
+export function Reglages({ fermer }: { fermer: () => void }) {
+  const { etat, envoyer } = useEtat();
+  const p: Preferences = etat.preferences ?? PREFERENCES_PAR_DEFAUT;
+  const poser = (n: Preferences) => envoyer({ type: "preferences", preferences: n });
+  const jour = (j: number, v: { debut: number; fin: number } | null) => poser({ ...p, journees: p.journees.map((x, i) => (i === j ? v : x)) });
+
+  return (
+    <div className="voile" onMouseDown={(e) => { if (e.target === e.currentTarget) fermer(); }}>
+      <div className="dialogue reglages" role="dialog" aria-label="Réglages">
+        <div className="entete-simple"><h2>Réglages</h2><button className="btn icone discret" onClick={fermer} aria-label="Fermer"><X className="ico" /></button></div>
+
+        <span className="etiquette">Ma journée de travail</span>
+        <p className="t2 aide">« Placer pour moi » ne propose des séances que dans ces heures.</p>
+        <div className="journees">
+          {ordre.map((j, k) => {
+            const v = p.journees[j] ?? null;
+            return (
+              <div key={j} className={`journee${v ? "" : " off"}`}>
+                <label className="interrupteur"><input type="checkbox" checked={!!v} onChange={(e) => jour(j, e.target.checked ? { debut: 8 * 60, fin: 21 * 60 } : null)} />{JOURS[k]}</label>
+                {v ? <>
+                  <input type="time" step={900} value={versHeure(v.debut)} aria-label={`${JOURS[k]}, début`} onChange={(e) => e.target.value && jour(j, { ...v, debut: versMin(e.target.value) })} />
+                  <span>–</span>
+                  <input type="time" step={900} value={versHeure(v.fin)} aria-label={`${JOURS[k]}, fin`} onChange={(e) => e.target.value && jour(j, { ...v, fin: versMin(e.target.value) })} />
+                </> : <span className="t3">Sans travail</span>}
+              </div>
+            );
+          })}
+        </div>
+        <div className={`journee${p.pause ? "" : " off"}`}>
+          <label className="interrupteur"><input type="checkbox" checked={!!p.pause} onChange={(e) => {
+            const { pause: _p, ...reste } = p;
+            poser(e.target.checked ? { ...reste, pause: { debut: 12 * 60, fin: 13 * 60 + 30 } } : reste);
+          }} />Pause midi</label>
+          {p.pause && <>
+            <input type="time" step={900} value={versHeure(p.pause.debut)} aria-label="Pause, début" onChange={(e) => e.target.value && poser({ ...p, pause: { ...p.pause!, debut: versMin(e.target.value) } })} />
+            <span>–</span>
+            <input type="time" step={900} value={versHeure(p.pause.fin)} aria-label="Pause, fin" onChange={(e) => e.target.value && poser({ ...p, pause: { ...p.pause!, fin: versMin(e.target.value) } })} />
+          </>}
+        </div>
+
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Apparence</span>
+        <div className="segments petit" role="group" aria-label="Thème">
+          <button aria-pressed={etat.theme === "light"} onClick={() => envoyer({ type: "theme", theme: "light" })}>Clair</button>
+          <button aria-pressed={etat.theme === "dark"} onClick={() => envoyer({ type: "theme", theme: "dark" })}>Sombre</button>
+        </div>
+      </div>
+    </div>
+  );
+}

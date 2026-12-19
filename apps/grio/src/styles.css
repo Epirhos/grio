@@ -357,3 +357,55 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 .carte-vide{padding:40px 24px;text-align:center;border:1px dashed var(--separator);border-radius:12px;margin-top:var(--sp-3)}
 .carte-vide .t2{max-width:420px;margin:6px auto 0;font-size:var(--fs-13)}
 @media (max-width:699px){.segments{overflow-x:auto}.apercu-noeud{bottom:64px}}
+
+/* Tâches (J8) */
+.fiche-tache{width:440px;gap:var(--sp-5)}
+.fiche-tache>.entete{display:flex;align-items:center;gap:10px;margin:0}
+.titre-tache{flex:1;min-width:0;border:0;background:none;outline:none;font-size:20px;font-weight:600;color:var(--text);padding:4px 0;border-bottom:1px solid transparent}
+.titre-tache:focus{border-bottom-color:var(--separator)}
+.fiche-tache .champ .puces{margin:0;flex-wrap:wrap}
+.fiche-tache input.puce{width:auto;max-width:150px;padding:0 10px;outline:none;font:inherit;font-size:var(--fs-13);color:var(--text)}
+.fiche-tache input.puce[type=number]{width:76px}
+.suggestion{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 8px 8px 12px;border-radius:var(--r-control);background:var(--selected);font-size:var(--fs-13);margin-top:6px}
+.suggestion .btn{height:28px}
+.attente{font-size:var(--fs-13);color:var(--text-2);padding:8px 12px;border-radius:var(--r-control);background:var(--hover);margin:0}
+.avancement{height:4px;border-radius:2px;background:var(--hover);overflow:hidden;margin:2px 0 8px}
+.avancement i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width .2s}
+.mini-avancement{display:inline-block;width:28px;height:3px;border-radius:2px;background:var(--hover);overflow:hidden;vertical-align:middle;margin-right:4px}
+.mini-avancement i{display:block;height:100%;background:var(--text-3)}
+.tache-ligne.en-attente .infos>span{color:var(--text-2)}
+.sous-taches ul{list-style:none;margin:0;padding:0}
+.sous-taches ul ul{padding-left:22px;border-left:1px solid var(--separator);margin-left:8px}
+.etape{position:relative;display:flex;align-items:center;gap:8px;min-height:34px}
+.etape input{flex:1;min-width:0;border:0;background:none;outline:none;font:inherit;font-size:var(--fs-14,14px);color:var(--text);padding:6px 0}
+.etape.faite input{color:var(--text-3);text-decoration:line-through}
+.etape .menu-etape{opacity:0;width:28px;height:28px}
+.etape:hover .menu-etape,.etape:focus-within .menu-etape,.etape .menu-etape[aria-expanded="true"]{opacity:1}
+@media (pointer:coarse){.etape .menu-etape{opacity:.6}}
+.coche.petite{width:16px;height:16px;flex:none}
+.menu-actions{position:absolute;right:0;top:32px;z-index:30;display:flex;flex-direction:column;min-width:200px;padding:4px}
+.menu-actions button{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:6px;font-size:var(--fs-13);text-align:left}
+.menu-actions button:hover:not(:disabled){background:var(--hover)}
+.menu-actions button:disabled{opacity:.35}
+.ajout-etape{height:30px;font-size:var(--fs-13);margin-top:4px}
+.sous-taches .aide{font-size:var(--fs-12);margin:4px 0 0}
+.puce.faite{color:var(--text-3)}
+.puce .retirer{display:inline-flex;margin-left:2px;padding:2px;border-radius:4px;color:var(--text-3)}
+.puce .retirer:hover{background:var(--hover);color:var(--text)}
+.pied-fiche{margin-top:auto;display:flex;justify-content:space-between;gap:8px;padding-top:var(--sp-4);border-top:1px solid var(--separator)}
+.annonce.avec-action{display:flex;align-items:center;gap:10px;pointer-events:auto}
+.annonce .btn{height:26px;color:inherit;text-decoration:underline}
+.entete-simple{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reglages-mobile{display:none}
+.faites summary{cursor:pointer;list-style:none}
+.faites summary::-webkit-details-marker{display:none}
+.reglages{width:min(460px,calc(100vw - 24px));gap:var(--sp-2)}
+.reglages .aide{font-size:var(--fs-13);margin:-4px 0 6px}
+.journees{display:flex;flex-direction:column;gap:2px}
+.journee{display:flex;align-items:center;gap:8px;min-height:38px;font-size:var(--fs-14,14px)}
+.journee.off{color:var(--text-3)}
+.journee input[type=time]{width:104px;height:32px;padding:0 8px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--bg);color:var(--text);font:inherit}
+.interrupteur{display:flex;align-items:center;gap:8px;width:130px;cursor:pointer}
+.interrupteur input{accent-color:var(--accent);width:16px;height:16px}
+.laterale .pied{display:flex;justify-content:space-between;align-items:center}
+@media (max-width:699px){.fiche-tache{width:100%;padding:var(--sp-4)}.reglages-mobile{display:inline-flex}.etape .menu-etape{opacity:.6}}

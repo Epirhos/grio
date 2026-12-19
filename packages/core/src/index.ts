@@ -9,3 +9,4 @@ export * from "./coffre.js";
 export * from "./ics.js";
 export * from "./rangement.js";
 export * from "./liens.js";
+export * from "./taches.js";

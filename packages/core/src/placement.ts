@@ -25,7 +25,19 @@ export interface OptionsPlacement {
   seanceMin?: number;
   /** Durée retenue si la tâche n'a pas d'estimation (défaut 60). */
   dureeParDefaut?: number;
+  /**
+   * Journée de travail par jour de la semaine (0 = dimanche), en minutes depuis minuit ;
+   * `null` = jour sans travail. Prioritaire sur debutJournee/finJournee.
+   */
+  journees?: ReadonlyArray<{ debut: number; fin: number } | null>;
+  /** Pause (ex. midi), en minutes depuis minuit : jamais de séance dedans. */
+  pause?: { debut: number; fin: number };
+  /** Pas de séance avant cet instant (fin estimée des tâches dont celle-ci dépend). */
+  pasAvant?: { date: string; heure: HeureLocale };
 }
+
+/** Préférences de journée par défaut : 8 h – 21 h tous les jours, pause 12 h – 13 h 30. */
+export const JOURNEES_PAR_DEFAUT: ReadonlyArray<{ debut: number; fin: number } | null> = Array.from({ length: 7 }, () => ({ debut: 8 * 60, fin: 21 * 60 }));
 
 const PAS = 30;
 const deux = (n: number) => String(n).padStart(2, "0");
@@ -59,10 +71,15 @@ export function placerTache(
   };
 
   const propositions: Creneau[] = [];
-  for (let date = o.maintenant.date; date <= limite.date && reste > 0; date = ajouterJours(date, 1)) {
-    let depart = debutJ;
+  const premier = o.pasAvant && o.pasAvant.date > o.maintenant.date ? o.pasAvant.date : o.maintenant.date;
+  for (let date = premier; date <= limite.date && reste > 0; date = ajouterJours(date, 1)) {
+    const jour = o.journees ? o.journees[new Date(`${date}T00:00:00Z`).getUTCDay()] : { debut: debutJ, fin: finJ };
+    if (!jour) continue; // jour sans travail
+    let depart = jour.debut;
     if (date === o.maintenant.date) depart = Math.max(depart, Math.ceil(versMinutes(o.maintenant.heure) / PAS) * PAS);
-    const arret = date === limite.date ? Math.min(finJ, versMinutes(limite.heure)) : finJ;
+    if (o.pasAvant && date === o.pasAvant.date) depart = Math.max(depart, Math.ceil(versMinutes(o.pasAvant.heure) / PAS) * PAS);
+    const arret = date === limite.date ? Math.min(jour.fin, versMinutes(limite.heure)) : jour.fin;
+    const enPause = (m: number) => !!o.pause && m < o.pause.fin && m + PAS > o.pause.debut;
 
     for (let t = depart; t + Math.min(min, reste) <= arret; t += PAS) {
       // Allonger la séance tant que c'est libre, jusqu'à `max` ou au reste à faire.
@@ -70,7 +87,7 @@ export function placerTache(
       const voulu = Math.min(max, reste);
       while (longueur < voulu && t + longueur + PAS <= arret) {
         const bloc = { debut: iso(date, t + longueur), fin: iso(date, t + longueur + PAS) };
-        if (existants.some((c) => chevauchent(c, bloc))) break;
+        if (enPause(t + longueur) || existants.some((c) => chevauchent(c, bloc))) break;
         longueur += PAS;
       }
       longueur = Math.min(longueur, voulu);

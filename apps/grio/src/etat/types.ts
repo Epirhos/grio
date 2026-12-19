@@ -43,7 +43,20 @@ export interface Etat {
   theme: "light" | "dark";
   /** Données de démonstration : un bandeau propose de repartir de zéro. */
   demo?: boolean;
+  /** Préférences de journée, utilisées par « Placer pour moi ». */
+  preferences?: Preferences;
 }
+
+/** Journée de travail par jour de la semaine (0 = dimanche), minutes depuis minuit ; `null` = jour sans travail. */
+export interface Preferences {
+  journees: Array<{ debut: number; fin: number } | null>;
+  pause?: { debut: number; fin: number };
+}
+
+export const PREFERENCES_PAR_DEFAUT: Preferences = {
+  journees: Array.from({ length: 7 }, (_, j) => (j === 0 ? null : { debut: 8 * 60, fin: 21 * 60 })),
+  pause: { debut: 12 * 60, fin: 13 * 60 + 30 },
+};
 
 export type Action =
   | { type: "ajouter_creneaux"; creneaux: Creneau[] }
@@ -57,6 +70,11 @@ export type Action =
   | { type: "supprimer_espace"; id: Id }
   | { type: "creer_tache"; tache: Tache }
   | { type: "etat_tache"; id: Id; etat: EtatTache }
+  /** Modifier des champs d'une tâche (`null` retire un champ facultatif). */
+  | { type: "maj_tache"; id: Id; champs: { [K in keyof Tache]?: Tache[K] | null } }
+  /** Remplacer tâches et créneaux d'un coup (supprimer, laisser tomber, annuler). */
+  | { type: "remplacer_taches"; taches: Tache[]; creneaux: Creneau[] }
+  | { type: "preferences"; preferences: Preferences }
   | { type: "creer_vue"; vue: Vue }
   | { type: "supprimer_vue"; id: Id }
   | { type: "creer_note"; note: NoteBrouillon }

@@ -44,6 +44,20 @@ function reduire(etat: Etat, action: Action): Etat {
       return { ...etat, taches: [action.tache, ...etat.taches] };
     case "etat_tache":
       return { ...etat, taches: etat.taches.map((t) => (t.id === action.id ? { ...t, etat: action.etat } : t)) };
+    case "maj_tache":
+      return {
+        ...etat,
+        taches: etat.taches.map((t) => {
+          if (t.id !== action.id) return t;
+          const n: Record<string, unknown> = { ...t };
+          for (const [k, v] of Object.entries(action.champs)) { if (v === null || v === undefined) delete n[k]; else n[k] = v; }
+          return n as unknown as typeof t;
+        }),
+      };
+    case "remplacer_taches":
+      return { ...etat, taches: action.taches, creneaux: action.creneaux };
+    case "preferences":
+      return { ...etat, preferences: action.preferences };
     case "creer_vue":
       return { ...etat, vues: [...etat.vues, action.vue] };
     case "supprimer_vue":

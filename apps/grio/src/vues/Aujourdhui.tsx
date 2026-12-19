@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock } from "lucide-react";
+import { Clock, Settings } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
@@ -26,7 +26,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
   // Les tâches à rendre dans les 7 jours, ou sans échéance : jamais de rouge, juste l'ordre.
   const dans7j = new Date(Date.now() + 7 * 86400000).toISOString();
   const aFaire = etat.taches
-    .filter((t) => ouverte(t) && (!t.echeance || t.echeance <= dans7j))
+    .filter((t) => !t.parentId && ouverte(t) && (!t.echeance || t.echeance <= dans7j))
     .sort((a, b) => (a.echeance ?? "9999").localeCompare(b.echeance ?? "9999"))
     .slice(0, 5);
 
@@ -58,7 +58,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
 
   return (
     <div className="page">
-      <h1>Aujourd'hui</h1>
+      <div className="entete-simple"><h1>Aujourd'hui</h1><button className="btn icone discret reglages-mobile" onClick={() => window.dispatchEvent(new Event("grio:reglages"))} aria-label="Réglages"><Settings className="ico" /></button></div>
       <p className="sous-titre">{jourLong(aujourdhui)}</p>
 
       <section className="bloc">
@@ -85,7 +85,8 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
       </section>
 
       <section className="bloc">
-        <div className="etiquette-ligne"><span className="etiquette">À faire cette semaine</span><button className="btn discret" onClick={ajouter}>+ Tâche</button></div>
+        <div className="etiquette-ligne"><span className="etiquette">À faire cette semaine</span>
+          <span><button className="btn discret" onClick={() => aller({ nom: "taches" })}>Toutes les tâches ({etat.taches.filter((t) => !t.parentId && ouverte(t)).length})</button><button className="btn discret" onClick={ajouter}>+ Tâche</button></span></div>
         {aFaire.length ? (
           <div className="lignes">
             {aFaire.map((t) => <TacheLigne key={t.id} tache={t} actions={<button className="btn discret" onClick={() => aller({ nom: "planning" })}>Planifier</button>} />)}

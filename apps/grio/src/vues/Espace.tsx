@@ -42,8 +42,8 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
 
       <section className="bloc">
         <span className="etiquette">Tâches</span>
-        {etat.taches.filter((t) => t.espaceId === id && t.etat !== "abandonne").length ? (
-          <div className="lignes">{etat.taches.filter((t) => t.espaceId === id && t.etat !== "abandonne").map((t) => <TacheLigne key={t.id} tache={t} />)}</div>
+        {etat.taches.filter((t) => !t.parentId && t.espaceId === id && t.etat !== "abandonne").length ? (
+          <div className="lignes">{etat.taches.filter((t) => !t.parentId && t.espaceId === id && t.etat !== "abandonne").map((t) => <TacheLigne key={t.id} tache={t} />)}</div>
         ) : <p className="vide">Aucune tâche. « Ajouter » (Ctrl N) en crée une en une ligne.</p>}
       </section>
 

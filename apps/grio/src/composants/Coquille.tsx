@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookOpen, CalendarDays, FileText, Layers, Moon, PenLine, Plus, Sun, SunMedium } from "lucide-react";
+import { BookOpen, CalendarDays, FileText, Layers, Moon, PenLine, Plus, Settings, Sun, SunMedium } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { etatVide } from "../donnees/demo";
@@ -27,6 +27,7 @@ function routePour(nom: (typeof PRINCIPALES)[number]["nom"]): Route {
 /** La rubrique principale qui contient la route (une note ou un espace sont dans le Classeur). */
 function rubrique(r: Route): string {
   if (r.nom === "classeur" && r.onglet === "notes") return "notes";
+  if (r.nom === "taches") return "aujourdhui";
   return r.nom === "espace" || r.nom === "note" ? "classeur" : r.nom;
 }
 
@@ -72,9 +73,9 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
         </div>
         <nav className="nav">{activites.map(lien)}{creation === "activite" && <CreationEnLigne genre="activite" fermer={() => setCreation(null)} />}</nav>
         <div className="pied">
-          <button className="btn discret" onClick={() => envoyer({ type: "theme", theme: etat.theme === "dark" ? "light" : "dark" })}>
+          <button className="btn discret" onClick={() => window.dispatchEvent(new Event("grio:reglages"))}><Settings className="ico" />Réglages</button>
+          <button className="btn icone discret" onClick={() => envoyer({ type: "theme", theme: etat.theme === "dark" ? "light" : "dark" })} aria-label={etat.theme === "dark" ? "Thème clair" : "Thème sombre"}>
             {etat.theme === "dark" ? <Sun className="ico" /> : <Moon className="ico" />}
-            {etat.theme === "dark" ? "Thème clair" : "Thème sombre"}
           </button>
         </div>
       </aside>

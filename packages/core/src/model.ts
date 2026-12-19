@@ -88,6 +88,8 @@ export interface Tache {
   sequenceId?: Id;
   espaceId?: Id;
   assignees: string[];
+  /** Ordre parmi les sœurs (sous-tâches), croissant. */
+  ordre?: number;
 }
 
 export type TypeCreneau =
