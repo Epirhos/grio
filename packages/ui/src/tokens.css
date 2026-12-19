@@ -59,12 +59,19 @@
 
 :root {
   /* Matières (pastille, liseré, fond teinté — jamais en aplat plein) */
+  /* Couleurs d'espace : 12 teintes, contraste ≥ 3:1 sur le fond (pastilles, bords). */
   --subject-blue: #3e7be6;
-  --subject-amber: #c98a12;
+  --subject-amber: #b47b0e;
   --subject-green: #2f9a68;
   --subject-rose: #d04f75;
   --subject-violet: #7f63d1;
   --subject-teal: #22939a;
+  --subject-orange: #d4662a;
+  --subject-indigo: #5b5fd6;
+  --subject-lime: #6a9420;
+  --subject-fuchsia: #b04fc4;
+  --subject-cyan: #1d8ab8;
+  --subject-slate: #64748b;
 
   /* Typographie */
   --font: "Inter Variable", "Inter", "Segoe UI Variable Text", "SF Pro Text", Roboto, system-ui, sans-serif;
@@ -109,4 +116,20 @@
   :root {
     --dur: 0ms;
   }
+}
+
+/* Variantes sombres des couleurs d'espace (contraste ≥ 6:1 sur --bg sombre). */
+[data-theme="dark"] {
+  --subject-blue: #6e9af0;
+  --subject-amber: #e0a53a;
+  --subject-green: #4cb787;
+  --subject-rose: #ec7c9c;
+  --subject-violet: #a38bec;
+  --subject-teal: #45b8bf;
+  --subject-orange: #f0905a;
+  --subject-indigo: #8a8df0;
+  --subject-lime: #9cc24a;
+  --subject-fuchsia: #d07fe0;
+  --subject-cyan: #52b5e0;
+  --subject-slate: #9aa6b8;
 }

@@ -1,0 +1,130 @@
+/**
+ * En-tête d'un cours ou d'une activité, modifiable sur place :
+ * - le nom se modifie en le touchant ;
+ * - la pastille ouvre le nuancier (12 teintes) ;
+ * - « ··· » : passer en cours/activité, archiver, supprimer (si vide) ;
+ * - activité : objectif en phrase, « fois » ou « heures » par semaine (mesurés via le Planning).
+ */
+import { useEffect, useRef, useState } from "react";
+import { MoreHorizontal, Plus } from "lucide-react";
+import type { Espace } from "@grio/core";
+import { useEtat } from "../etat/magasin";
+import { COULEURS, estActivite } from "../etat/types";
+import { Pastille, varCouleur } from "./communs";
+import { annoncer } from "./Annonce";
+
+const NOMS_COULEURS: Record<(typeof COULEURS)[number], string> = {
+  blue: "Bleu", amber: "Ambre", green: "Vert", rose: "Rose", violet: "Violet", teal: "Sarcelle",
+  orange: "Orange", indigo: "Indigo", lime: "Citron vert", fuchsia: "Fuchsia", cyan: "Cyan", slate: "Ardoise",
+};
+
+/** Ferme un panneau quand on touche ailleurs ou qu'on appuie sur Échap. */
+function useFermeture(ouvert: boolean, fermer: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ouvert) return;
+    const dehors = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) fermer(); };
+    const echap = (e: KeyboardEvent) => { if (e.key === "Escape") fermer(); };
+    document.addEventListener("pointerdown", dehors);
+    document.addEventListener("keydown", echap);
+    return () => { document.removeEventListener("pointerdown", dehors); document.removeEventListener("keydown", echap); };
+  }, [ouvert, fermer]);
+  return ref;
+}
+
+export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace; nouvelleNote: () => void; apresSuppression: () => void }) {
+  const { etat, envoyer } = useEtat();
+  const [nom, setNom] = useState(e.nom);
+  const [nuancier, setNuancier] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [confirmer, setConfirmer] = useState(false);
+  useEffect(() => setNom(e.nom), [e.id, e.nom]);
+  const refNuancier = useFermeture(nuancier, () => setNuancier(false));
+  const refMenu = useFermeture(menu, () => { setMenu(false); setConfirmer(false); });
+
+  const activite = estActivite(e);
+  const utilise = etat.notes.some((n) => n.espaceId === e.id) || etat.creneaux.some((c) => c.espaceId === e.id) || etat.taches.some((t) => t.espaceId === e.id);
+  const valider = () => {
+    const n = nom.trim();
+    if (!n) setNom(e.nom);
+    else if (n !== e.nom) envoyer({ type: "maj_espace", id: e.id, modif: { nom: n } });
+  };
+
+  return (
+    <div className="entete entete-espace">
+      <div className="ancre" ref={refNuancier}>
+        <button className="pastille-bouton" onClick={() => setNuancier(!nuancier)} aria-label="Changer la couleur" aria-expanded={nuancier}>
+          <Pastille espace={e} />
+        </button>
+        {nuancier && (
+          <div className="flottant nuancier" role="radiogroup" aria-label="Couleur">
+            {COULEURS.map((c) => (
+              <button key={c} role="radio" aria-checked={e.couleur === c} aria-label={NOMS_COULEURS[c]} title={NOMS_COULEURS[c]}
+                className={activite ? "anneau" : ""} style={varCouleur(c)}
+                onClick={() => { envoyer({ type: "maj_espace", id: e.id, modif: { couleur: c } }); setNuancier(false); }} />
+            ))}
+          </div>
+        )}
+      </div>
+      <input className="titre-espace" value={nom} aria-label="Nom" onChange={(ev) => setNom(ev.target.value)} onBlur={valider}
+        onKeyDown={(ev) => { if (ev.key === "Enter") (ev.target as HTMLInputElement).blur(); if (ev.key === "Escape") { setNom(e.nom); (ev.target as HTMLInputElement).blur(); } }} />
+      <div className="droite">
+        <button className="btn" onClick={nouvelleNote}><Plus className="ico" />Nouvelle note</button>
+        <div className="ancre" ref={refMenu}>
+          <button className="btn icone discret" onClick={() => setMenu(!menu)} aria-label="Plus d'actions" aria-expanded={menu}><MoreHorizontal className="ico" /></button>
+          {menu && (
+            <div className="flottant menu" role="menu">
+              <button role="menuitem" onClick={() => { envoyer({ type: "maj_espace", id: e.id, modif: { type: activite ? "matiere" : "activite" } }); setMenu(false); }}>
+                {activite ? "Passer en cours" : "Passer en activité"}
+              </button>
+              <button role="menuitem" onClick={() => {
+                envoyer({ type: "maj_espace", id: e.id, modif: { archive: !e.archive } });
+                annoncer(e.archive ? `« ${e.nom} » est de retour.` : `« ${e.nom} » archivé : masqué, rien n'est perdu.`);
+                setMenu(false);
+              }}>{e.archive ? "Restaurer" : "Archiver"}</button>
+              {utilise ? (
+                <p className="aide">Supprimer : seulement un espace vide. Archive-le plutôt, rien ne sera perdu.</p>
+              ) : confirmer ? (
+                <button role="menuitem" className="danger-doux" onClick={() => { envoyer({ type: "supprimer_espace", id: e.id }); apresSuppression(); }}>Confirmer la suppression</button>
+              ) : <button role="menuitem" onClick={() => setConfirmer(true)}>Supprimer</button>}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Objectif d'une activité, sous forme de phrase. Rien n'est affiché tant qu'on n'en veut pas. */
+export function ObjectifPhrase({ e, fait }: { e: Espace; fait: number | null }) {
+  const { envoyer } = useEtat();
+  const [ouvert, setOuvert] = useState(false);
+  const o = e.objectif;
+  const heures = o?.unite === "minutes";
+  const valeur = o ? (heures ? o.valeur / 60 : o.valeur) : 0;
+
+  const fixer = (v: number, enHeures: boolean) => {
+    if (!(v > 0)) return;
+    envoyer({ type: "maj_espace", id: e.id, modif: { objectif: enHeures ? { unite: "minutes", valeur: Math.round(v * 60) } : { unite: "seances", valeur: Math.round(v) } } });
+  };
+
+  if (!o && !ouvert) {
+    return <button className="btn discret objectif-ajout" onClick={() => { setOuvert(true); fixer(3, false); }}>Fixer un objectif par semaine</button>;
+  }
+  if (!o) return null;
+  const progres = fait === null ? "" : heures ? `${String(Math.round((fait / 60) * 10) / 10).replace(".", ",")} h sur ${String(valeur).replace(".", ",")} h cette semaine` : `${fait} sur ${valeur} cette semaine`;
+  return (
+    <div className="objectif-phrase">
+      <span>{heures ? "Je veux y passer" : "Je veux en faire"}</span>
+      <input type="number" min={heures ? 0.5 : 1} step={heures ? 0.5 : 1} inputMode="decimal" value={valeur} aria-label="Valeur de l'objectif"
+        onChange={(ev) => fixer(Number(ev.target.value), heures)} />
+      <span className="choix" role="group" aria-label="Unité">
+        <button type="button" aria-pressed={!heures} onClick={() => fixer(Math.max(1, Math.round(valeur)), false)}>fois</button>
+        <button type="button" aria-pressed={heures} onClick={() => fixer(Math.max(1, valeur), true)}>heures</button>
+      </span>
+      <span>par semaine.</span>
+      {progres && <span className="t3">{progres}</span>}
+      <button className="btn discret" onClick={() => { const { objectif: _o, ...reste } = e; envoyer({ type: "remplacer_espace", espace: reste }); setOuvert(false); }}>Retirer</button>
+    </div>
+  );
+}

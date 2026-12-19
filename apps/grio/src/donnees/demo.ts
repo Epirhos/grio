@@ -11,10 +11,10 @@ const ESPACES: Espace[] = [
   { id: "gl", nom: "Génie logiciel", type: "matiere", couleur: "violet" },
   { id: "maths", nom: "Mathématiques", type: "matiere", couleur: "amber" },
   { id: "anglais", nom: "Anglais", type: "matiere", couleur: "teal" },
-  { id: "reseaux", nom: "Réseaux · 3 comptes", type: "reseau_social", couleur: "rose", objectif: { unite: "publications", valeur: 3 } },
-  { id: "basket", nom: "Basket", type: "sport", couleur: "amber", objectif: { unite: "seances", valeur: 3 } },
-  { id: "ecriture", nom: "Écriture · roman", type: "ecriture", couleur: "teal", objectif: { unite: "minutes", valeur: 240 } },
-  { id: "travail", nom: "Travail (alternance)", type: "projet", couleur: "green" },
+  { id: "reseaux", nom: "Réseaux · 3 comptes", type: "activite", couleur: "rose", objectif: { unite: "seances", valeur: 3 } },
+  { id: "basket", nom: "Basket", type: "activite", couleur: "orange", objectif: { unite: "seances", valeur: 3 } },
+  { id: "ecriture", nom: "Écriture · roman", type: "activite", couleur: "cyan", objectif: { unite: "minutes", valeur: 240 } },
+  { id: "travail", nom: "Travail (alternance)", type: "activite", couleur: "green" },
 ];
 
 /** [jour 0-6, début, fin, titre, espace] */

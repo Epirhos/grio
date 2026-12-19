@@ -50,7 +50,7 @@ FSRS (Free Spaced Repetition Scheduler, utilisé par Anki depuis 2023) modélise
 
 | Entité | Champs clés | Rôle |
 | --- | --- | --- |
-| `Espace` | id, nom, type (`matiere`,`sport`,`creation`,`reseau_social`,`projet`,`ecriture`,`autre`), couleur, icone, ueId?, objectif?, archive? | Regroupe notes, tâches et créneaux d'un domaine : matière ou activité |
+| `Espace` | id, nom, type (`matiere` ou `activite` ; les anciens genres sont migrés en `activite`), couleur (12 teintes des tokens), icone, ueId?, objectif? (`seances` ou `minutes` par semaine), archive? | Regroupe notes, tâches et créneaux d'un domaine : matière ou activité |
 | `Publication` | id, espaceId, titre, plateforme, format?, etat (`idee`→`publie`), datePrevue?, noteId? | Calendrier de contenu d'un compte |
 | `Vue` | id, nom, espaceIds[], inclureSansEspace? | Filtre nommé du Planning créé par l'élève ; regroupe des espaces, ne contient rien (ADR 0004) |
 | `ModeleSemaine` | id, nom, elements[jour, debut, fin, titre, type, espaceId?] | Semaine type réappliquable |

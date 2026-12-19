@@ -179,16 +179,11 @@ export interface AccesIA {
  * Une matière est un espace ; un sport, un compte de réseau social,
  * un projet personnel ou l'écriture aussi. Même structure, même app.
  */
-export type TypeEspace =
-  | "matiere"
-  | "sport"
-  | "creation"
-  | "reseau_social"
-  | "projet"
-  | "ecriture"
-  | "autre";
+/** Un cours (point plein) ou une activité (anneau) : la seule distinction utile à l'élève. */
+export type TypeEspace = "matiere" | "activite";
 
-export type UniteObjectif = "minutes" | "seances" | "mots" | "publications";
+/** Ce que Grio sait mesurer à partir du Planning : nombre de créneaux ou temps passé. */
+export type UniteObjectif = "seances" | "minutes";
 
 /** Objectif hebdomadaire facultatif, jamais punitif. */
 export interface ObjectifHebdo {

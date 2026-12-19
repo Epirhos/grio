@@ -3,6 +3,7 @@ import { BookOpen, CalendarDays, Layers, Moon, Plus, Sun, SunMedium } from "luci
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { etatVide } from "../donnees/demo";
+import { CreationEnLigne } from "./CreationEnLigne";
 import { useState } from "react";
 import type { Aller, Route } from "../navigation";
 import { Marque, Pastille } from "./communs";
@@ -23,8 +24,9 @@ function rubrique(r: Route): string {
   return r.nom === "espace" || r.nom === "note" ? "classeur" : r.nom;
 }
 
-export function Coquille({ route, aller, ajouter, nouvelEspace, children }: { route: Route; aller: Aller; ajouter: () => void; nouvelEspace: (genre: "cours" | "activite") => void; children: ReactNode }) {
+export function Coquille({ route, aller, ajouter, children }: { route: Route; aller: Aller; ajouter: () => void; children: ReactNode }) {
   const [quitterDemo, setQuitterDemo] = useState(false);
+  const [creation, setCreation] = useState<null | "cours" | "activite">(null);
   const { etat, envoyer } = useEtat();
   const actifs = etat.espaces.filter((e) => !e.archive);
   const matieres = actifs.filter((e) => !estActivite(e));
@@ -54,14 +56,14 @@ export function Coquille({ route, aller, ajouter, nouvelEspace, children }: { ro
         </nav>
         <div className="etiquette groupe">
           <button onClick={() => aller({ nom: "classeur", onglet: "cours" })}>Cours</button>
-          <button className="ajout-groupe" onClick={() => nouvelEspace("cours")} aria-label="Nouveau cours"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>
+          <button className="ajout-groupe" onClick={() => setCreation("cours")} aria-label="Nouveau cours"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>
         </div>
-        <nav className="nav">{matieres.map(lien)}</nav>
+        <nav className="nav">{matieres.map(lien)}{creation === "cours" && <CreationEnLigne genre="cours" fermer={() => setCreation(null)} />}</nav>
         <div className="etiquette groupe">
           <button onClick={() => aller({ nom: "classeur", onglet: "activites" })}>Activités</button>
-          <button className="ajout-groupe" onClick={() => nouvelEspace("activite")} aria-label="Nouvelle activité"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>
+          <button className="ajout-groupe" onClick={() => setCreation("activite")} aria-label="Nouvelle activité"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>
         </div>
-        <nav className="nav">{activites.map(lien)}</nav>
+        <nav className="nav">{activites.map(lien)}{creation === "activite" && <CreationEnLigne genre="activite" fermer={() => setCreation(null)} />}</nav>
         <div className="pied">
           <button className="btn discret" onClick={() => envoyer({ type: "theme", theme: etat.theme === "dark" ? "light" : "dark" })}>
             {etat.theme === "dark" ? <Sun className="ico" /> : <Moon className="ico" />}

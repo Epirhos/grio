@@ -1,13 +1,12 @@
-import { Plus } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
-import { Pastille } from "../composants/communs";
 import { dateLocaleDe, heureCourte, jourAbrege, joursDeLaSemaine, lundiCourant } from "../donnees/temps";
 import type { Aller } from "../navigation";
 import { avancementHebdo } from "./Classeur";
+import { EnteteEspace, ObjectifPhrase } from "../composants/EnteteEspace";
 import { TacheLigne } from "../composants/TacheLigne";
 
-export function VueEspace({ id, aller, nouvelleNote, modifier }: { id: string; aller: Aller; nouvelleNote: (espaceId: string) => void; modifier: (id: string) => void }) {
+export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Aller; nouvelleNote: (espaceId: string) => void }) {
   const { etat } = useEtat();
   const e = etat.espaces.find((x) => x.id === id);
   if (!e) return <div className="page"><p className="vide">Cet espace n'existe plus.</p></div>;
@@ -25,15 +24,9 @@ export function VueEspace({ id, aller, nouvelleNote, modifier }: { id: string; a
       <p className="fil">
         <button onClick={() => aller({ nom: "classeur", onglet: activite ? "activites" : "cours" })}>Classeur</button> / {activite ? "Activités" : "Cours"}
       </p>
-      <div className="entete" style={{ marginTop: "var(--sp-2)" }}>
-        <h1 style={{ display: "flex", alignItems: "center", gap: 12 }}><Pastille espace={e} />{e.nom}</h1>
-        <div className="droite">
-          <button className="btn discret" onClick={() => modifier(id)}>Modifier</button>
-          <button className="btn" onClick={() => nouvelleNote(id)}><Plus className="ico" />Nouvelle note</button>
-        </div>
-      </div>
-      {e.archive && <p className="t3" style={{ fontSize: "var(--fs-13)" }}>Archivé : masqué du Classeur et de la barre latérale. « Modifier » pour le restaurer.</p>}
-      {a && a.fait !== null && <p className="sous-titre">Objectif de la semaine : {a.fait} / {a.total} {a.unite}</p>}
+      <EnteteEspace e={e} nouvelleNote={() => nouvelleNote(id)} apresSuppression={() => aller({ nom: "classeur", onglet: activite ? "activites" : "cours" })} />
+      {e.archive && <p className="t3" style={{ fontSize: "var(--fs-13)" }}>Archivé : masqué du Classeur et de la barre latérale. « ··· » puis « Restaurer » pour le retrouver.</p>}
+      {activite && <ObjectifPhrase e={e} fait={a?.fait ?? null} />}
 
       <section className="bloc">
         <span className="etiquette">Cette semaine</span>

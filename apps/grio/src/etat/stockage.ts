@@ -6,6 +6,7 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import { fichierVersNote, noteVersFichier } from "@grio/core";
+import type { Espace } from "@grio/core";
 import type { Etat, NoteBrouillon } from "./types";
 
 const CLE = "grio.etat.v1";
@@ -20,10 +21,24 @@ interface Coffre {
 
 /** Ajoute les champs apparus depuis la création des données (migration douce). */
 export function normaliser(e: Etat): Etat {
-  const n = { ...e, taches: e.taches ?? [], notes: e.notes ?? [], vues: e.vues ?? [] };
+  const n = { ...e, taches: e.taches ?? [], notes: e.notes ?? [], vues: e.vues ?? [], espaces: e.espaces.map(migrerEspace) };
   // Données créées avant le drapeau « demo » : reconnues à leurs espaces de démonstration.
   if (n.demo === undefined && n.espaces.length > 0 && n.espaces.every((x) => IDS_DEMO.has(x.id))) n.demo = true;
   return n;
+}
+
+/**
+ * Avant J4 bis : genres d'activité (sport, écriture…) et unités non mesurables
+ * (mots, publications). Tout genre devient « activite » ; ces objectifs sont retirés.
+ */
+function migrerEspace(e: Espace): Espace {
+  const type = (e.type as string) === "matiere" ? "matiere" : "activite";
+  const unite = e.objectif?.unite as string | undefined;
+  if (e.objectif && unite !== "seances" && unite !== "minutes") {
+    const { objectif: _retire, ...reste } = e;
+    return { ...reste, type };
+  }
+  return { ...e, type };
 }
 
 const IDS_DEMO = new Set(["cyber", "gl", "maths", "anglais", "reseaux", "basket", "ecriture", "travail"]);

@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import {
   ajouterJours, conflits, equilibre, filtrerParVue, lundiDe, placerTache, repeterCreneaux, vuesParDefaut,
-  type Creneau, type TypeEspace, type Vue,
+  type Creneau, type Vue,
 } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
@@ -16,13 +16,6 @@ import {
 } from "../donnees/temps";
 
 const DEBUT = 7, FIN = 23, PX_HEURE = 40;
-const NOMS_TYPES: Record<TypeEspace | "sans_espace", string> = {
-  matiere: "Cours", sport: "Sport", creation: "Création", reseau_social: "Réseaux", projet: "Projets", ecriture: "Écriture", autre: "Autre", sans_espace: "Sans espace",
-};
-const COULEUR_TYPE: Record<TypeEspace | "sans_espace", string> = {
-  matiere: "blue", sport: "amber", creation: "violet", reseau_social: "rose", projet: "green", ecriture: "teal", autre: "violet", sans_espace: "blue",
-};
-
 export function Planning() {
   const { etat, envoyer } = useEtat();
   const [lundi, setLundi] = useState(lundiCourant());
@@ -87,9 +80,10 @@ export function Planning() {
     annoncer(`« ${t.titre} » placée ${jourAbrege(jour)} ${hh(debutMin)} – ${hh(finMin)}.`);
   };
 
-  const minutes = equilibre(semaine, etat.espaces);
-  const total = Object.values(minutes).reduce((a, b) => a + b, 0);
-  const types = (Object.keys(minutes) as Array<keyof typeof minutes>).filter((k) => minutes[k] > 0);
+  // Équilibre par espace, du plus grand au plus petit ; chaque part garde la couleur de son espace.
+  const parts = [...equilibre(semaine)].filter(([, m]) => m > 0).sort((a, b) => b[1] - a[1])
+    .map(([cle, m]) => ({ cle, minutes: m, espace: cle === "sans_espace" ? undefined : espace(cle) }));
+  const total = parts.reduce((s, p) => s + p.minutes, 0);
 
   return (
     <div className="page large">
@@ -113,7 +107,7 @@ export function Planning() {
         <button className="puce" aria-pressed={vueId === null} onClick={() => setVueId(null)}>Tout</button>
         {fournies.map((v) => (
           <button key={v.id} className="puce" aria-pressed={vueId === v.id} onClick={() => setVueId(v.id)}>
-            <Pastille espace={{ type: v.id === "cours" ? "matiere" : "sport", couleur: v.id === "cours" ? "blue" : "rose" }} />{v.nom}
+            <Pastille espace={{ type: v.id === "cours" ? "matiere" : "activite", couleur: v.id === "cours" ? "blue" : "rose" }} />{v.nom}
           </button>
         ))}
         {etat.vues.length > 0 && <span className="separateur" />}
@@ -194,8 +188,8 @@ export function Planning() {
       {total > 0 && (
         <section className="bloc">
           <span className="etiquette">Équilibre de la semaine</span>
-          <div className="equilibre">{types.map((k) => <i key={k} style={{ ...varCouleur(COULEUR_TYPE[k]), width: `${(minutes[k] / total) * 100}%` }} />)}</div>
-          <div className="legende">{types.map((k) => <span key={k}><span className="pastille" style={varCouleur(COULEUR_TYPE[k])} />{NOMS_TYPES[k]} {String(Math.round(minutes[k] / 6) / 10).replace(".", ",")} h</span>)}</div>
+          <div className="equilibre">{parts.map((p) => <i key={p.cle} style={{ ...(p.espace ? varCouleur(p.espace.couleur) : ({ "--c": "var(--text-3)" } as CSSProperties)), width: `${(p.minutes / total) * 100}%` }} />)}</div>
+          <div className="legende">{parts.map((p) => <span key={p.cle}><Pastille espace={p.espace} />{p.espace?.nom ?? "Sans espace"} {String(Math.round(p.minutes / 6) / 10).replace(".", ",")} h</span>)}</div>
         </section>
       )}
 

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Annonce } from "./composants/Annonce";
 import { SaisieRapide } from "./composants/SaisieRapide";
-import { DialogueEspace, type DemandeEspace } from "./composants/DialogueEspace";
 import { PremiersPas } from "./vues/PremiersPas";
 import { Coquille } from "./composants/Coquille";
 import { nouvelId, useEtat } from "./etat/magasin";
@@ -19,7 +18,6 @@ export function App() {
   const { etat, envoyer } = useEtat();
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);
-  const [demandeEspace, setDemandeEspace] = useState<DemandeEspace | null>(null);
 
   // Ctrl N (Cmd N sur Mac) : ajouter depuis n'importe quel écran.
   useEffect(() => {
@@ -46,17 +44,16 @@ export function App() {
   let contenu;
   switch (route.nom) {
     case "aujourdhui": contenu = etat.espaces.length ? <Aujourdhui aller={aller} ajouter={() => setSaisie(true)} /> : <PremiersPas />; break;
-    case "classeur": contenu = etat.espaces.length ? <Classeur onglet={route.onglet} aller={aller} nouvelEspace={(genre) => setDemandeEspace({ genre })} /> : <PremiersPas />; break;
+    case "classeur": contenu = etat.espaces.length ? <Classeur onglet={route.onglet} aller={aller} /> : <PremiersPas />; break;
     case "planning": contenu = <Planning />; break;
     case "reviser": contenu = <Reviser aller={aller} />; break;
-    case "espace": contenu = <VueEspace id={route.id} aller={aller} nouvelleNote={nouvelleNote} modifier={(id) => setDemandeEspace({ id })} />; break;
+    case "espace": contenu = <VueEspace id={route.id} aller={aller} nouvelleNote={nouvelleNote} />; break;
     case "note": contenu = <Suspense fallback={null}><VueNote id={route.id} aller={aller} /></Suspense>; break;
   }
 
   return (
     <>
-      <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelEspace={(genre) => setDemandeEspace({ genre })}>{contenu}</Coquille>
-      {demandeEspace && <DialogueEspace demande={demandeEspace} fermer={() => setDemandeEspace(null)} ouvrir={(id) => aller({ nom: "espace", id })} />}
+      <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)}>{contenu}</Coquille>
       {saisie && <SaisieRapide fermer={() => setSaisie(false)} nouvelleNote={() => nouvelleNote()} />}
       <Annonce />
     </>

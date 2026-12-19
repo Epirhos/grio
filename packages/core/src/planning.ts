@@ -8,7 +8,6 @@ import type {
   IsoDateTime,
   JourSemaine,
   ModeleSemaine,
-  TypeEspace,
 } from "./model.js";
 
 /**
@@ -158,21 +157,15 @@ export function appliquerModele(
 }
 
 /**
- * Équilibre de la semaine : minutes par type d'espace (cours, sport, création…).
- * Sert à montrer, sans juger, la place des activités.
+ * Équilibre de la semaine : minutes par espace (clé « sans_espace » pour le reste).
+ * Sert à montrer, sans juger, la place de chaque cours et activité.
  */
-export function equilibre(
-  creneaux: readonly Creneau[],
-  espaces: readonly Espace[],
-): Record<TypeEspace | "sans_espace", number> {
-  const res: Record<TypeEspace | "sans_espace", number> = {
-    matiere: 0, sport: 0, creation: 0, reseau_social: 0, projet: 0, ecriture: 0, autre: 0, sans_espace: 0,
-  };
-  const parId = new Map(espaces.map((e) => [e.id, e]));
+export function equilibre(creneaux: readonly Creneau[]): Map<Id | "sans_espace", number> {
+  const res = new Map<Id | "sans_espace", number>();
   for (const c of creneaux) {
     const minutes = (Date.parse(c.fin) - Date.parse(c.debut)) / 60_000;
-    const type = c.espaceId ? parId.get(c.espaceId)?.type : undefined;
-    res[type ?? (c.type === "cours" ? "matiere" : "sans_espace")] += minutes;
+    const cle = c.espaceId ?? "sans_espace";
+    res.set(cle, (res.get(cle) ?? 0) + minutes);
   }
   return res;
 }

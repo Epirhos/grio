@@ -28,6 +28,8 @@ Sport, création, réseaux sociaux, projets personnels, écriture : ce sont souv
 ### Principe : les **Espaces**
 Une matière est un espace. Un sport, un compte Instagram, un roman ou un projet perso aussi. **Même structure** : notes, tâches, créneaux, sources. On n'apprend rien de nouveau. Dans la barre latérale, deux groupes : *Matières* et *Activités*.
 
+> **Révisé le 19 déc. 2026 (J4 bis)** : l'élève ne choisit plus de « genre d'activité ». Un espace est un **cours** ou une **activité**, rien de plus. Les outils ci-dessous deviendront des **options que l'on active dans une activité** (« Ajouter un pipeline de contenu », « Compter les mots »), proposées au moment où elles servent. Ils ne dépendent plus d'un type choisi à la création. L'objectif hebdomadaire se limite à ce que Grio mesure : **fois** ou **heures** par semaine.
+
 Chaque type d'espace ajoute **un seul** outil spécifique, et rien de plus :
 
 | Type | Outil en plus | Objectif hebdo possible |

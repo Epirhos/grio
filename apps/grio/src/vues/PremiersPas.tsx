@@ -35,7 +35,7 @@ function Liste({ titre, aide, exemple, activite, noms, couleurs, changer }: {
         <div className="puces">
           {noms.map((n, i) => (
             <span key={n} className="puce">
-              <Pastille espace={{ type: activite ? "autre" : "matiere", couleur: couleurs[i] ?? "blue" }} />{n}
+              <Pastille espace={{ type: activite ? "activite" : "matiere", couleur: couleurs[i] ?? "blue" }} />{n}
               <button type="button" aria-label={`Retirer ${n}`} onClick={() => changer(noms.filter((x) => x !== n))}><X className="ico" style={{ width: 13, height: 13 }} /></button>
             </span>
           ))}
@@ -54,7 +54,7 @@ export function PremiersPas() {
   // Même calcul pour l'aperçu et la création : les couleurs vues sont celles obtenues.
   const espaces: Espace[] = [];
   for (const nom of cours) espaces.push({ id: "", nom, type: "matiere", couleur: couleurLibre(espaces, false) });
-  for (const nom of activites) espaces.push({ id: "", nom, type: "autre", couleur: couleurLibre(espaces, true) });
+  for (const nom of activites) espaces.push({ id: "", nom, type: "activite", couleur: couleurLibre(espaces, true) });
   const couleurs = espaces.map((e) => e.couleur ?? "blue");
 
   const commencer = () => {

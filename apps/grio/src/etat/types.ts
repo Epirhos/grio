@@ -4,7 +4,8 @@ import type { Creneau, EtatTache, Espace, Id, IsoDateTime, Tache, Vue } from "@g
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
  * Jamais de couleur en dur (règle du projet).
  */
-export const COULEURS = ["blue", "violet", "amber", "teal", "green", "rose"] as const;
+/** Ordre = ordre d'attribution automatique : les teintes les plus distinctes d'abord. */
+export const COULEURS = ["blue", "amber", "green", "rose", "violet", "teal", "orange", "indigo", "lime", "fuchsia", "cyan", "slate"] as const;
 export type CleCouleur = (typeof COULEURS)[number];
 export const couleurCss = (cle: string | undefined) =>
   `var(--subject-${COULEURS.includes(cle as CleCouleur) ? cle : "blue"})`;
