@@ -1,3 +1,4 @@
+import { appliquer } from "@grio/core";
 /**
  * État de l'app : un réducteur React. La sauvegarde passe par `stockage.ts`
  * (coffre local dans l'app, localStorage dans un navigateur), 400 ms après
@@ -10,6 +11,8 @@ import type { Action, Etat } from "./types";
 
 function reduire(etat: Etat, action: Action): Etat {
   switch (action.type) {
+    case "changer_creneaux":
+      return { ...etat, creneaux: appliquer(etat.creneaux, action.changement) };
     case "ajouter_creneaux":
       return { ...etat, creneaux: [...etat.creneaux, ...action.creneaux] };
     case "maj_creneaux": {

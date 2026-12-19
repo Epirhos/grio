@@ -188,3 +188,141 @@ export function filtrerParVue<T extends Pick<Creneau, "espaceId">>(creneaux: rea
   const ids = new Set(vue.espaceIds);
   return creneaux.filter((c) => (c.espaceId ? ids.has(c.espaceId) : vue.inclureSansEspace === true));
 }
+
+/* ------------------------------------------------------------------ */
+/* Planning à la main : copier, coller, déplacer (J6)                  */
+/* ------------------------------------------------------------------ */
+
+/** Nombre de jours entre deux dates civiles « AAAA-MM-JJ » (b − a). */
+export function joursEntre(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / JOUR_MS);
+}
+
+/** Date civile locale « AAAA-MM-JJ » d'un créneau (telle qu'écrite, sans conversion). */
+export function jourDe(iso: IsoDateTime): string {
+  return decouper(iso).date;
+}
+
+/** Ce que contient le presse-papier : des créneaux et le lundi de leur semaine d'origine. */
+export interface PressePapier {
+  creneaux: Creneau[];
+  lundi: string;
+}
+
+export function copier(selection: readonly Creneau[]): PressePapier | null {
+  if (!selection.length) return null;
+  const premier = [...selection].sort((a, b) => a.debut.localeCompare(b.debut))[0]!;
+  return { creneaux: selection.map((c) => ({ ...c })), lundi: lundiDe(jourDe(premier.debut)) };
+}
+
+/**
+ * Une copie collée est un créneau à part entière, tapé à la main :
+ * nouvel id, hors de toute série, source « manuel » (un réimport .ics ne la touche pas).
+ */
+function copieDe(c: Creneau, jours: number, nouvelId: () => Id, decalage?: FonctionDecalage): Creneau {
+  const { serieId: _s, ...reste } = c;
+  return { ...reste, id: nouvelId(), sourceId: "manuel", debut: decaler(c.debut, jours, decalage), fin: decaler(c.fin, jours, decalage) };
+}
+
+/** Coller sur une semaine : mêmes jours, mêmes heures. */
+export function collerSemaine(pp: PressePapier, lundiCible: string, nouvelId: () => Id, decalage?: FonctionDecalage): Creneau[] {
+  const jours = joursEntre(pp.lundi, lundiDe(lundiCible));
+  return pp.creneaux.map((c) => copieDe(c, jours, nouvelId, decalage));
+}
+
+/** Coller sur un jour : le premier jour copié tombe sur `jour`, les écarts entre jours sont gardés. */
+export function collerJour(pp: PressePapier, jour: string, nouvelId: () => Id, decalage?: FonctionDecalage): Creneau[] {
+  const premier = pp.creneaux.map((c) => jourDe(c.debut)).sort()[0]!;
+  const jours = joursEntre(premier, jour);
+  return pp.creneaux.map((c) => copieDe(c, jours, nouvelId, decalage));
+}
+
+const versMinutes = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const versHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+/** Heure murale + minutes, avec passage au jour suivant si besoin. */
+function ajouterMinutes(date: string, heure: string, minutes: number): { date: string; heure: string } {
+  const total = versMinutes(heure) + minutes;
+  const jours = Math.floor(total / 1440);
+  return { date: ajouterJours(date, jours), heure: versHeure(((total % 1440) + 1440) % 1440) };
+}
+
+/** Durée d'un créneau en minutes (heure murale : 14:00–15:30 = 90, même un jour de changement d'heure). */
+export function dureeMinutes(c: Pick<Creneau, "debut" | "fin">): number {
+  const d = decouper(c.debut), f = decouper(c.fin);
+  return joursEntre(d.date, f.date) * 1440 + versMinutes(f.heure) - versMinutes(d.heure);
+}
+
+/**
+ * Déplacer un créneau vers une date et une heure murales, durée gardée.
+ * Une occurrence déplacée sort de sa série (les autres semaines ne bougent pas).
+ */
+export function deplacer(c: Creneau, date: string, heure: string, decalage?: FonctionDecalage): Creneau {
+  const duree = dureeMinutes(c);
+  const fin = ajouterMinutes(date, heure, duree);
+  const off = (d: string, h: string) => (decalage ? decalage(d, h) : decouper(c.debut).offset);
+  const { serieId: _s, ...reste } = c;
+  return { ...reste, debut: `${date}T${heure}:00${off(date, heure)}`, fin: `${fin.date}T${fin.heure}:00${off(fin.date, fin.heure)}` };
+}
+
+/** Changer la durée (bord bas tiré), 15 min au minimum. */
+export function redimensionner(c: Creneau, dureeMin: number, decalage?: FonctionDecalage): Creneau {
+  const d = decouper(c.debut);
+  const fin = ajouterMinutes(d.date, d.heure.slice(0, 5), Math.max(15, dureeMin));
+  const off = decalage ? decalage(fin.date, fin.heure) : decouper(c.fin).offset;
+  const { serieId: _s, ...reste } = c;
+  return { ...reste, fin: `${fin.date}T${fin.heure}:00${off}` };
+}
+
+/** Aimanter des minutes au pas donné (15 par défaut). */
+export const aimanter = (minutes: number, pas = 15) => Math.round(minutes / pas) * pas;
+
+/**
+ * Un changement du Planning, réversible. TOUTE modification à la main passe par là
+ * (coller, déplacer, supprimer, répéter, placer…), et plus tard les propositions de l'IA :
+ * un seul historique, donc « Annuler » fait toujours exactement l'inverse.
+ */
+export interface Changement {
+  libelle: string;
+  ajoutes: Creneau[];
+  retires: Creneau[];
+  modifies: Array<{ avant: Creneau; apres: Creneau }>;
+}
+
+export const changement = (libelle: string, p: Partial<Omit<Changement, "libelle">>): Changement => ({
+  libelle, ajoutes: p.ajoutes ?? [], retires: p.retires ?? [], modifies: p.modifies ?? [],
+});
+
+export function appliquer(creneaux: readonly Creneau[], ch: Changement): Creneau[] {
+  const retires = new Set(ch.retires.map((c) => c.id));
+  const apres = new Map(ch.modifies.map((m) => [m.apres.id, m.apres]));
+  return [...creneaux.filter((c) => !retires.has(c.id)).map((c) => apres.get(c.id) ?? c), ...ch.ajoutes];
+}
+
+export function inverser(ch: Changement): Changement {
+  return { libelle: ch.libelle, ajoutes: ch.retires, retires: ch.ajoutes, modifies: ch.modifies.map((m) => ({ avant: m.apres, apres: m.avant })) };
+}
+
+/**
+ * Disposition côte à côte des créneaux qui se chevauchent dans une journée :
+ * chaque créneau reçoit une voie `i` parmi `n` (comme dans tout agenda), pour que
+ * rien ne soit caché sous un autre.
+ */
+export function voies(creneaux: readonly Pick<Creneau, "id" | "debut" | "fin">[]): Map<Id, { i: number; n: number }> {
+  const tries = [...creneaux].sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut) || Date.parse(b.fin) - Date.parse(a.fin));
+  const res = new Map<Id, { i: number; n: number }>();
+  let groupe: Array<{ id: Id; i: number }> = [];
+  let finsVoies: number[] = [];
+  let finGroupe = -Infinity;
+  const clore = () => { for (const g of groupe) res.set(g.id, { i: g.i, n: finsVoies.length }); groupe = []; finsVoies = []; };
+  for (const c of tries) {
+    const d = Date.parse(c.debut), f = Date.parse(c.fin);
+    if (d >= finGroupe) clore();
+    let i = finsVoies.findIndex((fin) => fin <= d);
+    if (i < 0) { i = finsVoies.length; finsVoies.push(f); } else finsVoies[i] = f;
+    groupe.push({ id: c.id, i });
+    finGroupe = Math.max(finGroupe === -Infinity ? f : finGroupe, f);
+  }
+  clore();
+  return res;
+}

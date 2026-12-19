@@ -272,3 +272,27 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 .rangement-rapide{display:flex;gap:6px;align-items:center;color:inherit}
 .rangement-rapide .puce{height:28px}
 @media (max-width:699px){.note-a-ranger{flex-wrap:wrap}.rangement-rapide{margin-left:0;overflow-x:auto;max-width:100%}}
+
+/* Planning à la main (J6) */
+.barre-edition{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:var(--sp-4);padding:6px 8px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface);font-size:var(--fs-13)}
+.barre-edition .compte{padding:0 8px;color:var(--text-2);font-weight:500}
+.barre-edition .droite{margin-left:auto;display:flex;gap:4px;align-items:center}
+.barre-edition .btn{height:30px}
+.barre-edition .btn .kbd{margin-left:6px;font-size:11px;opacity:.6}
+.barre-edition.collage{background:var(--selected);border-color:transparent;padding-left:12px;gap:8px}
+.semaine.en-collage .jour.cible-collage{cursor:copy;border-radius:var(--r-control);background:var(--bg);border:1px dashed var(--accent);margin:0 2px 6px;padding-top:4px;text-align:left}
+.semaine.en-collage .jour.cible-collage:hover{background:var(--hover)}
+.creneau{touch-action:pan-y;-webkit-touch-callout:none}
+.creneau.saisi{opacity:.35}
+.creneau.fantome{pointer-events:none;box-shadow:var(--shadow-float);opacity:.95;z-index:3}
+.creneau.chevauche{outline:1.5px dashed var(--text-3);outline-offset:-1px}
+.chevauchements{color:var(--text-2)}
+.creneau .poignee{position:absolute;left:0;right:0;bottom:0;height:8px;cursor:ns-resize;touch-action:none}
+.creneau .poignee::after{content:"";position:absolute;left:50%;bottom:2px;width:18px;height:3px;margin-left:-9px;border-radius:2px;background:var(--c,var(--text-3));opacity:.7}
+.retour-action{position:sticky;bottom:var(--sp-4);z-index:5;display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin:var(--sp-4) auto 0;padding:6px 6px 6px 14px;border-radius:var(--r-control);background:var(--text);color:var(--bg);font-size:var(--fs-13);box-shadow:var(--shadow-float)}
+.retour-action .btn{height:28px;color:var(--bg)}
+.retour-action .btn:hover{background:color-mix(in srgb,var(--bg) 15%,transparent)}
+@media (pointer:coarse){.creneau .poignee{height:14px}}
+/* Téléphone : copier/coller par jour seulement, pas de redimensionnement au doigt */
+@media (max-width:699px){.coller-semaine,.creneau .poignee{display:none}.retour-action{bottom:96px}}
+.creneau b,.creneau span:not(.poignee){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.creneau span:not(.poignee){display:block}

@@ -97,7 +97,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | C7 | J'exporte une note ou un cours en Markdown ou en PDF. | MVP |
 | C8 | J'ajoute une tâche ou un créneau en une ligne (`Ctrl N`, « + ») ; Grio montre ce qu'il a compris et je corrige d'un geste ([ajouter-et-planifier.md](../02-design/ajouter-et-planifier.md)). | MVP · fait |
 | C9 | Une tâche à planifier : « Placer pour moi » propose des séances avant l'échéance, ou je touche une heure dans la grille. | MVP · fait |
-| C10 | Je copie un ou plusieurs créneaux et je les colle sur un autre jour ou une autre semaine (Ctrl C / Ctrl V, appui long, stylet). | MVP · J6 |
+| C10 | Je copie un ou plusieurs créneaux et je les colle sur un autre jour ou une autre semaine (Ctrl C / Ctrl V, appui long, stylet). | MVP · fait (J6) |
 | E1 | Au premier lancement, Grio est vide : je crée mes cours et activités (démonstration sur demande). | MVP · fait (J4) |
 | E2 | Je renomme, recolore, archive ou supprime un cours ou une activité. | MVP · fait (J4) |
 | N3b | « Nouvelle note » est l'action principale : 2 clics au plus pour écrire dans le cours de mon choix, même hors de ses heures ; sans choix, la note va dans « À ranger », jamais dans un cours au hasard. | MVP · fait (J5) |

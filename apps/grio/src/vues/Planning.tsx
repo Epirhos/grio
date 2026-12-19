@@ -1,13 +1,14 @@
-import { useMemo, useState, type CSSProperties } from "react";
-import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Copy, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
-  ajouterJours, conflits, equilibre, filtrerParVue, lundiDe, placerTache, repeterCreneaux, vuesParDefaut,
-  type Creneau, type Vue,
+  ajouterJours, changement, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
+  filtrerParVue, lundiDe, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
+  type Changement, type Creneau, type PressePapier, type Vue,
 } from "@grio/core";
+import { useGlisser, useHistorique, type Depot } from "./editionPlanning";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
-import { annoncer } from "../composants/Annonce";
 import { BoutonImport } from "../composants/ImportIcs";
 import { enHeures, minutesPlanifiees, ouverte, TacheLigne } from "../composants/TacheLigne";
 import {
@@ -16,6 +17,9 @@ import {
 } from "../donnees/temps";
 
 const DEBUT = 7, FIN = 23, PX_HEURE = 40;
+type Faire = (ch: Changement, texte?: string, repeter?: string[]) => void;
+const heureMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
+const minHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 export function Planning() {
   const { etat, envoyer } = useEtat();
   const [lundi, setLundi] = useState(lundiCourant());
@@ -25,6 +29,20 @@ export function Planning() {
   /** Tâche choisie pour un placement à la main : la prochaine touche dans la grille la place. */
   const [tacheChoisie, setTacheChoisie] = useState<string | null>(null);
   const [propositions, setPropositions] = useState<{ tacheId: string; creneaux: Creneau[]; manque: number } | null>(null);
+  /** Presse-papier interne à Grio : l'emploi du temps ne sort jamais de l'app. */
+  const [pp, setPp] = useState<PressePapier | null>(null);
+  const [collage, setCollage] = useState(false);
+  /** Message après une action, avec « Annuler » (et « Répéter » après un collage). */
+  const [retour, setRetour] = useState<{ texte: string; repeter?: string[] } | null>(null);
+  const historique = useHistorique();
+  const grille = useRef<HTMLDivElement>(null);
+
+  /** Toute modification du Planning passe ici : un seul historique, une seule façon d'annuler. */
+  const faire = (ch: Changement, texte = ch.libelle, repeter?: string[]) => {
+    if (historique.faire(ch)) setRetour({ texte, ...(repeter ? { repeter } : {}) });
+  };
+  const annuler = () => { const ch = historique.annuler(); if (ch) { setSelection(new Set()); setRetour({ texte: `Annulé : ${ch.libelle.toLowerCase()}` }); } };
+  const retablir = () => { const ch = historique.retablir(); if (ch) setRetour({ texte: `Rétabli : ${ch.libelle.toLowerCase()}` }); };
 
   const jours = joursDeLaSemaine(lundi);
   const fournies = useMemo(() => vuesParDefaut(etat.espaces), [etat.espaces]);
@@ -44,6 +62,89 @@ export function Planning() {
       return s;
     });
   const changerSemaine = (n: number) => { setLundi(ajouterJours(lundi, 7 * n)); setSelection(new Set()); };
+
+  const selectionnes = etat.creneaux.filter((c) => selection.has(c.id));
+  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? (mot.endsWith("eau") ? "x" : "s") : ""}`;
+  const sortSerie = (cs: Creneau[]) => cs.some((c) => c.serieId) ? " · sorti de la série" : "";
+
+  /** Déplacer la sélection de `jours` et `minutes` (flèches, boutons, sans glisser). */
+  const decalerSelection = (jours: number, minutes: number) => {
+    if (!selectionnes.length) return;
+    const modifies = selectionnes.map((c) => {
+      const m = heureMin(heureCourte(c.debut)) + minutes;
+      const j = ajouterJours(dateLocaleDe(c.debut), jours + Math.floor(m / 1440));
+      return { avant: c, apres: deplacer(c, j, minHeure(((m % 1440) + 1440) % 1440), decalageLocal) };
+    });
+    faire(changement(jours ? "Changé de jour" : "Décalé", { modifies }),
+      `${pluriel(modifies.length, "créneau")} ${jours ? (jours > 0 ? "au jour suivant" : "au jour précédent") : `${minutes > 0 ? "+" : "−"}${Math.abs(minutes)} min`}${sortSerie(selectionnes)}`);
+  };
+  const supprimerSelection = () => {
+    if (!selectionnes.length) return;
+    faire(changement("Supprimé", { retires: selectionnes }), `${pluriel(selectionnes.length, "créneau")} supprimé${selectionnes.length > 1 ? "s" : ""}`);
+    setSelection(new Set());
+  };
+  const copierSelection = () => {
+    const p = copier(selectionnes);
+    if (!p) return;
+    setPp(p); setCollage(true); setRetour(null);
+  };
+  const coller = (colles: Creneau[], ou: string) => {
+    if (!colles.length || !pp) return;
+    const serie = pp.creneaux.some((c) => c.serieId);
+    faire(changement("Collé", { ajoutes: colles }),
+      `${pluriel(colles.length, "créneau")} collé${colles.length > 1 ? "s" : ""} ${ou}${serie ? " en séance unique" : ""}`,
+      serie ? colles.map((c) => c.id) : undefined);
+    setSelection(new Set(colles.map((c) => c.id)));
+  };
+  const collerIciSemaine = () => pp && coller(collerSemaine(pp, lundi, nouvelId, decalageLocal), "sur cette semaine");
+  const collerIciJour = (j: string) => pp && coller(collerJour(pp, j, nouvelId, decalageLocal), `à partir du ${jourAbrege(j)} ${jourCourt(j)}`);
+
+  /** Lâcher d'un glisser : déplacer, ou changer la durée. */
+  const deposer = (d: Depot) => {
+    const c = etat.creneaux.find((x) => x.id === d.id);
+    if (!c) return;
+    const m = Math.max(0, d.minutes);
+    if (d.mode === "deplacer") {
+      const apres = deplacer(c, d.jour, minHeure(Math.min(m, 24 * 60 - 15)), decalageLocal);
+      if (apres.debut === c.debut) return;
+      faire(changement("Déplacé", { modifies: [{ avant: c, apres }] }), `« ${c.titre} » déplacé ${jourAbrege(d.jour)} ${heureCourte(apres.debut)}${sortSerie([c])}`);
+    } else {
+      const duree = m - heureMin(heureCourte(c.debut));
+      const apres = redimensionner(c, duree, decalageLocal);
+      if (apres.fin === c.fin) return;
+      faire(changement("Durée changée", { modifies: [{ avant: c, apres }] }), `« ${c.titre} » : ${heureCourte(apres.debut)} – ${heureCourte(apres.fin)}${sortSerie([c])}`);
+    }
+  };
+  const glisser = useGlisser(grille, DEBUT * 60, PX_HEURE, deposer);
+
+  // Clavier : seulement quand on n'écrit pas dans un champ (Ctrl C / V y gardent leur sens).
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => {
+      const t = e.target;
+      if (t instanceof Element && (t.closest("input, textarea, select, [contenteditable='true']") || (t as HTMLElement).isContentEditable)) return;
+      if (panneau) return;
+      const mod = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
+      let fait = true;
+      if (mod && k === "z" && !e.shiftKey) annuler();
+      else if (mod && (k === "y" || (k === "z" && e.shiftKey))) retablir();
+      else if (mod && k === "c" && selection.size) copierSelection();
+      else if (mod && k === "v" && pp) collerIciSemaine();
+      else if (!mod && (e.key === "Delete" || e.key === "Backspace") && selection.size) supprimerSelection();
+      else if (!mod && selection.size && e.key === "ArrowLeft") decalerSelection(-1, 0);
+      else if (!mod && selection.size && e.key === "ArrowRight") decalerSelection(1, 0);
+      else if (!mod && selection.size && e.key === "ArrowUp") decalerSelection(0, -15);
+      else if (!mod && selection.size && e.key === "ArrowDown") decalerSelection(0, 15);
+      else if (e.key === "Escape" && (collage || selection.size)) { setCollage(false); setSelection(new Set()); }
+      else fait = false;
+      if (fait) e.preventDefault();
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  });
+
+  // Chevauchements de la semaine affichée : signalés, jamais bloquants ni rouges.
+  const chevauches = new Set(conflits(visibles, visibles).flatMap((x) => [x.nouveau.id, x.existant.id]));
 
   const besoin = (t: { dureeEstimee?: number }) => t.dureeEstimee ?? 60;
   const aPlanifier = etat.taches
@@ -72,12 +173,11 @@ export function Planning() {
     const duree = Math.min(90, Math.max(30, besoin(t) - minutesPlanifiees(t.id, etat.creneaux)));
     const finMin = Math.min(debutMin + duree, FIN * 60);
     const hh = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-    envoyer({ type: "ajouter_creneaux", creneaux: [{
+    faire(changement("Tâche placée", { ajoutes: [{
       id: nouvelId(), titre: t.titre, type: "travail", sourceId: "manuel", tacheId: t.id,
       debut: isoLocal(jour, hh(debutMin)), fin: isoLocal(jour, hh(finMin)), ...(t.espaceId ? { espaceId: t.espaceId } : {}),
-    }] });
+    }] }), `« ${t.titre} » placée ${jourAbrege(jour)} ${hh(debutMin)} – ${hh(finMin)}`);
     setTacheChoisie(null);
-    annoncer(`« ${t.titre} » placée ${jourAbrege(jour)} ${hh(debutMin)} – ${hh(finMin)}.`);
   };
 
   // Équilibre par espace, du plus grand au plus petit ; chaque part garde la couleur de son espace.
@@ -89,7 +189,8 @@ export function Planning() {
     <div className="page large">
       <div className="entete">
         <h1>Planning</h1>
-        <span className="sous-titre">Semaine du {jourCourt(lundi)}{enVacances ? " · vacances" : ""}</span>
+        <span className="sous-titre">Semaine du {jourCourt(lundi)}{enVacances ? " · vacances" : ""}
+          {chevauches.size > 0 && <span className="chevauchements"> · {pluriel(chevauches.size, "créneau")} se chevauchent</span>}</span>
         <div className="droite">
           <button className="btn icone discret" onClick={() => changerSemaine(-1)} aria-label="Semaine précédente"><ChevronLeft className="ico" /></button>
           <button className="btn discret" onClick={() => { setLundi(lundiCourant()); setSelection(new Set()); }}>Aujourd'hui</button>
@@ -137,8 +238,8 @@ export function Planning() {
                   {propositions.manque > 0 && <> Il manque {enHeures(propositions.manque)} : libère un créneau ou repousse l'échéance.</>}
                   <span className="actions" style={{ marginTop: "var(--sp-2)" }}>
                     {propositions.creneaux.length > 0 && <button className="btn principal" onClick={() => {
-                      envoyer({ type: "ajouter_creneaux", creneaux: propositions.creneaux });
-                      annoncer(`${propositions.creneaux.length} séance${propositions.creneaux.length > 1 ? "s" : ""} ajoutée${propositions.creneaux.length > 1 ? "s" : ""} au Planning.`);
+                      faire(changement("Séances ajoutées", { ajoutes: propositions.creneaux }),
+                        `${pluriel(propositions.creneaux.length, "séance")} ajoutée${propositions.creneaux.length > 1 ? "s" : ""} au Planning`);
                       setPropositions(null);
                     }}>Valider</button>}
                     <button className="btn discret" onClick={() => setPropositions(null)}>Annuler</button>
@@ -150,9 +251,35 @@ export function Planning() {
         </section>
       )}
 
-      <div className="semaine" style={{ marginTop: "var(--sp-4)" }}>
+      {collage && pp ? (
+        <div className="barre-edition collage" role="region" aria-label="Coller">
+          <ClipboardPaste className="ico" />
+          <span>{pluriel(pp.creneaux.length, "créneau")} copié{pp.creneaux.length > 1 ? "s" : ""} · <b>touche un jour</b> pour y coller</span>
+          <span className="droite">
+            <button className="btn coller-semaine" onClick={collerIciSemaine}>Coller sur cette semaine<span className="kbd">Ctrl V</span></button>
+            <button className="btn icone discret" onClick={() => setCollage(false)} aria-label="Fermer le collage"><X className="ico" /></button>
+          </span>
+        </div>
+      ) : selection.size > 0 && (
+        <div className="barre-edition" role="toolbar" aria-label="Créneaux sélectionnés">
+          <span className="compte">{pluriel(selection.size, "sélectionné")}</span>
+          <button className="btn discret" onClick={copierSelection} title="Ctrl C"><Copy className="ico" />Copier</button>
+          <button className="btn icone discret" onClick={() => decalerSelection(-1, 0)} aria-label="Jour précédent" title="Flèche gauche"><ArrowLeft className="ico" /></button>
+          <button className="btn icone discret" onClick={() => decalerSelection(1, 0)} aria-label="Jour suivant" title="Flèche droite"><ArrowRight className="ico" /></button>
+          <button className="btn icone discret" onClick={() => decalerSelection(0, -15)} aria-label="15 minutes plus tôt" title="Flèche haut"><ArrowUp className="ico" /></button>
+          <button className="btn icone discret" onClick={() => decalerSelection(0, 15)} aria-label="15 minutes plus tard" title="Flèche bas"><ArrowDown className="ico" /></button>
+          <button className="btn discret" onClick={supprimerSelection} title="Suppr"><Trash2 className="ico" />Supprimer</button>
+          <span className="droite"><button className="btn icone discret" onClick={() => setSelection(new Set())} aria-label="Tout désélectionner"><X className="ico" /></button></span>
+        </div>
+      )}
+
+      <div className={`semaine${collage ? " en-collage" : ""}`} style={{ marginTop: "var(--sp-4)" }} ref={grille}>
         <span />
-        {jours.map((j) => (
+        {jours.map((j) => collage ? (
+          <button key={j} className={`jour cible-collage${j === dateLocale() ? " aujourdhui" : ""}`} onClick={() => collerIciJour(j)} aria-label={`Coller à partir du ${jourAbrege(j)} ${jourCourt(j)}`}>
+            {jourAbrege(j)}<b>{numeroDuJour(j)}</b>
+          </button>
+        ) : (
           <div key={j} className={`jour${j === dateLocale() ? " aujourdhui" : ""}`}>{jourAbrege(j)}<b>{numeroDuJour(j)}</b></div>
         ))}
         <div className="heures" style={{ height: (FIN - DEBUT) * PX_HEURE }}>
@@ -161,21 +288,40 @@ export function Planning() {
           ))}
         </div>
         {jours.map((j) => (
-          <div key={j} className={`colonne${enVacances ? " vacances" : ""}${tacheChoisie ? " cible" : ""}`} style={{ height: (FIN - DEBUT) * PX_HEURE }}
+          <div key={j} data-jour={j} className={`colonne${enVacances ? " vacances" : ""}${tacheChoisie ? " cible" : ""}`} style={{ height: (FIN - DEBUT) * PX_HEURE }}
             onClick={(ev) => { if (tacheChoisie) placerIci(j, ev.clientY - ev.currentTarget.getBoundingClientRect().top); }}>
             {Array.from({ length: (FIN - DEBUT) / 2 }, (_, i) => <div key={i} className="trait" style={{ top: (1 + i * 2) * PX_HEURE }} />)}
-            {visibles.filter((c) => dateLocaleDe(c.debut) === j).map((c) => {
+            {(() => { const duJour = visibles.filter((c) => dateLocaleDe(c.debut) === j); const v = voies(duJour); return duJour.map((c) => {
               const e = espace(c.espaceId);
+              const { i, n } = v.get(c.id) ?? { i: 0, n: 1 };
+              const voie = n > 1 ? { left: `calc(3px + (100% - 7px) * ${i / n})`, width: `calc((100% - 7px) / ${n} - 2px)`, right: "auto" } : {};
               const haut = Math.max(0, heureDecimale(c.debut) - DEBUT) * PX_HEURE;
               const hauteur = Math.max(18, (heureDecimale(c.fin) - Math.max(DEBUT, heureDecimale(c.debut))) * PX_HEURE - 2);
               return (
-                <button key={c.id} className={`creneau${e && estActivite(e) ? " activite" : ""}`} aria-pressed={selection.has(c.id)}
-                  style={{ ...varCouleur(e?.couleur), top: haut + 1, height: hauteur }} onClick={(ev) => { ev.stopPropagation(); basculer(c.id); }}
-                  title={`${c.titre} · ${heureCourte(c.debut)} – ${heureCourte(c.fin)}`}>
+                <button key={c.id} {...glisser.proprietes(c.id, "deplacer", j)}
+                  className={`creneau${e && estActivite(e) ? " activite" : ""}${chevauches.has(c.id) ? " chevauche" : ""}${glisser.saisiId === c.id ? " saisi" : ""}`}
+                  aria-pressed={selection.has(c.id)}
+                  style={{ ...varCouleur(e?.couleur), top: haut + 1, height: hauteur, ...voie }}
+                  onClick={(ev) => { ev.stopPropagation(); if (!glisser.vientDeGlisser.current) basculer(c.id); }}
+                  onContextMenu={(ev) => ev.preventDefault()}
+                  title={`${c.titre} · ${heureCourte(c.debut)} – ${heureCourte(c.fin)}${chevauches.has(c.id) ? " · chevauche un autre créneau" : ""}`}>
                   <b>{c.titre}</b><span>{heureCourte(c.debut)} – {heureCourte(c.fin)}</span>
+                  {selection.has(c.id) && <span className="poignee" aria-hidden="true" {...glisser.proprietes(c.id, "taille", j)} />}
                 </button>
               );
-            })}
+            }); })()}
+            {glisser.fantome?.jour === j && (() => {
+              const f = glisser.fantome;
+              const c = etat.creneaux.find((x) => x.id === f.id);
+              if (!c) return null;
+              const debutMin = f.mode === "deplacer" ? f.minutes : heureMin(heureCourte(c.debut));
+              const duree = f.mode === "deplacer" ? dureeMurale(c) : Math.max(15, f.minutes - debutMin);
+              return (
+                <div className="creneau fantome" aria-hidden="true" style={{ ...varCouleur(espace(c.espaceId)?.couleur), top: (debutMin / 60 - DEBUT) * PX_HEURE + 1, height: (duree / 60) * PX_HEURE - 2 }}>
+                  <b>{c.titre}</b><span>{minHeure(debutMin)} – {minHeure(debutMin + duree)}</span>
+                </div>
+              );
+            })()}
             {propositions?.creneaux.filter((c) => dateLocaleDe(c.debut) === j).map((c) => (
               <div key={c.id} className="creneau proposition" style={{ ...varCouleur(espace(c.espaceId)?.couleur), top: (heureDecimale(c.debut) - DEBUT) * PX_HEURE + 1, height: (heureDecimale(c.fin) - heureDecimale(c.debut)) * PX_HEURE - 2 }}>
                 <b>{c.titre}</b><span>proposé · {heureCourte(c.debut)} – {heureCourte(c.fin)}</span>
@@ -184,6 +330,15 @@ export function Planning() {
           </div>
         ))}
       </div>
+
+      {retour && (
+        <div className="retour-action" role="status" aria-live="polite">
+          <span>{retour.texte}{retour.texte.endsWith(".") ? "" : "."}</span>
+          {historique.peutAnnuler && <button className="btn discret" onClick={annuler} title="Ctrl Z · possible tant que tu restes sur le Planning">Annuler</button>}
+          {retour.repeter && <button className="btn discret" onClick={() => { setSelection(new Set(retour.repeter)); setPanneau("repeter"); setRetour(null); }}>Répéter…</button>}
+          <button className="btn icone discret" onClick={() => setRetour(null)} aria-label="Fermer"><X className="ico" /></button>
+        </div>
+      )}
 
       {total > 0 && (
         <section className="bloc">
@@ -194,19 +349,19 @@ export function Planning() {
       )}
 
       {panneau === "repeter" && (
-        <PanneauRepeter selection={etat.creneaux.filter((c) => selection.has(c.id))} fermer={() => setPanneau(null)}
+        <PanneauRepeter selection={selectionnes} fermer={() => setPanneau(null)} faire={faire}
           valide={() => { setSelection(new Set()); setPanneau(null); }} />
       )}
       {panneau === "vue" && <DialogueVue fermer={() => setPanneau(null)} creee={(id) => { setVueId(id); setPanneau(null); }} />}
-      {panneau === "creneau" && <DialogueCreneau lundi={lundi} fermer={() => setPanneau(null)} />}
+      {panneau === "creneau" && <DialogueCreneau lundi={lundi} fermer={() => setPanneau(null)} faire={faire} />}
     </div>
   );
 }
 
 /* ---------- Répéter : mêmes règles que packages/core/src/planning.ts ---------- */
 
-function PanneauRepeter({ selection, fermer, valide }: { selection: Creneau[]; fermer: () => void; valide: () => void }) {
-  const { etat, envoyer } = useEtat();
+function PanneauRepeter({ selection, fermer, valide, faire }: { selection: Creneau[]; fermer: () => void; valide: () => void; faire: Faire }) {
+  const { etat } = useEtat();
   const [intervalle, setIntervalle] = useState(1);
   const [repetitions, setRepetitions] = useState(8);
 
@@ -250,7 +405,11 @@ function PanneauRepeter({ selection, fermer, valide }: { selection: Creneau[]; f
       </p>
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "var(--sp-2)" }}>
         <button className="btn principal" style={{ height: 38 }} disabled={!copies.length}
-          onClick={() => { envoyer({ type: "maj_creneaux", creneaux: origines }); envoyer({ type: "ajouter_creneaux", creneaux: copies }); valide(); }}>
+          onClick={() => {
+            faire(changement("Répété", { ajoutes: copies, modifies: origines.map((o) => ({ avant: selection.find((c) => c.id === o.id)!, apres: o })) }),
+              `${copies.length} créneaux ajoutés sur les semaines suivantes`);
+            valide();
+          }}>
           Répéter ({copies.length} créneaux)
         </button>
         <button className="btn discret" onClick={fermer}>Annuler</button>
@@ -292,8 +451,8 @@ function DialogueVue({ fermer, creee }: { fermer: () => void; creee: (id: string
 
 /* ---------- Nouveau créneau ---------- */
 
-function DialogueCreneau({ lundi, fermer }: { lundi: string; fermer: () => void }) {
-  const { etat, envoyer } = useEtat();
+function DialogueCreneau({ lundi, fermer, faire }: { lundi: string; fermer: () => void; faire: Faire }) {
+  const { etat } = useEtat();
   const actifs = etat.espaces.filter((e) => !e.archive);
   const [titre, setTitre] = useState("");
   const [espaceId, setEspaceId] = useState(actifs[0]?.id ?? "");
@@ -308,10 +467,10 @@ function DialogueCreneau({ lundi, fermer }: { lundi: string; fermer: () => void 
           e.preventDefault();
           if (!ok) return;
           const esp = actifs.find((x) => x.id === espaceId);
-          envoyer({ type: "ajouter_creneaux", creneaux: [{
+          faire(changement("Créneau ajouté", { ajoutes: [{
             id: nouvelId(), titre: titre.trim(), debut: isoLocal(jour, debut), fin: isoLocal(jour, fin),
             type: esp && estActivite(esp) ? "activite" : "cours", sourceId: "manuel", ...(esp ? { espaceId: esp.id } : {}),
-          }] });
+          }] }), `« ${titre.trim()} » ajouté ${jourAbrege(jour)} ${debut}`);
           fermer();
         }}>
         <h2>Nouveau créneau</h2>

@@ -1,4 +1,4 @@
-import type { Creneau, EtatTache, Espace, Id, IsoDateTime, Tache, Vue } from "@grio/core";
+import type { Creneau, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -62,6 +62,8 @@ export type Action =
   | { type: "creer_note"; note: NoteBrouillon }
   | { type: "supprimer_note"; id: Id }
   | { type: "maj_note"; id: Id; titre?: string; texte?: string }
+  /** Modification réversible du Planning (voir `Changement` dans @grio/core). */
+  | { type: "changer_creneaux"; changement: Changement }
   /** Ranger une note : `null` = la remettre « À ranger ». */
   | { type: "ranger_note"; id: Id; espaceId: Id | null }
   | { type: "reprise"; texte: string }
