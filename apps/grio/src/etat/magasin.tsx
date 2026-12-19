@@ -1,13 +1,12 @@
 /**
- * État de l'app (jalon J1) : un réducteur React, sauvegardé localement.
- * Au jalon J2, la sauvegarde passe au coffre local (Markdown + JSON) via des
- * commandes Tauri étroites ; l'interface du magasin ne change pas.
+ * État de l'app : un réducteur React. La sauvegarde passe par `stockage.ts`
+ * (coffre local dans l'app, localStorage dans un navigateur), 400 ms après
+ * la dernière modification, et immédiatement quand la fenêtre se ferme.
  */
-import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { etatDeDemo } from "../donnees/demo";
+import { charger, enregistrer } from "./stockage";
 import type { Action, Etat } from "./types";
-
-const CLE = "grio.etat.v1";
 
 function reduire(etat: Etat, action: Action): Etat {
   switch (action.type) {
@@ -29,6 +28,8 @@ function reduire(etat: Etat, action: Action): Etat {
       return { ...etat, vues: etat.vues.filter((v) => v.id !== action.id) };
     case "creer_note":
       return { ...etat, notes: [action.note, ...etat.notes] };
+    case "supprimer_note":
+      return { ...etat, notes: etat.notes.filter((n) => n.id !== action.id) };
     case "maj_note":
       return {
         ...etat,
@@ -47,32 +48,48 @@ function reduire(etat: Etat, action: Action): Etat {
   }
 }
 
-function charger(): Etat {
-  try {
-    const brut = localStorage.getItem(CLE);
-    if (brut) {
-      const e = JSON.parse(brut) as Etat;
-      if (e.version === 1) return { ...e, taches: e.taches ?? [] };
-    }
-  } catch {
-    /* stockage illisible : on repart des données de démonstration */
-  }
-  return etatDeDemo();
-}
-
 const Contexte = createContext<{ etat: Etat; envoyer: Dispatch<Action> } | null>(null);
 
 export function FournisseurEtat({ children }: { children: ReactNode }) {
-  const [etat, envoyer] = useReducer(reduire, undefined, charger);
+  const [initial, setInitial] = useState<Etat | null>(null);
+  const [erreur, setErreur] = useState("");
   useEffect(() => {
-    try {
-      localStorage.setItem(CLE, JSON.stringify(etat));
-    } catch {
-      /* stockage plein ou indisponible : l'app reste utilisable */
-    }
+    charger()
+      .then((e) => setInitial(e ?? etatDeDemo()))
+      .catch((err: unknown) => { setErreur(String(err)); setInitial(etatDeDemo()); });
+  }, []);
+  if (!initial) return null;
+  return <Magasin initial={initial} erreur={erreur}>{children}</Magasin>;
+}
+
+function Magasin({ initial, erreur, children }: { initial: Etat; erreur: string; children: ReactNode }) {
+  const [etat, envoyer] = useReducer(reduire, initial);
+  const dernier = useRef(etat);
+  dernier.current = etat;
+
+  useEffect(() => {
     document.documentElement.dataset.theme = etat.theme;
-  }, [etat]);
-  return <Contexte.Provider value={{ etat, envoyer }}>{children}</Contexte.Provider>;
+    // Coffre illisible : on n'écrit RIEN, pour ne jamais écraser les données de l'élève.
+    if (erreur) return;
+    const minuteur = window.setTimeout(() => {
+      enregistrer(etat).catch((e: unknown) => console.error("Sauvegarde impossible", e));
+    }, 400);
+    return () => clearTimeout(minuteur);
+  }, [etat, erreur]);
+
+  useEffect(() => {
+    const sauver = () => { if (!erreur) void enregistrer(dernier.current).catch(() => {}); };
+    window.addEventListener("pagehide", sauver);
+    return () => window.removeEventListener("pagehide", sauver);
+  }, [erreur]);
+
+  useEffect(() => { if (erreur) console.error("Coffre illisible, données de démonstration chargées :", erreur); }, [erreur]);
+  return (
+    <Contexte.Provider value={{ etat, envoyer }}>
+      {erreur && <div className="alerte" role="alert">Ton coffre n'a pas pu être lu. Grio affiche une démonstration et n'écrit rien : tes fichiers restent intacts.</div>}
+      {children}
+    </Contexte.Provider>
+  );
 }
 
 export function useEtat() {

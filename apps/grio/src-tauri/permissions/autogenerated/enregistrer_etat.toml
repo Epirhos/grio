@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-enregistrer-etat"
+description = "Enables the enregistrer_etat command without any pre-configured scope."
+commands.allow = ["enregistrer_etat"]
+
+[[permission]]
+identifier = "deny-enregistrer-etat"
+description = "Denies the enregistrer_etat command without any pre-configured scope."
+commands.deny = ["enregistrer_etat"]

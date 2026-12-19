@@ -1,0 +1,73 @@
+/**
+ * Où vivent les données.
+ * - Dans l'app (Tauri) : le coffre local, `grio.json` + un fichier Markdown par note.
+ * - Dans un navigateur (développement, démo) : localStorage.
+ * L'interface ne voit qu'une seule API ; aucune donnée ne quitte l'appareil.
+ */
+import { invoke } from "@tauri-apps/api/core";
+import { fichierVersNote, noteVersFichier } from "@grio/core";
+import type { Etat, NoteBrouillon } from "./types";
+
+const CLE = "grio.etat.v1";
+
+export const dansApp = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+interface Coffre {
+  chemin: string;
+  etat: string | null;
+  notes: { id: string; contenu: string }[];
+}
+
+/** Ajoute les champs apparus depuis la création des données (migration douce). */
+export function normaliser(e: Etat): Etat {
+  return { ...e, taches: e.taches ?? [], notes: e.notes ?? [], vues: e.vues ?? [] };
+}
+
+/** Empreinte de chaque note déjà écrite : on n'écrit que ce qui a changé. */
+const ecrites = new Map<string, string>();
+let cheminCoffre = "";
+export const dossierCoffre = () => cheminCoffre;
+
+export async function charger(): Promise<Etat | null> {
+  if (!dansApp()) {
+    try {
+      const brut = localStorage.getItem(CLE);
+      const e = brut ? (JSON.parse(brut) as Etat) : null;
+      return e?.version === 1 ? normaliser(e) : null;
+    } catch {
+      return null;
+    }
+  }
+  const c = await invoke<Coffre>("charger_coffre");
+  cheminCoffre = c.chemin;
+  if (!c.etat) return null;
+  const base = JSON.parse(c.etat) as Omit<Etat, "notes">;
+  const espaceParDefaut = base.espaces.find((e) => e.type === "matiere")?.id ?? base.espaces[0]?.id ?? "";
+  const notes: NoteBrouillon[] = c.notes.map((f) => {
+    ecrites.set(f.id, f.contenu);
+    return fichierVersNote(f.contenu, f.id, espaceParDefaut);
+  });
+  notes.sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
+  return normaliser({ ...base, notes } as Etat);
+}
+
+export async function enregistrer(e: Etat): Promise<void> {
+  if (!dansApp()) {
+    localStorage.setItem(CLE, JSON.stringify(e));
+    return;
+  }
+  const { notes, ...reste } = e;
+  await invoke("enregistrer_etat", { json: JSON.stringify(reste) });
+  for (const n of notes) {
+    const contenu = noteVersFichier(n);
+    if (ecrites.get(n.id) === contenu) continue;
+    await invoke("enregistrer_note", { id: n.id, contenu });
+    ecrites.set(n.id, contenu);
+  }
+  for (const id of [...ecrites.keys()]) {
+    if (!notes.some((n) => n.id === id)) {
+      await invoke("supprimer_note", { id });
+      ecrites.delete(id);
+    }
+  }
+}

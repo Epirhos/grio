@@ -58,3 +58,7 @@ FSRS (Free Spaced Repetition Scheduler, utilisé par Anki depuis 2023) modélise
 | `Tache` (ajout) | espaceId? | Tâche d'une activité |
 
 Logique pure : `packages/core/src/planning.ts` (`repeterCreneaux`, `lundiDe`, `conflits`, `versModele`, `appliquerModele`, `equilibre`).
+
+## Stockage (J2)
+
+Voir [ADR 0005](adr/0005-coffre-local-fichiers.md) : chaque note est `coffre/notes/<id>.md` (Markdown et en-tête `id`, `titre`, `espace`, `modifie`) ; tout le reste (espaces, créneaux, tâches, vues) est dans `coffre/grio.json`.

@@ -1,7 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "principale",
-  "description": "Droits minimaux de la fenêtre principale : rien au-delà du cœur Tauri.",
+  "description": "Droits de la fenêtre principale : cœur Tauri et les quatre commandes du coffre, rien d'autre.",
   "windows": ["principale"],
-  "permissions": ["core:default"]
+  "permissions": [
+    "core:default",
+    "allow-charger-coffre",
+    "allow-enregistrer-etat",
+    "allow-enregistrer-note",
+    "allow-supprimer-note"
+  ]
 }

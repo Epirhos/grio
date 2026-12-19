@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Annonce } from "./composants/Annonce";
 import { SaisieRapide } from "./composants/SaisieRapide";
 import { Coquille } from "./composants/Coquille";
@@ -7,9 +7,11 @@ import type { Route } from "./navigation";
 import { Aujourdhui } from "./vues/Aujourdhui";
 import { Classeur } from "./vues/Classeur";
 import { VueEspace } from "./vues/Espace";
-import { VueNote } from "./vues/Note";
 import { Planning } from "./vues/Planning";
 import { Reviser } from "./vues/Reviser";
+
+// L'éditeur riche (TipTap) n'est chargé qu'à l'ouverture d'une note.
+const VueNote = lazy(() => import("./vues/Note").then((m) => ({ default: m.VueNote })));
 
 export function App() {
   const { etat, envoyer } = useEtat();
@@ -45,7 +47,7 @@ export function App() {
     case "planning": contenu = <Planning />; break;
     case "reviser": contenu = <Reviser aller={aller} />; break;
     case "espace": contenu = <VueEspace id={route.id} aller={aller} nouvelleNote={nouvelleNote} />; break;
-    case "note": contenu = <VueNote id={route.id} aller={aller} />; break;
+    case "note": contenu = <Suspense fallback={null}><VueNote id={route.id} aller={aller} /></Suspense>; break;
   }
 
   return (

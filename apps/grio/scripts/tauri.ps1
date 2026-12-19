@@ -2,7 +2,8 @@
 # Utile quand l'installation Visual Studio la plus récente n'a pas les bibliothèques C++
 # (erreur LNK1104 « msvcrt.lib ») : on choisit la première installation qui les a.
 # Exemple : powershell -File scripts/tauri.ps1 dev
-param([Parameter(ValueFromRemainingArguments = $true)] [string[]] $Arguments)
+# Pas de bloc param() : un script « avancé » capterait -Debug/-Verbose au lieu de les passer à Tauri.
+$Arguments = $args
 
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $vcvars = $null

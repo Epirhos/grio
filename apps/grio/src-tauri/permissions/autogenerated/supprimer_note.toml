@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-supprimer-note"
+description = "Enables the supprimer_note command without any pre-configured scope."
+commands.allow = ["supprimer_note"]
+
+[[permission]]
+identifier = "deny-supprimer-note"
+description = "Denies the supprimer_note command without any pre-configured scope."
+commands.deny = ["supprimer_note"]

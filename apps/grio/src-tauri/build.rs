@@ -1,3 +1,8 @@
 fn main() {
-    tauri_build::build()
+    // Déclare les commandes de l'app : Tauri génère une permission par commande
+    // (`allow-charger-coffre`…), à accorder explicitement dans `capabilities/`.
+    tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
+        tauri_build::AppManifest::new().commands(&["charger_coffre", "enregistrer_etat", "enregistrer_note", "supprimer_note"]),
+    ))
+    .expect("échec du build Tauri");
 }

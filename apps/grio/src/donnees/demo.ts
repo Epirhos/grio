@@ -53,8 +53,8 @@ export function etatDeDemo(): Etat {
     ],
     vues: [],
     notes: [
-      { id: "n1", titre: "Chiffrement asymétrique", espaceId: "cyber", texte: "RSA chiffre avec la clé publique du destinataire.\n? Pourquoi Diffie-Hellman seul est-il vulnérable ?", modifieLe: new Date().toISOString() },
-      { id: "n2", titre: "Chapitre 4 · la lettre", espaceId: "ecriture", texte: "Léa découvre la lettre. Prochaine scène : la gare.", modifieLe: new Date().toISOString() },
+      { id: "n1", titre: "Chiffrement asymétrique", espaceId: "cyber", texte: "## Principe\n\nRSA chiffre avec la **clé publique** du destinataire.\n\n? Pourquoi Diffie-Hellman seul est-il vulnérable ?", modifieLe: new Date().toISOString() },
+      { id: "n2", titre: "Chapitre 4 · la lettre", espaceId: "ecriture", texte: "Léa découvre la lettre.\n\n- Prochaine scène : la gare\n- Garder le ton du chapitre 2", modifieLe: new Date().toISOString() },
     ],
     vacances: [ajouterJours(lundi, 28), ajouterJours(lundi, 35)],
     reprise: "",

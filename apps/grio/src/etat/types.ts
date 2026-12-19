@@ -44,6 +44,7 @@ export type Action =
   | { type: "creer_vue"; vue: Vue }
   | { type: "supprimer_vue"; id: Id }
   | { type: "creer_note"; note: NoteBrouillon }
+  | { type: "supprimer_note"; id: Id }
   | { type: "maj_note"; id: Id; titre?: string; texte?: string }
   | { type: "reprise"; texte: string }
   | { type: "theme"; theme: Etat["theme"] }

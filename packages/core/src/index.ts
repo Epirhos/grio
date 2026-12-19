@@ -5,3 +5,4 @@ export * from "./taches.js";
 export * from "./planning.js";
 export * from "./saisie.js";
 export * from "./placement.js";
+export * from "./coffre.js";

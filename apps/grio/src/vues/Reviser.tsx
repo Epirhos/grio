@@ -1,5 +1,5 @@
 import { useEtat } from "../etat/magasin";
-import { questionsDe } from "./Note";
+import { questionsDe } from "@grio/core";
 import type { Aller } from "../navigation";
 
 /**
