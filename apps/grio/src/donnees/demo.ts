@@ -47,6 +47,10 @@ export function etatDeDemo(): Etat {
     version: 1,
     espaces: ESPACES,
     creneaux,
+    taches: [
+      { id: "t1", titre: "Rendre le CER Prosit 3", espaceId: "cyber", echeance: isoLocal(ajouterJours(lundi, 10), "18:00"), dureeEstimee: 150, etat: "a_faire", dependances: [], notionIds: [], assignees: [] },
+      { id: "t2", titre: "Monter le Reel « coulisses »", espaceId: "reseaux", echeance: isoLocal(ajouterJours(lundi, 11), "12:00"), dureeEstimee: 60, etat: "a_faire", dependances: [], notionIds: [], assignees: [] },
+    ],
     vues: [],
     notes: [
       { id: "n1", titre: "Chiffrement asymétrique", espaceId: "cyber", texte: "RSA chiffre avec la clé publique du destinataire.\n? Pourquoi Diffie-Hellman seul est-il vulnérable ?", modifieLe: new Date().toISOString() },

@@ -1,4 +1,4 @@
-import type { Creneau, Espace, Id, IsoDateTime, Vue } from "@grio/core";
+import type { Creneau, EtatTache, Espace, Id, IsoDateTime, Tache, Vue } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -25,6 +25,7 @@ export interface Etat {
   version: 1;
   espaces: Espace[];
   creneaux: Creneau[];
+  taches: Tache[];
   vues: Vue[];
   notes: NoteBrouillon[];
   /** Lundis « AAAA-MM-JJ » des semaines de vacances (sautées par Répéter). */
@@ -38,6 +39,8 @@ export type Action =
   | { type: "ajouter_creneaux"; creneaux: Creneau[] }
   | { type: "maj_creneaux"; creneaux: Creneau[] }
   | { type: "supprimer_creneau"; id: Id }
+  | { type: "creer_tache"; tache: Tache }
+  | { type: "etat_tache"; id: Id; etat: EtatTache }
   | { type: "creer_vue"; vue: Vue }
   | { type: "supprimer_vue"; id: Id }
   | { type: "creer_note"; note: NoteBrouillon }

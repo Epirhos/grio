@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import {
-  ajouterJours, conflits, equilibre, filtrerParVue, lundiDe, repeterCreneaux, vuesParDefaut,
+  ajouterJours, conflits, equilibre, filtrerParVue, lundiDe, placerTache, repeterCreneaux, vuesParDefaut,
   type Creneau, type TypeEspace, type Vue,
 } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
+import { annoncer } from "../composants/Annonce";
+import { enHeures, minutesPlanifiees, ouverte, TacheLigne } from "../composants/TacheLigne";
 import {
   dateLocale, dateLocaleDe, decalageLocal, heureCourte, heureDecimale, isoLocal, jourAbrege, jourCourt,
   joursDeLaSemaine, lundiCourant, numeroDuJour,
@@ -26,6 +28,9 @@ export function Planning() {
   const [vueId, setVueId] = useState<string | null>(null);
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [panneau, setPanneau] = useState<null | "repeter" | "vue" | "creneau">(null);
+  /** Tâche choisie pour un placement à la main : la prochaine touche dans la grille la place. */
+  const [tacheChoisie, setTacheChoisie] = useState<string | null>(null);
+  const [propositions, setPropositions] = useState<{ tacheId: string; creneaux: Creneau[]; manque: number } | null>(null);
 
   const jours = joursDeLaSemaine(lundi);
   const fournies = useMemo(() => vuesParDefaut(etat.espaces), [etat.espaces]);
@@ -45,6 +50,41 @@ export function Planning() {
       return s;
     });
   const changerSemaine = (n: number) => { setLundi(ajouterJours(lundi, 7 * n)); setSelection(new Set()); };
+
+  const besoin = (t: { dureeEstimee?: number }) => t.dureeEstimee ?? 60;
+  const aPlanifier = etat.taches
+    .filter((t) => ouverte(t) && minutesPlanifiees(t.id, etat.creneaux) < besoin(t))
+    .sort((a, b) => (a.echeance ?? "9999").localeCompare(b.echeance ?? "9999"));
+
+  const proposer = (tacheId: string) => {
+    const t = etat.taches.find((x) => x.id === tacheId);
+    if (!t) return;
+    const maintenant = new Date();
+    const reste = besoin(t) - minutesPlanifiees(t.id, etat.creneaux);
+    const r = placerTache({ ...t, dureeEstimee: reste }, etat.creneaux, {
+      maintenant: { date: dateLocale(maintenant), heure: heureCourte(maintenant.toISOString()) }, decalage: decalageLocal, nouvelId,
+    });
+    setTacheChoisie(null);
+    setPropositions({ tacheId, creneaux: r.propositions, manque: r.manque });
+    const premiere = r.propositions[0];
+    if (premiere) setLundi(lundiDe(dateLocaleDe(premiere.debut)));
+  };
+
+  /** Placement à la main : l'heure touchée, arrondie à la demi-heure. */
+  const placerIci = (jour: string, y: number) => {
+    const t = etat.taches.find((x) => x.id === tacheChoisie);
+    if (!t) return;
+    const debutMin = Math.round(((DEBUT + y / PX_HEURE) * 60) / 30) * 30;
+    const duree = Math.min(90, Math.max(30, besoin(t) - minutesPlanifiees(t.id, etat.creneaux)));
+    const finMin = Math.min(debutMin + duree, FIN * 60);
+    const hh = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    envoyer({ type: "ajouter_creneaux", creneaux: [{
+      id: nouvelId(), titre: t.titre, type: "travail", sourceId: "manuel", tacheId: t.id,
+      debut: isoLocal(jour, hh(debutMin)), fin: isoLocal(jour, hh(finMin)), ...(t.espaceId ? { espaceId: t.espaceId } : {}),
+    }] });
+    setTacheChoisie(null);
+    annoncer(`« ${t.titre} » placée ${jourAbrege(jour)} ${hh(debutMin)} – ${hh(finMin)}.`);
+  };
 
   const minutes = equilibre(semaine, etat.espaces);
   const total = Object.values(minutes).reduce((a, b) => a + b, 0);
@@ -84,6 +124,36 @@ export function Planning() {
         <button className="puce ajout" onClick={() => setPanneau("vue")}><Plus className="ico" style={{ width: 14, height: 14 }} />Vue</button>
       </div>
 
+      {aPlanifier.length > 0 && (
+        <section className="a-planifier" aria-label="À planifier">
+          <span className="etiquette">À planifier · touche une tâche puis une heure, ou laisse Grio proposer</span>
+          {aPlanifier.map((t) => (
+            <div key={t.id}>
+              <TacheLigne tache={t} choisie={tacheChoisie === t.id}
+                onChoisir={() => { setPropositions(null); setTacheChoisie(tacheChoisie === t.id ? null : t.id); }}
+                actions={<button className="btn" onClick={() => proposer(t.id)}>Placer pour moi</button>} />
+              {tacheChoisie === t.id && <p className="proposition-info">Touche une heure dans la grille : Grio y place {enHeures(Math.min(90, besoin(t) - minutesPlanifiees(t.id, etat.creneaux)))}.</p>}
+              {propositions?.tacheId === t.id && (
+                <div className="proposition-info">
+                  {propositions.creneaux.length
+                    ? <>Proposé : {propositions.creneaux.map((c) => `${jourAbrege(dateLocaleDe(c.debut))} ${jourCourt(dateLocaleDe(c.debut))} ${heureCourte(c.debut)} – ${heureCourte(c.fin)}`).join(" ; ")}.</>
+                    : <>Aucun temps libre avant l'échéance.</>}
+                  {propositions.manque > 0 && <> Il manque {enHeures(propositions.manque)} : libère un créneau ou repousse l'échéance.</>}
+                  <span className="actions" style={{ marginTop: "var(--sp-2)" }}>
+                    {propositions.creneaux.length > 0 && <button className="btn principal" onClick={() => {
+                      envoyer({ type: "ajouter_creneaux", creneaux: propositions.creneaux });
+                      annoncer(`${propositions.creneaux.length} séance${propositions.creneaux.length > 1 ? "s" : ""} ajoutée${propositions.creneaux.length > 1 ? "s" : ""} au Planning.`);
+                      setPropositions(null);
+                    }}>Valider</button>}
+                    <button className="btn discret" onClick={() => setPropositions(null)}>Annuler</button>
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+
       <div className="semaine" style={{ marginTop: "var(--sp-4)" }}>
         <span />
         {jours.map((j) => (
@@ -95,7 +165,8 @@ export function Planning() {
           ))}
         </div>
         {jours.map((j) => (
-          <div key={j} className={`colonne${enVacances ? " vacances" : ""}`} style={{ height: (FIN - DEBUT) * PX_HEURE }}>
+          <div key={j} className={`colonne${enVacances ? " vacances" : ""}${tacheChoisie ? " cible" : ""}`} style={{ height: (FIN - DEBUT) * PX_HEURE }}
+            onClick={(ev) => { if (tacheChoisie) placerIci(j, ev.clientY - ev.currentTarget.getBoundingClientRect().top); }}>
             {Array.from({ length: (FIN - DEBUT) / 2 }, (_, i) => <div key={i} className="trait" style={{ top: (1 + i * 2) * PX_HEURE }} />)}
             {visibles.filter((c) => dateLocaleDe(c.debut) === j).map((c) => {
               const e = espace(c.espaceId);
@@ -103,12 +174,17 @@ export function Planning() {
               const hauteur = Math.max(18, (heureDecimale(c.fin) - Math.max(DEBUT, heureDecimale(c.debut))) * PX_HEURE - 2);
               return (
                 <button key={c.id} className={`creneau${e && estActivite(e) ? " activite" : ""}`} aria-pressed={selection.has(c.id)}
-                  style={{ ...varCouleur(e?.couleur), top: haut + 1, height: hauteur }} onClick={() => basculer(c.id)}
+                  style={{ ...varCouleur(e?.couleur), top: haut + 1, height: hauteur }} onClick={(ev) => { ev.stopPropagation(); basculer(c.id); }}
                   title={`${c.titre} · ${heureCourte(c.debut)} – ${heureCourte(c.fin)}`}>
                   <b>{c.titre}</b><span>{heureCourte(c.debut)} – {heureCourte(c.fin)}</span>
                 </button>
               );
             })}
+            {propositions?.creneaux.filter((c) => dateLocaleDe(c.debut) === j).map((c) => (
+              <div key={c.id} className="creneau proposition" style={{ ...varCouleur(espace(c.espaceId)?.couleur), top: (heureDecimale(c.debut) - DEBUT) * PX_HEURE + 1, height: (heureDecimale(c.fin) - heureDecimale(c.debut)) * PX_HEURE - 2 }}>
+                <b>{c.titre}</b><span>proposé · {heureCourte(c.debut)} – {heureCourte(c.fin)}</span>
+              </div>
+            ))}
           </div>
         ))}
       </div>

@@ -135,3 +135,37 @@ button.ligne:hover{background:var(--hover)}
   .creneau span{display:none}
   .panneau{top:auto;height:86vh;width:100%;border-left:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;z-index:30}
 }
+
+/* Saisie rapide */
+.dialogue.saisie{width:min(620px,94vw);gap:var(--sp-3)}
+.ligne-saisie{border:0;outline:0;background:none;font-size:var(--fs-17);padding:var(--sp-2) 0;border-bottom:1px solid var(--separator)}
+.compris{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+.compris .choix{flex:none}
+.compris .choix button{padding:6px 12px}
+.puce-champ{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 4px 0 10px;border:1px solid var(--separator);border-radius:999px;font-size:var(--fs-13)}
+.puce-champ select{border:0;background:none;font-size:var(--fs-13);height:30px;outline:none}
+.puce-info{display:inline-flex;align-items:center;height:32px;padding:0 var(--sp-3);border-radius:999px;background:var(--surface);font-size:var(--fs-13);color:var(--text-2)}
+.titre-compris{font-size:var(--fs-13);flex-basis:100%}
+.exemples{display:flex;flex-direction:column}
+.exemples .ligne{min-height:38px;font-size:14px;color:var(--text-2)}
+.touche{font-size:11px;opacity:.75;margin-left:2px}
+.annonce{position:fixed;left:50%;bottom:var(--sp-6);transform:translate(-50%,8px);background:var(--text);color:var(--bg);padding:10px var(--sp-4);border-radius:var(--r-control);font-size:var(--fs-13);opacity:0;transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);pointer-events:none;z-index:60;max-width:90vw}
+.annonce.visible{opacity:1;transform:translate(-50%,0)}
+@media (max-width:699px){.annonce{bottom:96px}}
+
+/* Tâches */
+.coche{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--text-3);flex:none;display:grid;place-items:center;color:var(--on-accent)}
+.coche[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.tache-ligne{display:flex;align-items:center;gap:var(--sp-3);min-height:52px;border-bottom:1px solid var(--separator);padding:6px 0;font-size:14.5px}
+.tache-ligne .infos{display:flex;flex-direction:column;min-width:0}
+.tache-ligne .infos small{font-size:var(--fs-12);color:var(--text-3)}
+.tache-ligne .fin{margin-left:auto;display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tache-ligne.choisie{background:var(--selected);border-radius:var(--r-control);padding-left:var(--sp-2)}
+.a-planifier{margin-top:var(--sp-4);border:1px solid var(--separator);border-radius:var(--r-card);padding:var(--sp-2) var(--sp-4)}
+.a-planifier>.etiquette{display:block;padding:var(--sp-2) 0}
+.proposition-info{font-size:var(--fs-13);color:var(--text-2);padding:0 0 var(--sp-3) 32px}
+.creneau.proposition{background:var(--bg);border:1.5px dashed var(--c);border-left:3px solid var(--c);opacity:.9}
+.colonne.cible{cursor:copy}
+.colonne.cible:hover{background:var(--hover)}
+.marque-ajout{display:flex;align-items:center;gap:var(--sp-2);width:100%;height:34px;padding:0 10px;border-radius:var(--r-control);background:var(--text);color:var(--bg);font-size:var(--fs-13);font-weight:500;margin-bottom:var(--sp-3)}
+.marque-ajout .kbd{margin-left:auto;font-size:11px;opacity:.6}

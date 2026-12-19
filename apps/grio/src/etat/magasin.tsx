@@ -19,6 +19,10 @@ function reduire(etat: Etat, action: Action): Etat {
     }
     case "supprimer_creneau":
       return { ...etat, creneaux: etat.creneaux.filter((c) => c.id !== action.id) };
+    case "creer_tache":
+      return { ...etat, taches: [action.tache, ...etat.taches] };
+    case "etat_tache":
+      return { ...etat, taches: etat.taches.map((t) => (t.id === action.id ? { ...t, etat: action.etat } : t)) };
     case "creer_vue":
       return { ...etat, vues: [...etat.vues, action.vue] };
     case "supprimer_vue":
@@ -48,7 +52,7 @@ function charger(): Etat {
     const brut = localStorage.getItem(CLE);
     if (brut) {
       const e = JSON.parse(brut) as Etat;
-      if (e.version === 1) return e;
+      if (e.version === 1) return { ...e, taches: e.taches ?? [] };
     }
   } catch {
     /* stockage illisible : on repart des données de démonstration */

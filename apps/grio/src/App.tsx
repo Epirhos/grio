@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Annonce } from "./composants/Annonce";
+import { SaisieRapide } from "./composants/SaisieRapide";
 import { Coquille } from "./composants/Coquille";
 import { nouvelId, useEtat } from "./etat/magasin";
 import type { Route } from "./navigation";
@@ -12,6 +14,16 @@ import { Reviser } from "./vues/Reviser";
 export function App() {
   const { etat, envoyer } = useEtat();
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
+  const [saisie, setSaisie] = useState(false);
+
+  // Ctrl N (Cmd N sur Mac) : ajouter depuis n'importe quel écran.
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") { e.preventDefault(); setSaisie(true); }
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  }, []);
   const aller = (r: Route) => {
     setRoute(r);
     document.querySelector(".principal-zone")?.scrollTo(0, 0);
@@ -28,7 +40,7 @@ export function App() {
 
   let contenu;
   switch (route.nom) {
-    case "aujourdhui": contenu = <Aujourdhui aller={aller} />; break;
+    case "aujourdhui": contenu = <Aujourdhui aller={aller} ajouter={() => setSaisie(true)} />; break;
     case "classeur": contenu = <Classeur onglet={route.onglet} aller={aller} />; break;
     case "planning": contenu = <Planning />; break;
     case "reviser": contenu = <Reviser aller={aller} />; break;
@@ -36,5 +48,11 @@ export function App() {
     case "note": contenu = <VueNote id={route.id} aller={aller} />; break;
   }
 
-  return <Coquille route={route} aller={aller} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>;
+  return (
+    <>
+      <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)}>{contenu}</Coquille>
+      {saisie && <SaisieRapide fermer={() => setSaisie(false)} nouvelleNote={() => nouvelleNote()} />}
+      <Annonce />
+    </>
+  );
 }

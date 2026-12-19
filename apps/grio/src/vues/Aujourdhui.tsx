@@ -5,8 +5,9 @@ import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import { dateLocale, dateLocaleDe, heureCourte, heureDecimale, jourLong } from "../donnees/temps";
 import type { Aller } from "../navigation";
+import { echeanceLisible, ouverte, TacheLigne } from "../composants/TacheLigne";
 
-export function Aujourdhui({ aller }: { aller: Aller }) {
+export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => void }) {
   const { etat, envoyer } = useEtat();
   const [seance, setSeance] = useState<null | "en_cours" | "fin">(null);
   const [texteReprise, setTexteReprise] = useState("");
@@ -20,6 +21,14 @@ export function Aujourdhui({ aller }: { aller: Aller }) {
   const prochain = duJour.find((c) => Date.parse(c.fin) > maintenant);
   const ensuite = duJour.filter((c) => c !== prochain && Date.parse(c.fin) > maintenant);
   const ceSoir = duJour.filter((c) => heureDecimale(c.debut) >= 17 && estActivite(espace(c.espaceId) ?? { type: "matiere" }));
+
+  const tacheDuProchain = prochain?.tacheId ? etat.taches.find((t) => t.id === prochain.tacheId) : undefined;
+  // Les tâches à rendre dans les 7 jours, ou sans échéance : jamais de rouge, juste l'ordre.
+  const dans7j = new Date(Date.now() + 7 * 86400000).toISOString();
+  const aFaire = etat.taches
+    .filter((t) => ouverte(t) && (!t.echeance || t.echeance <= dans7j))
+    .sort((a, b) => (a.echeance ?? "9999").localeCompare(b.echeance ?? "9999"))
+    .slice(0, 5);
 
   if (seance === "en_cours" && prochain) {
     return (
@@ -61,6 +70,7 @@ export function Aujourdhui({ aller }: { aller: Aller }) {
               <span><Clock className="ico" />{heureCourte(prochain.debut)} – {heureCourte(prochain.fin)}</span>
             </div>
             <h3>{prochain.titre}</h3>
+            {tacheDuProchain && <p className="t3" style={{ fontSize: "var(--fs-13)", marginTop: 4 }}>{echeanceLisible(tacheDuProchain)}</p>}
             {etat.reprise && (
               <div className="reprise"><span className="etiquette" style={{ display: "block" }}>Où tu en étais</span>« {etat.reprise} »</div>
             )}
@@ -72,6 +82,15 @@ export function Aujourdhui({ aller }: { aller: Aller }) {
         ) : (
           <p className="vide">Plus rien de prévu aujourd'hui. Prépare demain dans le Planning, ou repose-toi.</p>
         )}
+      </section>
+
+      <section className="bloc">
+        <span className="etiquette">À faire cette semaine</span>
+        {aFaire.length ? (
+          <div className="lignes">
+            {aFaire.map((t) => <TacheLigne key={t.id} tache={t} actions={<button className="btn discret" onClick={() => aller({ nom: "planning" })}>Planifier</button>} />)}
+          </div>
+        ) : <p className="vide">Rien à rendre cette semaine. <button className="btn discret" onClick={ajouter}>Ajouter une tâche</button></p>}
       </section>
 
       {ceSoir.length > 0 && (

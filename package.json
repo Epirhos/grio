@@ -11,7 +11,8 @@
     "dev": "npm run tauri dev -w @grio/app",
     "typecheck": "tsc -b packages/core packages/ui packages/mcp-server && tsc -p apps/grio --noEmit",
     "prototype": "npx --yes serve prototype",
-    "dev:web": "npm run dev -w @grio/app"
+    "dev:web": "npm run dev -w @grio/app",
+    "test": "tsc -b packages/core && node --test \"packages/core/test/*.test.mjs\""
   },
   "engines": {
     "node": ">=22"

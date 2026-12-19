@@ -3,3 +3,5 @@ export * from "./contexte.js";
 export * from "./maitrise.js";
 export * from "./taches.js";
 export * from "./planning.js";
+export * from "./saisie.js";
+export * from "./placement.js";

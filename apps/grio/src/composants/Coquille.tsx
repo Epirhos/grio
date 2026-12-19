@@ -21,7 +21,7 @@ function rubrique(r: Route): string {
   return r.nom === "espace" || r.nom === "note" ? "classeur" : r.nom;
 }
 
-export function Coquille({ route, aller, nouvelleNote, children }: { route: Route; aller: Aller; nouvelleNote: () => void; children: ReactNode }) {
+export function Coquille({ route, aller, ajouter, children }: { route: Route; aller: Aller; ajouter: () => void; children: ReactNode }) {
   const { etat, envoyer } = useEtat();
   const actifs = etat.espaces.filter((e) => !e.archive);
   const matieres = actifs.filter((e) => !estActivite(e));
@@ -40,6 +40,7 @@ export function Coquille({ route, aller, nouvelleNote, children }: { route: Rout
     <div className="app">
       <aside className="laterale" aria-label="Navigation">
         <div className="marque"><Marque />grio</div>
+        <button className="marque-ajout" onClick={ajouter}><Plus className="ico" />Ajouter<span className="kbd">Ctrl N</span></button>
         <nav className="nav">
           {PRINCIPALES.map(({ nom, libelle, Icone }) => (
             <button key={nom} onClick={() => aller(routePour(nom))} aria-current={courant === nom && !espaceCourant ? "page" : undefined}>
@@ -71,7 +72,7 @@ export function Coquille({ route, aller, nouvelleNote, children }: { route: Rout
             {libelle}
           </button>
         ))}
-        <button className="nouveau" onClick={nouvelleNote} aria-label="Nouvelle note">
+        <button className="nouveau" onClick={ajouter} aria-label="Ajouter une tâche, un créneau ou une note">
           <span><Plus className="ico" /></span>
         </button>
         {PRINCIPALES.slice(2).map(({ nom, libelle, Icone }) => (

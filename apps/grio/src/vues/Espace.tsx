@@ -5,6 +5,7 @@ import { Pastille } from "../composants/communs";
 import { dateLocaleDe, heureCourte, jourAbrege, joursDeLaSemaine, lundiCourant } from "../donnees/temps";
 import type { Aller } from "../navigation";
 import { avancementHebdo } from "./Classeur";
+import { TacheLigne } from "../composants/TacheLigne";
 
 export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Aller; nouvelleNote: (espaceId: string) => void }) {
   const { etat } = useEtat();
@@ -39,6 +40,13 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
             ))}
           </div>
         ) : <p className="vide">Rien de prévu cette semaine.</p>}
+      </section>
+
+      <section className="bloc">
+        <span className="etiquette">Tâches</span>
+        {etat.taches.filter((t) => t.espaceId === id && t.etat !== "abandonne").length ? (
+          <div className="lignes">{etat.taches.filter((t) => t.espaceId === id && t.etat !== "abandonne").map((t) => <TacheLigne key={t.id} tache={t} />)}</div>
+        ) : <p className="vide">Aucune tâche. « Ajouter » (Ctrl N) en crée une en une ligne.</p>}
       </section>
 
       <section className="bloc">
