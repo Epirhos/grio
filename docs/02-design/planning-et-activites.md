@@ -59,3 +59,17 @@ Les recherches sur la récupération montrent que le **détachement mental**, la
 
 ## Sources
 - Sonnentag & Fritz, 2007, *Journal of Occupational Health Psychology* 12(3) : [PubMed](https://pubmed.ncbi.nlm.nih.gov/17638488/), [Université de Mannheim](https://www.sowi.uni-mannheim.de/en/sonnentag/research/measures-and-tools)
+
+## Importer un emploi du temps (J3)
+
+Planning → **Importer** → choisir le fichier `.ics` (export CESI, Moodle, Google, Outlook).
+
+1. Grio affiche ce qu'il a lu : nom du calendrier, nombre de créneaux, période, éléments ignorés (journée entière, annulés).
+2. Chaque intitulé distinct est rangé dans un espace. Grio le devine (« TD Maths » → Mathématiques, mais « Travaux pratiques » ne va pas dans Travail) et l'élève peut corriger. « Nouvel espace » crée une matière dans une couleur qu'aucune autre matière n'utilise.
+3. **Importer** ajoute les créneaux et ouvre la première semaine à venir. Réimporter le même calendrier remplace l'import précédent : pas de doublons, et les créneaux de l'élève ne bougent pas.
+
+Lecture : `lireIcs` et `devinerEspace` (`packages/core/src/ics.ts`).
+- Répétitions quotidiennes et hebdomadaires, dates exclues, séances déplacées ou annulées.
+- Heures UTC ou locales, passage à l'heure d'été.
+
+Limite : une heure avec `TZID` est lue dans le fuseau de l'appareil.

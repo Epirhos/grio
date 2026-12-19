@@ -8,6 +8,7 @@ import { nouvelId, useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import { annoncer } from "../composants/Annonce";
+import { BoutonImport } from "../composants/ImportIcs";
 import { enHeures, minutesPlanifiees, ouverte, TacheLigne } from "../composants/TacheLigne";
 import {
   dateLocale, dateLocaleDe, decalageLocal, heureCourte, heureDecimale, isoLocal, jourAbrege, jourCourt,
@@ -100,6 +101,7 @@ export function Planning() {
           <button className="btn discret" onClick={() => { setLundi(lundiCourant()); setSelection(new Set()); }}>Aujourd'hui</button>
           <button className="btn icone discret" onClick={() => changerSemaine(1)} aria-label="Semaine suivante"><ChevronRight className="ico" /></button>
           <button className="btn" onClick={() => setPanneau("creneau")}><Plus className="ico" />Créneau</button>
+          <BoutonImport importe={(d) => { if (d) setLundi(lundiDe(d)); }} />
           <button className="btn" onClick={() => setSelection(new Set(visibles.map((c) => c.id)))} disabled={!visibles.length}>Toute la semaine</button>
           <button className={`btn${selection.size ? " principal" : ""}`} disabled={!selection.size} onClick={() => setPanneau("repeter")}>
             Répéter{selection.size ? ` (${selection.size})` : ""}

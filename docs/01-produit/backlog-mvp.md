@@ -18,7 +18,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
-| T1 | J'importe mon emploi du temps (iCal / fichier) | URL ou fichier `.ics` → créneaux affichés, rafraîchis | P0 |
+| T1 | J'importe mon emploi du temps (iCal / fichier) | URL ou fichier `.ics` → créneaux affichés, rafraîchis | P0 · fichier fait (J3) ; URL à venir |
 | T2 | Je fusionne plusieurs agendas (école, travail, perso) | Plusieurs sources, une couleur par source, une vue | P1 |
 
 ## Tâches

@@ -187,3 +187,14 @@ button.ligne:hover{background:var(--hover)}
 .editeur.riche a{color:var(--accent);text-decoration:underline}
 .editeur.riche hr{border:0;border-top:1px solid var(--separator);margin:1.4em 0}
 .editeur.riche p.is-editor-empty:first-child::before{content:attr(data-placeholder);color:var(--text-3);float:left;height:0;pointer-events:none}
+
+/* Import .ics */
+.dialogue.import{width:min(640px,94vw);max-height:88vh;gap:var(--sp-3)}
+.intitules{display:flex;flex-direction:column;overflow-y:auto;max-height:46vh;border-top:1px solid var(--separator)}
+.intitule{display:flex;align-items:center;gap:var(--sp-3);min-height:52px;border-bottom:1px solid var(--separator);font-size:14px}
+.intitule .nom{display:flex;flex-direction:column;min-width:0;flex:1}
+.intitule .nom small{font-size:var(--fs-12);color:var(--text-3)}
+.intitule .puce-champ{flex:0 0 auto;width:min(260px,52%)}
+.intitule .puce-champ select{flex:1;min-width:0}
+.intitule select{max-width:100%;text-overflow:ellipsis}
+

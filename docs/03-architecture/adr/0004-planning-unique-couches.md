@@ -15,6 +15,7 @@ La maquette 16 montrait un **calendrier de contenu** pour les réseaux sociaux, 
 3. **Une publication est un repère, pas un bloc** (uniquement si l'élève a un espace Réseaux). Publier est un instant. La `Publication` (date prévue) s'affiche comme un repère fin en haut de la colonne du jour, à la manière des échéances. Le travail qu'elle demande (écrire, tourner, monter) devient des créneaux normaux.
 4. **L'outil spécifique de l'espace Réseaux est un Pipeline**, pas un calendrier : des colonnes Idée → Brouillon → Prêt → Programmé → Publié, une ligne par compte. Le Pipeline répond à la question « où en est chaque contenu ? ». Le Planning répond à la question « quand ? ».
 5. **Calendriers externes** (emploi du temps CESI en `.ics`, Google) : chaque calendrier importé devient un **espace** (ou est rangé dans des matières existantes), donc filtrable par les vues, jamais affiché dans un second écran.
+   *Mise en œuvre (J3, 19 déc. 2026)* : le rangement se fait **par intitulé** (« Prosit aller - Cybersécurité » → Cybersécurité), deviné puis corrigeable ; un intitulé inconnu peut créer un nouvel espace. Réimporter remplace l'import précédent de la même source (`sourceId` « ics:… »), sans toucher aux créneaux de l'élève.
 
 ## Conséquences
 

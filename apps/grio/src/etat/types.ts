@@ -39,6 +39,8 @@ export type Action =
   | { type: "ajouter_creneaux"; creneaux: Creneau[] }
   | { type: "maj_creneaux"; creneaux: Creneau[] }
   | { type: "supprimer_creneau"; id: Id }
+  /** Remplace tous les créneaux d'une source importée (réimport sans doublons). */
+  | { type: "importer_creneaux"; sourceId: Id; creneaux: Creneau[]; espaces: Espace[] }
   | { type: "creer_tache"; tache: Tache }
   | { type: "etat_tache"; id: Id; etat: EtatTache }
   | { type: "creer_vue"; vue: Vue }

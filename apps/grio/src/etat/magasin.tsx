@@ -18,6 +18,12 @@ function reduire(etat: Etat, action: Action): Etat {
     }
     case "supprimer_creneau":
       return { ...etat, creneaux: etat.creneaux.filter((c) => c.id !== action.id) };
+    case "importer_creneaux":
+      return {
+        ...etat,
+        espaces: [...etat.espaces, ...action.espaces],
+        creneaux: [...etat.creneaux.filter((c) => c.sourceId !== action.sourceId), ...action.creneaux],
+      };
     case "creer_tache":
       return { ...etat, taches: [action.tache, ...etat.taches] };
     case "etat_tache":
