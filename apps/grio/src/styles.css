@@ -296,3 +296,64 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 /* Téléphone : copier/coller par jour seulement, pas de redimensionnement au doigt */
 @media (max-width:699px){.coller-semaine,.creneau .poignee{display:none}.retour-action{bottom:96px}}
 .creneau b,.creneau span:not(.poignee){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.creneau span:not(.poignee){display:block}
+
+/* Liens entre notes, écran Notes, Ctrl K (J7) */
+.lien-note{display:inline-flex;align-items:center;padding:0 6px;margin:0 1px;border-radius:5px;background:var(--selected);color:var(--accent);font-weight:500;cursor:pointer;text-decoration:none;line-height:1.5;font-size:inherit}
+.lien-note:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.lien-note.absente{background:var(--hover);color:var(--text-3);font-weight:400;text-decoration:line-through dotted;cursor:pointer}
+.ProseMirror-selectednode.lien-note,.ProseMirror .lien-note.ProseMirror-selectednode{outline:2px solid var(--accent)}
+.barre-editeur{display:flex;gap:4px;margin:var(--sp-3) 0 calc(-1 * var(--sp-2));position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0}
+.barre-editeur .btn{height:28px;font-size:var(--fs-13)}
+.indice-liens{font-size:var(--fs-12);margin-top:var(--sp-5)}
+.liens-note .retrolien{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;height:auto;padding:8px 0}
+.liens-note .retrolien .titre{display:flex;align-items:center;gap:6px;font-weight:500}
+.liens-note .contexte{color:var(--text-2);font-size:var(--fs-13)}
+.puces-liens{display:flex;flex-wrap:wrap;gap:6px}
+.puces-liens .lien-note{height:28px;padding:0 10px}
+.voile-transparent{position:fixed;inset:0;z-index:40}
+.choix-note{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--separator);border-radius:12px;box-shadow:var(--shadow-float);overflow:hidden;z-index:41}
+.choix-note.flottant{position:fixed;width:min(360px,calc(100vw - 24px));max-height:320px}
+.choix-note.dialogue{width:min(560px,calc(100vw - 24px));max-height:min(480px,76vh);padding:0;gap:0}
+.choix-note .recherche{display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--separator);height:44px;color:var(--text-3)}
+.choix-note .recherche input{flex:1;border:0;outline:none;background:none;font-size:var(--fs-15,15px);color:var(--text)}
+.choix-note .options{overflow:auto;padding:4px}
+.choix-note .option{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;border-radius:8px;text-align:left;font-size:var(--fs-13)}
+.choix-note .option .titre{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.choix-note .option .fin{color:var(--text-3);font-size:var(--fs-12)}
+.choix-note .option[aria-selected="true"]{background:var(--selected)}
+.choix-note .option.creer{color:var(--accent)}
+.choix-note .vide{padding:14px}
+.barre-notes{display:flex;gap:var(--sp-3);align-items:center;flex-wrap:wrap;margin:var(--sp-4) 0 var(--sp-3)}
+.recherche.grande{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--separator);border-radius:var(--r-control);color:var(--text-3)}
+.recherche.grande:focus-within{border-color:var(--accent)}
+.recherche.grande input{flex:1;border:0;outline:none;background:none;color:var(--text);font-size:var(--fs-14,14px)}
+.recherche.grande .kbd{font-size:11px}
+.segments.petit button{height:30px;font-size:var(--fs-13)}
+.liste-notes .groupe-date{display:block;margin:var(--sp-5) 0 4px}
+.note-liste{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:100%;height:auto;padding:10px 0;text-align:left}
+.note-liste .haut{display:flex;gap:8px;align-items:baseline}
+.note-liste .titre{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-liste .fin{display:flex;align-items:center;gap:5px;color:var(--text-3);font-size:var(--fs-12);white-space:nowrap}
+.note-liste .extrait{color:var(--text-2);font-size:var(--fs-13);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-liste mark{background:color-mix(in srgb,var(--accent) 18%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.compte-resultats{font-size:var(--fs-12);margin:var(--sp-2) 0}
+.carte-liens{position:relative;margin-top:var(--sp-3)}
+.carte-liens svg{width:100%;height:auto;display:block;border:1px solid var(--separator);border-radius:12px;background:var(--surface);touch-action:manipulation}
+.carte-liens .arete{stroke:var(--text-3);stroke-width:1.3;opacity:.55}
+.carte-liens .arete.active{stroke:var(--accent);stroke-width:2.2;opacity:1}
+.carte-liens .arete.estompe{opacity:.12}
+.carte-liens .noeud{cursor:pointer;outline:none}
+.carte-liens .noeud circle{fill:var(--c);stroke:var(--bg);stroke-width:2.5}
+.carte-liens .noeud text{fill:var(--text);font-size:13px;text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;font-weight:500}
+.carte-liens .noeud:focus-visible circle,.carte-liens .noeud.choisi circle{stroke:var(--accent);stroke-width:3.5}
+.carte-liens .noeud.estompe{opacity:.2}
+.apercu-noeud{position:absolute;left:12px;right:12px;bottom:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;background:var(--bg);border:1px solid var(--separator);border-radius:10px;box-shadow:var(--shadow-float);font-size:var(--fs-13)}
+.apercu-noeud span{display:flex;align-items:center;gap:6px;min-width:0}
+.liens-en-liste{margin-top:var(--sp-3);font-size:var(--fs-13)}
+.liens-en-liste summary{cursor:pointer;color:var(--text-2)}
+.liens-en-liste ul{list-style:none;padding:0;margin:var(--sp-2) 0 0;display:flex;flex-direction:column;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.aide-carte{font-size:var(--fs-12);margin-top:var(--sp-2)}
+.carte-vide{padding:40px 24px;text-align:center;border:1px dashed var(--separator);border-radius:12px;margin-top:var(--sp-3)}
+.carte-vide .t2{max-width:420px;margin:6px auto 0;font-size:var(--fs-13)}
+@media (max-width:699px){.segments{overflow-x:auto}.apercu-noeud{bottom:64px}}

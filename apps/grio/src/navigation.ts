@@ -2,7 +2,7 @@ import type { Id } from "@grio/core";
 
 export type Route =
   | { nom: "aujourdhui" }
-  | { nom: "classeur"; onglet: "cours" | "activites" }
+  | { nom: "classeur"; onglet: "cours" | "activites" | "notes" }
   | { nom: "planning" }
   | { nom: "reviser" }
   | { nom: "espace"; id: Id }

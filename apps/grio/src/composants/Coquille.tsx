@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookOpen, CalendarDays, Layers, Moon, PenLine, Plus, Sun, SunMedium } from "lucide-react";
+import { BookOpen, CalendarDays, FileText, Layers, Moon, PenLine, Plus, Sun, SunMedium } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { etatVide } from "../donnees/demo";
@@ -11,16 +11,22 @@ import { Marque, Pastille } from "./communs";
 const PRINCIPALES = [
   { nom: "aujourdhui", libelle: "Aujourd'hui", Icone: SunMedium },
   { nom: "classeur", libelle: "Classeur", Icone: BookOpen },
+  { nom: "notes", libelle: "Notes", Icone: FileText },
   { nom: "planning", libelle: "Planning", Icone: CalendarDays },
   { nom: "reviser", libelle: "Réviser", Icone: Layers },
 ] as const;
 
+const MOBILE = PRINCIPALES.filter((p) => p.nom !== "notes");
+
 function routePour(nom: (typeof PRINCIPALES)[number]["nom"]): Route {
-  return nom === "classeur" ? { nom: "classeur", onglet: "cours" } : { nom };
+  if (nom === "classeur") return { nom: "classeur", onglet: "cours" };
+  if (nom === "notes") return { nom: "classeur", onglet: "notes" };
+  return { nom };
 }
 
 /** La rubrique principale qui contient la route (une note ou un espace sont dans le Classeur). */
 function rubrique(r: Route): string {
+  if (r.nom === "classeur" && r.onglet === "notes") return "notes";
   return r.nom === "espace" || r.nom === "note" ? "classeur" : r.nom;
 }
 
@@ -90,8 +96,9 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
       </main>
 
       <nav className="onglets" aria-label="Onglets">
-        {PRINCIPALES.slice(0, 2).map(({ nom, libelle, Icone }) => (
-          <button key={nom} onClick={() => aller(routePour(nom))} aria-current={courant === nom ? "page" : undefined}>
+        {/* Téléphone : pas de 5e onglet, les Notes sont un intercalaire du Classeur. */}
+        {MOBILE.slice(0, 2).map(({ nom, libelle, Icone }) => (
+          <button key={nom} onClick={() => aller(routePour(nom))} aria-current={courant === nom || (nom === "classeur" && courant === "notes") ? "page" : undefined}>
             <Icone className="ico" />
             {libelle}
           </button>
@@ -99,7 +106,7 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
         <button className="nouveau" onClick={nouvelleNote} aria-label="Nouvelle note">
           <span><PenLine className="ico" /></span>
         </button>
-        {PRINCIPALES.slice(2).map(({ nom, libelle, Icone }) => (
+        {MOBILE.slice(2).map(({ nom, libelle, Icone }) => (
           <button key={nom} onClick={() => aller(routePour(nom))} aria-current={courant === nom ? "page" : undefined}>
             <Icone className="ico" />
             {libelle}

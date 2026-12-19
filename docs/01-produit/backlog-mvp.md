@@ -101,5 +101,5 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | E1 | Au premier lancement, Grio est vide : je crée mes cours et activités (démonstration sur demande). | MVP · fait (J4) |
 | E2 | Je renomme, recolore, archive ou supprime un cours ou une activité. | MVP · fait (J4) |
 | N3b | « Nouvelle note » est l'action principale : 2 clics au plus pour écrire dans le cours de mon choix, même hors de ses heures ; sans choix, la note va dans « À ranger », jamais dans un cours au hasard. | MVP · fait (J5) |
-| N6 | J'affiche toutes mes notes dans un écran dédié (filtre par cours, recherche). | MVP · J7 |
-| N7 | Je relie des notes (`[[…]]`) et je vois leurs liens mis en évidence : rétroliens et carte des liens. | MVP · J7 |
+| N6 | J'affiche toutes mes notes dans un écran dédié (filtre par cours, recherche). | MVP · fait (J7) |
+| N7 | Je relie des notes (`[[…]]`) et je vois leurs liens mis en évidence : rétroliens et carte des liens. | MVP · fait (J7) |

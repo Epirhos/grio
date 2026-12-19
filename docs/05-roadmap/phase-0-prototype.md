@@ -14,7 +14,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J4 | Mes cours et activités | Premier lancement vide (démo sur demande) ; créer, renommer, recolorer, archiver un cours ou une activité | E1, E2 | Tes vrais cours et activités créés en moins de 2 min · **fait le 19 déc. 2026** ([cours-et-activites.md](../02-design/cours-et-activites.md)) |
 | J5 | Note en 2 clics | « Nouvelle note » = action principale (barre latérale, « + » téléphone, Ctrl N) ; puce de cours proposée (en cours → dernier/prochain → « À ranger »), changée d'un geste ; fin du rattachement imposé | N3, N3b | Note dans un cours qui n'a pas lieu maintenant en ≤ 2 clics, PC et téléphone · **fait le 20 déc. 2026** ([note-en-2-clics.md](../02-design/note-en-2-clics.md)) |
 | J6 | Planning à la main | Copier / coller / dupliquer / déplacer des créneaux ; coller une semaine sur une autre ; Ctrl C / Ctrl V, appui long et stylet | C10 | Emploi du temps du semestre saisi à la main en < 10 min · **fait le 20 déc. 2026** ([planning-a-la-main.md](../02-design/planning-a-la-main.md)) |
-| J7 | Toutes les notes et leurs liens | Écran « Notes » : toutes les notes (filtre par cours, recherche) ; liens `[[note]]` entre notes, rétroliens, carte des liens mettant en évidence les notes reliées | N6, N7 | Retrouver une note et voir ce qui y renvoie en 1 écran |
+| J7 | Toutes les notes et leurs liens | Écran « Notes » : toutes les notes (filtre par cours, recherche) ; liens `[[note]]` entre notes, rétroliens, carte des liens mettant en évidence les notes reliées | N6, N7 | Retrouver une note et voir ce qui y renvoie en 1 écran · **fait le 20 déc. 2026** ([notes-et-liens.md](../02-design/notes-et-liens.md), ADR 0006) |
 | J8 | Tâches (suite) | Sous-tâches, avancement, préférences de journée (saisie en une ligne et placement : faits le 19 déc.) | K1, K2, K3 | Tes CER suivis dans Grio |
 | J9 | Mémoire | Cartes + FSRS + file du jour | M1 | 1 révision par jour pendant 1 semaine |
 | J10 | MCP lecture | Serveur MCP local branché sur Claude Desktop | X1 | « Qu'ai-je à rendre cette semaine ? » répond juste |
@@ -31,4 +31,4 @@ Ordre revu le 19 déc. 2026 après tes retours :
 
 ## Prochaine action
 
-J7 : toutes les notes et leurs liens (écran Notes, recherche, liens `[[note]]`, rétroliens, carte des liens).
+J8 : les tâches, suite (sous-tâches, avancement, préférences de journée).

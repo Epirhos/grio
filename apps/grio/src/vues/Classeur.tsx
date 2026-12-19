@@ -4,7 +4,8 @@ import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import { dateLocaleDe, dureeMinutes, joursDeLaSemaine, lundiCourant } from "../donnees/temps";
 import type { Aller } from "../navigation";
-import { Plus } from "lucide-react";
+import { FileText, Plus } from "lucide-react";
+import { Notes } from "./Notes";
 import { useState } from "react";
 import { CreationEnLigne } from "../composants/CreationEnLigne";
 import { ARanger } from "../composants/ARanger";
@@ -23,7 +24,7 @@ export function avancementHebdo(espace: Espace, creneaux: ReturnType<typeof useE
   return { fait, total: espace.objectif.valeur, libelle };
 }
 
-export function Classeur({ onglet, aller }: { onglet: "cours" | "activites"; aller: Aller }) {
+export function Classeur({ onglet, aller }: { onglet: "cours" | "activites" | "notes"; aller: Aller }) {
   const { etat } = useEtat();
   const [creation, setCreation] = useState(false);
   const liste = etat.espaces.filter((e) => !e.archive && (onglet === "activites") === estActivite(e));
@@ -33,12 +34,15 @@ export function Classeur({ onglet, aller }: { onglet: "cours" | "activites"; all
     <div className="page">
       <div className="entete">
         <h1>Classeur</h1>
-        <div className="droite"><button className="btn" onClick={() => setCreation(true)}><Plus className="ico" />{onglet === "activites" ? "Nouvelle activité" : "Nouveau cours"}</button></div>
+        {onglet !== "notes" && <div className="droite"><button className="btn" onClick={() => setCreation(true)}><Plus className="ico" />{onglet === "activites" ? "Nouvelle activité" : "Nouveau cours"}</button></div>}
       </div>
       <div className="segments" role="group" aria-label="Intercalaires">
         <button aria-pressed={onglet === "cours"} onClick={() => aller({ nom: "classeur", onglet: "cours" })}><Pastille espace={{ type: "matiere", couleur: "blue" }} />Cours</button>
         <button aria-pressed={onglet === "activites"} onClick={() => aller({ nom: "classeur", onglet: "activites" })}><Pastille espace={{ type: "activite", couleur: "rose" }} />Activités</button>
+        <button aria-pressed={onglet === "notes"} onClick={() => aller({ nom: "classeur", onglet: "notes" })}><FileText className="ico" style={{ width: 14, height: 14 }} />Notes</button>
       </div>
+
+      {onglet === "notes" ? <Notes aller={aller} /> : <>
 
       <ARanger aller={aller} />
 
@@ -88,6 +92,7 @@ export function Classeur({ onglet, aller }: { onglet: "cours" | "activites"; all
           </div>
         </section>
       )}
+      </>}
     </div>
   );
 }

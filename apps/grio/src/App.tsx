@@ -5,6 +5,7 @@ import { PremiersPas } from "./vues/PremiersPas";
 import { Coquille } from "./composants/Coquille";
 import { noteVide, suggererRangement } from "@grio/core";
 import { nouvelId, useEtat } from "./etat/magasin";
+import { ChoixNote } from "./composants/ChoixNote";
 import type { Route } from "./navigation";
 import { Aujourdhui } from "./vues/Aujourdhui";
 import { Classeur } from "./vues/Classeur";
@@ -19,6 +20,7 @@ export function App() {
   const { etat, envoyer } = useEtat();
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);
+  const [recherche, setRecherche] = useState(false);
   const nouvelleNoteRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -29,6 +31,11 @@ export function App() {
         e.preventDefault();
         if (e.shiftKey) setSaisie(true);
         else nouvelleNoteRef.current();
+      }
+      // Ctrl K : retrouver une note de n'importe où (pas Ctrl P : impression dans la webview).
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setRecherche(true);
       }
     };
     window.addEventListener("keydown", touche);
@@ -82,6 +89,7 @@ export function App() {
     <>
       <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>
       {saisie && <SaisieRapide fermer={() => setSaisie(false)} nouvelleNote={() => nouvelleNote()} />}
+      {recherche && <ChoixNote etiquette="Retrouver une note" choisir={(id) => { setRecherche(false); aller({ nom: "note", id }); }} fermer={() => setRecherche(false)} />}
       <Annonce />
     </>
   );
