@@ -15,3 +15,6 @@ apps/grio/src-tauri/gen/apple/build/
 # Coffre de test local
 vault-dev/
 docs/02-design/maquettes-v2/src/_build/
+
+# Données personnelles de test (emploi du temps réel…) : jamais commitées
+perso/

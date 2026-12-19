@@ -19,6 +19,8 @@ if (-not $vcvars) {
   exit 1
 }
 Write-Host "MSVC : $vcvars"
+# vcvars64.bat appelle vswhere.exe : on le rend trouvable pour éviter un message d'erreur parasite.
+$env:PATH = "$(Split-Path $vswhere);$env:PATH"
 Push-Location (Join-Path $PSScriptRoot "..")
 try { cmd /c "`"$vcvars`" >nul && npx tauri $($Arguments -join ' ')" ; exit $LASTEXITCODE }
 finally { Pop-Location }
