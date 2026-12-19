@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:1000px}
+.win{left:40px;top:36px;width:1520px;height:928px;display:grid;grid-template-rows:52px 1fr}
+.top{display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--separator);background:var(--surface)}
+.sess{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500}
+.sess .live{display:inline-flex;align-items:center;gap:6px;color:var(--accent)}
+.sess .live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.timer{font-variant-numeric:tabular-nums;color:var(--text-2);font-weight:400}
+.shield{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2);border:1px solid var(--separator);border-radius:999px;padding:3px 10px;background:var(--bg)}
+.top .r{margin-left:auto;display:flex;gap:10px}
+.body{display:grid;grid-template-columns:232px minmax(0,1fr) 560px;min-height:0}
+.fil{border-right:1px solid var(--separator);padding:18px 14px;background:var(--surface)}
+.fil h4{font-size:12px;font-weight:500;color:var(--text-3);margin:0 6px 10px}
+.fil a{display:block;padding:8px 8px;border-radius:var(--r-control);font-size:13px;line-height:1.35;color:var(--text)}
+.fil a small{display:block;color:var(--text-3);font-size:11.5px;margin-top:1px}
+.fil a.on{background:var(--selected)}
+.fil .pin{margin-top:22px}
+.fil .pin a{display:flex;gap:8px;align-items:center;padding:6px 8px}
+.fav{width:16px;height:16px;border-radius:4px;background:var(--c);flex:none;display:grid;place-items:center;color:#fff;font:700 9px var(--font)}
+.web{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--separator)}
+.addr{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--separator)}
+.url{flex:1;height:30px;border-radius:var(--r-control);background:var(--surface);display:flex;align-items:center;padding:0 12px;font-size:13px;color:var(--text-2);gap:8px}
+.url b{color:var(--text);font-weight:500}
+.seg{display:flex;border:1px solid var(--separator);border-radius:var(--r-control);font-size:12.5px;overflow:hidden}
+.seg span{padding:5px 10px;color:var(--text-2)} .seg span.on{background:var(--selected);color:var(--text)}
+.page{flex:1;padding:34px 56px;position:relative;font-family:Literata,Georgia,serif;overflow:hidden;background:#fbfaf7}
+.page h1{font-family:Literata,Georgia,serif;font-weight:600;font-size:30px;letter-spacing:-.01em}
+.page .src{font:13px var(--font);color:var(--text-3);margin-top:6px}
+.page p{font-size:16.5px;line-height:1.7;margin-top:18px;color:#2a2a28}
+mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;border-radius:2px;padding:1px 0}
+.cap{position:absolute;left:250px;top:206px;display:flex;background:var(--bg);border:1px solid var(--separator);border-radius:10px;box-shadow:var(--shadow-float);font:500 13px var(--font);overflow:hidden}
+.cap span{display:flex;gap:7px;align-items:center;padding:9px 12px;color:var(--text);border-right:1px solid var(--separator)}
+.cap span:last-child{border:0}
+.cap span.pri{color:var(--accent)}
+svg.annot{position:absolute;left:0;top:0;pointer-events:none}
+.note{padding:22px 34px;overflow:hidden}
+.note .bc{font-size:12.5px;color:var(--text-3);display:flex;gap:6px;align-items:center}
+.note h2{font-size:22px;font-weight:600;letter-spacing:-.015em;margin-top:10px}
+.note p{font-size:14.5px;line-height:1.65;margin-top:12px}
+.quote{margin-top:16px;border-left:3px solid var(--accent);padding:4px 0 4px 14px}
+.quote p{margin:0;font-family:Literata,Georgia,serif;font-size:14.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--text-2);background:var(--surface);border-radius:6px;padding:3px 8px}
+.qq{margin-top:16px;display:flex;gap:10px;align-items:flex-start;font-size:14px;background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:var(--r-control);padding:10px 12px}
+.qq b{font-weight:600}
+.caret{display:inline-block;width:1.5px;height:18px;background:var(--accent);vertical-align:-3px}
+.lbl{position:absolute;font:500 12.5px var(--font);color:var(--text-2);line-height:1.4}
+.lbl b{display:block;color:var(--text);font-weight:600;font-size:13px}
+.ln{position:absolute;border-top:1px solid #b8b8b2}
+.cap2{position:absolute;left:40px;bottom:10px;font:500 13px var(--font);color:#6e6e69}
+</style><link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&display=swap" rel="stylesheet"></head><body>
+<!--ICONS-->
+<div class="win">
+  <div class="top">
+    <span class="brandmark"><svg><use href="#gmark"/></svg></span>
+    <div class="sess"><span class="live">Séance</span>CER Prosit 3 · échange de clés <span class="timer">18:24 / 1:30:00</span></div>
+    <span class="shield"><svg class="i s" style="width:14px;height:14px"><use href="#check"/></svg>Bouclier actif · 4 sites en pause</span>
+    <div class="r"><button class="btn ghost">Pause</button><button class="btn">Terminer</button></div>
+  </div>
+  <div class="body">
+    <aside class="fil">
+      <h4>Fil de recherche · cette séance</h4>
+      <a class="on">Échange de clés Diffie-Hellman<small>fr.wikipedia.org · 2 citations</small></a>
+      <a>Cours 4 — Cryptographie asymétrique<small>moodle · PDF · 1 citation</small></a>
+      <a>RFC 7748 — Elliptic Curves<small>rfc-editor.org</small></a>
+      <a>Man-in-the-middle explained<small>youtube.com · 14:20</small></a>
+      <div class="pin"><h4>Raccourcis · Cybersécurité</h4>
+        <a><span class="fav" style="--c:#e07b1f">M</span>Moodle du cours</a>
+        <a><span class="fav" style="--c:#5b5fc7">T</span>Teams · groupe B</a>
+        <a><span class="fav" style="--c:#2f7d4f">H</span>TryHackMe · salle 6</a>
+        <a><span class="fav" style="--c:#6e6e69">C</span>CyberChef</a>
+      </div>
+    </aside>
+    <section class="web">
+      <div class="addr"><svg class="i s"><use href="#left"/></svg><div class="url"><svg class="i s" style="width:14px;height:14px"><use href="#search"/></svg><b>fr.wikipedia.org</b>/wiki/Échange_de_clés_Diffie-Hellman</div><div class="seg"><span>Page</span><span class="on">Lecture</span></div></div>
+      <div class="page">
+        <h1>Échange de clés Diffie-Hellman</h1>
+        <p class="src">Mode lecture · 6 min · copie hors ligne gardée dans ton coffre</p>
+        <p>En cryptographie, l'échange de clés Diffie-Hellman est une méthode par laquelle <mark>deux agents peuvent se mettre d'accord sur un nombre, qui servira de clé secrète, sans qu'un tiers qui écoute leurs échanges puisse le déduire.</mark></p>
+        <p>Alice et Bob choisissent un nombre premier p et un générateur g. Alice choisit un secret a et envoie g<sup>a</sup> mod p ; Bob choisit b et envoie g<sup>b</sup> mod p. Chacun calcule alors la même valeur g<sup>ab</sup> mod p.</p>
+        <p>La méthode, seule, ne protège pas contre une attaque de l'homme du milieu : un attaquant actif peut se faire passer pour Bob auprès d'Alice, et inversement. On l'associe donc à une authentification.</p>
+        <svg class="annot" width="720" height="760"><path d="M50 336 C150 312 520 306 640 322 C700 332 706 400 650 414 C500 434 160 432 58 414 C22 404 22 350 58 334" style="fill:none;stroke:#c0563a;stroke-width:2.4;stroke-linecap:round"/><text x="520" y="452" style="font-family:'Ink Free';font-size:24px;fill:#c0563a">à l'exam !</text></svg>
+        <div class="cap"><span class="pri"><svg class="i s"><use href="#plus"/></svg>Ajouter à la note</span><span><svg class="i s"><use href="#cards"/></svg>Faire une carte</span><span>?&nbsp;Question</span></div>
+      </div>
+    </section>
+    <section class="note">
+      <div class="bc"><span class="dot" style="--c:var(--subject-blue)"></span>Cybersécurité <span>/</span> CER Prosit 3</div>
+      <h2>Partie 3 — Échange de clés</h2>
+      <p>RSA chiffre avec la clé publique du destinataire. Diffie-Hellman, lui, ne chiffre rien : il permet de <b>fabriquer</b> une clé commune.</p>
+      <div class="quote"><p>« Deux agents peuvent se mettre d'accord sur un nombre, qui servira de clé secrète, sans qu'un tiers qui écoute leurs échanges puisse le déduire. »</p>
+        <span class="chip"><svg class="i s" style="width:13px;height:13px"><use href="#link"/></svg>Échange de clés Diffie-Hellman · Wikipédia · consulté le 12/01</span></div>
+      <p>Limite : pas d'authentification, donc vulnérable à l'homme du milieu<span class="caret"></span></p>
+      <div class="qq"><span style="color:var(--accent);font-weight:600">?</span><div><b>Question créée</b> · Pourquoi Diffie-Hellman seul ne résiste-t-il pas à l'homme du milieu ?<br><span class="t3" style="font-size:12.5px">Ajoutée à tes révisions espacées · Diffie-Hellman</span></div></div>
+    </section>
+  </div>
+</div>
+<p class="cap2">Large · ordinateur · Sources : la page web et la note côte à côte, la citation arrive avec sa source, le stylet annote la page</p>
+</body></html>

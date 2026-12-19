@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:1000px}
+body{background:#ecebe8}
+.desk{position:absolute;left:40px;top:36px;width:1040px;height:900px;border-radius:12px;overflow:hidden;background:linear-gradient(#d9dde3,#cfd4db);box-shadow:0 30px 80px rgba(0,0,0,.18)}
+.other{position:absolute;left:60px;top:60px;width:900px;height:640px;border-radius:10px;background:#fff;opacity:.55;box-shadow:0 10px 30px rgba(0,0,0,.1)}
+.other i{display:block;height:10px;border-radius:5px;background:#e3e3e0;margin:22px 40px 0}
+.l{position:absolute;left:170px;top:150px;width:700px;background:rgba(255,255,255,.98);border:1px solid var(--separator);border-radius:14px;box-shadow:0 30px 70px rgba(0,0,0,.22);overflow:hidden}
+.in{display:flex;align-items:center;gap:12px;height:62px;padding:0 20px;border-bottom:1px solid var(--separator);font-size:19px}
+.in .kw{font-size:13px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:6px;padding:3px 8px}
+.in .car{width:1.5px;height:22px;background:var(--accent)}
+.in .kbd{margin-left:auto}
+.grp{padding:8px 8px 4px}
+.grp h5{font:500 12px var(--font);color:var(--text-3);margin:6px 12px 4px}
+.it{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;font-size:14.5px}
+.it.on{background:var(--selected)}
+.it small{color:var(--text-3);font-size:12.5px}
+.it .r{margin-left:auto;font-size:12px;color:var(--text-3)}
+.ic2{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--surface);color:var(--text-2);flex:none}
+.fav{width:26px;height:26px;border-radius:7px;background:var(--c);display:grid;place-items:center;color:#fff;font:700 12px var(--font);flex:none}
+.ft{display:flex;gap:18px;padding:10px 20px;border-top:1px solid var(--separator);font-size:12px;color:var(--text-3)}
+.ft b{font-weight:500;color:var(--text-2)}
+.tips{position:absolute;left:40px;top:950px;font:500 13px var(--font);color:#6e6e69}
+.right{position:absolute;left:1130px;top:36px;width:430px}
+.right h3{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.right p.s{font-size:13.5px;color:var(--text-2);margin-top:4px;line-height:1.5}
+.kws{margin-top:14px;background:#fff;border:1px solid var(--separator);border-radius:12px;overflow:hidden}
+.kws div{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--separator);font-size:13.5px}
+.kws div:last-child{border:0}
+.kws code{font:600 13px ui-monospace,Consolas,monospace;color:var(--accent)}
+.out{margin-top:26px}
+.plat{margin-top:12px;display:grid;gap:10px}
+.plat div{background:#fff;border:1px solid var(--separator);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45}
+.plat b{display:block;font-weight:600;font-size:13.5px}
+.plat span{color:var(--text-2)}
+</style></head><body>
+<!--ICONS-->
+<div class="desk"><div class="other"><i style="width:40%"></i><i></i><i style="width:80%"></i><i style="width:65%"></i><i></i><i style="width:50%"></i></div>
+  <div class="l">
+    <div class="in"><svg class="i"><use href="#search"/></svg><span class="kw">moodle</span><span>crypto</span><span class="car"></span><span class="kbd">Échap</span></div>
+    <div class="grp"><h5>Sites</h5>
+      <div class="it on"><span class="fav" style="--c:#e07b1f">M</span>Moodle · Cybersécurité · Cours 4 Cryptographie<span class="r">Raccourci de matière ↵</span></div>
+      <div class="it"><span class="fav" style="--c:#e07b1f">M</span>Moodle · recherche « crypto »<span class="r">Tab pour chercher dans le site</span></div>
+    </div>
+    <div class="grp"><h5>Dans tes notes d'abord</h5>
+      <div class="it"><span class="ic2"><svg class="i s"><use href="#book"/></svg></span>Chiffrement asymétrique <small>· Cybersécurité · 8 janv.</small><span class="r">Note</span></div>
+      <div class="it"><span class="ic2"><svg class="i s"><use href="#cards"/></svg></span>Diffie-Hellman <small>· 6 cartes · 34 % maîtrisé</small><span class="r">Réviser</span></div>
+      <div class="it"><span class="ic2"><svg class="i s"><use href="#link"/></svg></span>Échange de clés Diffie-Hellman <small>· source · 2 citations</small><span class="r">Source</span></div>
+    </div>
+    <div class="grp"><h5>Actions</h5>
+      <div class="it"><span class="ic2"><svg class="i s"><use href="#check"/></svg></span>Nouvelle tâche « crypto »<span class="r">Ctrl ↵</span></div>
+      <div class="it"><span class="ic2"><svg class="i s"><use href="#clock"/></svg></span>Commencer une séance · CER Prosit 3<span class="r"></span></div>
+    </div>
+    <div class="ft"><span><b>Ctrl Maj Espace</b> depuis n'importe quelle app</span><span><b>Tab</b> chercher dans le site</span><span><b>Maj ↵</b> ouvrir à côté de la note</span></div>
+  </div>
+</div>
+<p class="tips">Lanceur Grio par-dessus une autre app · une seule barre pour les sites, les notes, les cartes et les actions</p>
+
+<div class="right">
+  <h3>Mots-clés : 2 touches vers le bon site</h3>
+  <p class="s">Fournis par défaut, modifiables, et des tiens en plus.</p>
+  <div class="kws">
+    <div><code>moodle</code><span>Le Moodle de la matière en cours, pas la page d'accueil</span></div>
+    <div><code>teams</code><span>L'équipe de ton groupe de projet</span></div>
+    <div><code>w</code><span>Wikipédia en français</span></div>
+    <div><code>s</code><span>Google Scholar</span></div>
+    <div><code>yt</code><span>YouTube, en mode lecture sans recommandations</span></div>
+    <div><code>dict</code><span>Dictionnaire (fr, en, es)</span></div>
+  </div>
+  <div class="out"><h3>Depuis l'extérieur de Grio</h3>
+    <div class="plat">
+      <div><b>Windows · macOS · Linux</b><span>Raccourci global : le Lanceur s'ouvre par-dessus n'importe quelle app.</span></div>
+      <div><b>iPhone · iPad</b><span>Partager → Grio depuis Safari ; widget ; bouton Action et Raccourcis ; Centre de contrôle.</span></div>
+      <div><b>Android</b><span>Partager → Grio ; tuile des Réglages rapides ; widget.</span></div>
+      <div><b>Pendant un cours</b><span>Les raccourcis de la matière sont déjà dans la carte « En ce moment » : aucune recherche.</span></div>
+    </div>
+  </div>
+</div>
+</body></html>

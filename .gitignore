@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+target/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+~$*
+# Tauri mobile générés
+apps/grio/src-tauri/gen/android/.gradle/
+apps/grio/src-tauri/gen/apple/build/
+# Coffre de test local
+vault-dev/
+docs/02-design/maquettes-v2/src/_build/

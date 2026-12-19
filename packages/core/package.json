@@ -1,0 +1,8 @@
+{
+  "name": "@grio/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modèle de données et règles métier de Grio, sans dépendance d'interface.",
+  "exports": { ".": "./src/index.ts" }
+}

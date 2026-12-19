@@ -1,0 +1,50 @@
+import type { Creneau, Espace, Id, IsoDateTime, Vue } from "@grio/core";
+
+/**
+ * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
+ * Jamais de couleur en dur (règle du projet).
+ */
+export const COULEURS = ["blue", "violet", "amber", "teal", "green", "rose"] as const;
+export type CleCouleur = (typeof COULEURS)[number];
+export const couleurCss = (cle: string | undefined) =>
+  `var(--subject-${COULEURS.includes(cle as CleCouleur) ? cle : "blue"})`;
+
+/**
+ * Note du jalon J1 : texte brut stocké localement. Au jalon J2, elle devient un
+ * fichier Markdown du coffre (modèle `Note` de @grio/core) et l'éditeur passe à TipTap.
+ */
+export interface NoteBrouillon {
+  id: Id;
+  titre: string;
+  espaceId: Id;
+  texte: string;
+  modifieLe: IsoDateTime;
+}
+
+export interface Etat {
+  version: 1;
+  espaces: Espace[];
+  creneaux: Creneau[];
+  vues: Vue[];
+  notes: NoteBrouillon[];
+  /** Lundis « AAAA-MM-JJ » des semaines de vacances (sautées par Répéter). */
+  vacances: string[];
+  /** Phrase « où tu en étais », écrite à la fin d'une séance. */
+  reprise: string;
+  theme: "light" | "dark";
+}
+
+export type Action =
+  | { type: "ajouter_creneaux"; creneaux: Creneau[] }
+  | { type: "maj_creneaux"; creneaux: Creneau[] }
+  | { type: "supprimer_creneau"; id: Id }
+  | { type: "creer_vue"; vue: Vue }
+  | { type: "supprimer_vue"; id: Id }
+  | { type: "creer_note"; note: NoteBrouillon }
+  | { type: "maj_note"; id: Id; titre?: string; texte?: string }
+  | { type: "reprise"; texte: string }
+  | { type: "theme"; theme: Etat["theme"] }
+  | { type: "reinitialiser"; etat: Etat };
+
+/** Une matière s'affiche avec un point plein, une activité avec un anneau. */
+export const estActivite = (e: Pick<Espace, "type">) => e.type !== "matiere";

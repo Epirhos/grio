@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grio — prototype v2</title>
+<!-- Tokens de design : seule source des couleurs, rayons, espacements. -->
+<link rel="stylesheet" href="../packages/ui/src/tokens.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:400 var(--fs-15)/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-control)}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.t2{color:var(--text-2)}.t3{color:var(--text-3)}
+.label{font:500 var(--fs-12) var(--font);color:var(--text-3)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
+.btn{display:inline-flex;align-items:center;gap:var(--sp-2);height:32px;padding:0 var(--sp-3);border-radius:var(--r-control);border:1px solid var(--separator);background:var(--bg);font-size:var(--fs-13);font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{border-color:transparent;color:var(--text-2)}
+.kbd{font:500 11px var(--font);color:var(--text-3);border:1px solid var(--separator);border-radius:4px;padding:0 5px;white-space:nowrap}
+
+/* ---------- Large : barre latérale + contenu ---------- */
+.app{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--separator);padding:var(--sp-3);display:flex;flex-direction:column;gap:2px;overflow:auto}
+.brand{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-2) var(--sp-3);font-weight:600;letter-spacing:var(--tracking-tight)}
+.mark{width:24px;height:24px;border-radius:7px;background:var(--text);color:var(--bg);display:grid;place-items:center}
+.mark svg{width:16px;height:16px;stroke-width:2}
+.search{display:flex;align-items:center;gap:var(--sp-2);height:32px;padding:0 10px;border-radius:var(--r-control);border:1px solid var(--separator);background:var(--bg);color:var(--text-3);font-size:var(--fs-13);width:100%;margin-bottom:var(--sp-2)}
+.search .kbd{margin-left:auto}
+.nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 var(--sp-2);border-radius:var(--r-control);color:var(--text-2);font-size:var(--fs-13);cursor:pointer;text-decoration:none}
+.nav a:hover{background:var(--hover)}
+.nav a.on{background:var(--selected);color:var(--text)}
+.nav a.on svg{color:var(--accent)}
+.nav a em{margin-left:auto;font-style:normal;font-size:var(--fs-12);color:var(--text-3)}
+.grp{margin:var(--sp-4) var(--sp-2) var(--sp-1)}
+.side .foot{margin-top:auto;display:flex;gap:var(--sp-2);align-items:center;padding:var(--sp-2);font-size:var(--fs-12);color:var(--text-3)}
+.main{overflow:auto;min-width:0}
+.page{max-width:1080px;padding:var(--sp-8) var(--sp-12) 120px}
+h1{font-size:var(--fs-28);font-weight:600;letter-spacing:var(--tracking-tight)}
+h2{font-size:var(--fs-17);font-weight:600}
+.sub{color:var(--text-2);margin-top:2px}
+.block{margin-top:var(--sp-8)}
+.block>.label{display:flex;justify-content:space-between;margin-bottom:10px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--sp-12)}
+
+/* Prochain pas */
+.next{border:1px solid var(--separator);border-radius:var(--r-card);padding:var(--sp-6);position:relative}
+.next::before{content:"";position:absolute;left:-1px;top:18px;bottom:18px;width:3px;border-radius:2px;background:var(--c)}
+.meta{display:flex;flex-wrap:wrap;gap:var(--sp-4);font-size:var(--fs-13);color:var(--text-2);align-items:center}
+.meta span{display:flex;gap:6px;align-items:center}
+.next h3{font-size:var(--fs-22);font-weight:600;letter-spacing:var(--tracking-tight);margin-top:var(--sp-2)}
+.resume{margin-top:var(--sp-4);background:var(--surface);border-radius:var(--r-control);padding:var(--sp-3) 14px;font-size:14px}
+.acts{display:flex;gap:10px;margin-top:var(--sp-5);align-items:center;flex-wrap:wrap}
+.rows{border-top:1px solid var(--separator)}
+.row{display:flex;align-items:center;gap:14px;min-height:50px;border-bottom:1px solid var(--separator);font-size:14.5px;padding:6px 0}
+.row .r{margin-left:auto;color:var(--text-3);font-size:var(--fs-13)}
+.row input{width:220px;border:0;background:none;font-size:14px;border-bottom:1px dashed var(--separator);padding:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.chip{font-size:var(--fs-13);color:var(--text-2);border:1px solid var(--separator);border-radius:999px;padding:5px var(--sp-3);display:flex;gap:var(--sp-2);align-items:center;background:var(--bg)}
+.m div{display:grid;grid-template-columns:1fr 80px 40px;gap:10px;align-items:center;min-height:32px;font-size:var(--fs-13)}
+.bar{height:6px;border-radius:3px;background:var(--separator);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.m b{font-weight:500;color:var(--text-2);text-align:right;font-size:var(--fs-12)}
+.card{border:1px solid var(--separator);border-radius:var(--r-card);padding:var(--sp-4);margin-top:var(--sp-5)}
+.card p{font-size:var(--fs-13);color:var(--text-2);margin-top:4px}
+
+/* Planning */
+.phead{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.phead .r{margin-left:auto;display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.week{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));margin-top:var(--sp-4);user-select:none}
+.week .dh{font-size:var(--fs-12);color:var(--text-3);padding:0 6px 6px}
+.week .dh b{display:block;font-size:17px;font-weight:500;color:var(--text-2)}
+.hours{position:relative}
+.hours span{position:absolute;font-size:11px;color:var(--text-3);transform:translateY(-7px)}
+.col{position:relative;border-left:1px solid var(--separator)}
+.ev{position:absolute;left:3px;right:3px;border-radius:6px;padding:4px 7px;font-size:12px;line-height:1.3;overflow:hidden;cursor:pointer;
+  background:color-mix(in srgb,var(--c) var(--tint),transparent);border-left:3px solid var(--c)}
+.ev b{display:block;font-weight:600}
+.ev span{color:var(--text-2);font-size:11px}
+.ev.sel{box-shadow:0 0 0 1.5px var(--accent)}
+.ev.prot::after{content:"protégé";position:absolute;right:5px;bottom:3px;font-size:10px;color:var(--text-3)}
+.panel{position:fixed;right:0;top:0;bottom:0;width:360px;background:var(--surface);border-left:1px solid var(--separator);box-shadow:var(--shadow-float);padding:var(--sp-6);display:flex;flex-direction:column;gap:var(--sp-4);transform:translateX(105%);transition:transform var(--dur) var(--ease);z-index:35;overflow:auto}
+.panel.open{transform:none}
+.seg{display:flex;border:1px solid var(--separator);border-radius:var(--r-control);overflow:hidden;background:var(--bg);margin-top:6px}
+.seg button{flex:1;padding:7px 4px;font-size:var(--fs-13);color:var(--text-2);border-right:1px solid var(--separator);white-space:nowrap}
+.seg button:last-child{border:0}
+.seg button.on{background:var(--selected);color:var(--text);font-weight:500}
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.wk{border:1px solid var(--separator);border-radius:7px;padding:5px 7px;font-size:11px;color:var(--text-2);background:var(--bg);position:relative}
+.wk b{display:block;font-size:12px;color:var(--text);font-weight:600;white-space:nowrap}
+.wk.on{border-color:var(--accent)}
+.wk.off{color:var(--text-3)}
+.wk.off b{text-decoration:line-through;color:var(--text-3)}
+.wk .cf{position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--warning)}
+.warn{font-size:var(--fs-13);color:var(--text-2)}
+.bal{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:var(--sp-2)}
+.bal i{display:block;height:100%;background:var(--c)}
+
+/* Réviser */
+.flash{border:1px solid var(--separator);border-radius:var(--r-card);min-height:220px;display:grid;place-items:center;text-align:center;padding:var(--sp-8);font-size:var(--fs-22);font-weight:500;cursor:pointer;margin-top:var(--sp-6)}
+.flash small{display:block;font-size:var(--fs-13);color:var(--text-3);font-weight:400;margin-top:var(--sp-3)}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);margin-top:var(--sp-4)}
+
+/* Note */
+.editor{margin-top:var(--sp-5);min-height:280px;outline:none;font-size:16px;line-height:1.7;white-space:pre-wrap}
+
+/* Contenu (réseaux) */
+.calwrap{overflow-x:auto}
+.cal{display:grid;grid-template-columns:140px repeat(7,minmax(90px,1fr));margin-top:var(--sp-4);border-top:1px solid var(--separator);min-width:780px}
+.cal>div{border-bottom:1px solid var(--separator);border-left:1px solid var(--separator);padding:var(--sp-2) 6px;min-height:90px}
+.cal>.acc{border-left:0;font-size:var(--fs-13)}
+.cal>.h{min-height:0;font-size:var(--fs-12);color:var(--text-3)}
+.pc{border-radius:var(--r-control);padding:6px 8px;font-size:12px;background:color-mix(in srgb,var(--c) var(--tint),transparent);border-left:3px solid var(--c);cursor:pointer}
+.pc b{display:block;font-weight:600}
+.pc.idee{background:none;border:1px dashed var(--separator);border-left:3px solid var(--c)}
+
+/* Séance */
+.seance{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);padding:var(--sp-6);text-align:center}
+.seance.open{display:flex}
+.timer{font:300 72px var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.seance textarea{width:min(520px,100%);min-height:90px;border:1px solid var(--separator);border-radius:var(--r-card);padding:var(--sp-3);background:var(--bg);resize:vertical}
+
+/* Lanceur */
+.scrim{position:fixed;inset:0;background:color-mix(in srgb,var(--text) 25%,transparent);display:none;z-index:50;align-items:flex-start;justify-content:center;padding-top:14vh}
+.scrim.open{display:flex}
+.launcher{width:min(640px,94vw);background:var(--bg);border:1px solid var(--separator);border-radius:var(--r-sheet);box-shadow:var(--shadow-float);overflow:hidden}
+.launcher .in{display:flex;align-items:center;gap:var(--sp-3);height:56px;padding:0 var(--sp-5);border-bottom:1px solid var(--separator)}
+.launcher input{flex:1;border:0;outline:0;background:none;font-size:var(--fs-17);min-width:0}
+.kw{font-size:var(--fs-12);font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:6px;padding:2px 8px}
+.res{max-height:50vh;overflow:auto;padding:6px}
+.res h5{font:500 var(--fs-12) var(--font);color:var(--text-3);margin:var(--sp-2) 10px 4px}
+.it{display:flex;align-items:center;gap:var(--sp-3);min-height:42px;padding:0 10px;border-radius:var(--r-control);font-size:14px;cursor:pointer}
+.it.on,.it:hover{background:var(--selected)}
+.it .r{margin-left:auto;font-size:var(--fs-12);color:var(--text-3)}
+.lfoot{display:flex;gap:var(--sp-4);padding:var(--sp-2) var(--sp-5);border-top:1px solid var(--separator);font-size:var(--fs-12);color:var(--text-3);flex-wrap:wrap}
+
+.toast{position:fixed;left:50%;bottom:var(--sp-6);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px var(--sp-4);border-radius:var(--r-control);font-size:var(--fs-13);opacity:0;transition:opacity var(--dur);pointer-events:none;z-index:60;max-width:90vw}
+.toast.show{opacity:1}
+
+/* ---------- Compact : barre d'onglets ---------- */
+.tabbar{display:none}
+@media (max-width:699px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .page{padding:var(--sp-5) var(--sp-4) 120px}
+  .split{grid-template-columns:1fr;gap:0}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:72px;padding-bottom:env(safe-area-inset-bottom);background:var(--bg);border-top:1px solid var(--separator);justify-content:space-around;align-items:center;z-index:30}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;font:500 10.5px var(--font);color:var(--text-3);cursor:pointer;min-width:var(--tap)}
+  .tabbar a.on{color:var(--accent)}
+  .tabbar .new{width:46px;height:34px;border-radius:12px;background:var(--text);color:var(--bg);display:grid;place-items:center}
+  .week{grid-template-columns:32px repeat(7,minmax(0,1fr))}
+  .ev{padding:3px 4px;font-size:10.5px}
+  .ev span,.ev.prot::after{display:none}
+  .panel{width:100%;top:auto;height:85vh;border-left:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;transform:translateY(105%)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="cards" viewBox="0 0 24 24"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="hash" viewBox="0 0 24 24"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="mark"><svg class="i"><use href="#hash"/></svg></span>grio</div>
+    <button class="search" data-action="launcher"><svg class="i"><use href="#search"/></svg>Rechercher, ouvrir<span class="kbd">Ctrl K</span></button>
+    <nav class="nav" id="nav"></nav>
+    <p class="label grp">Matières</p>
+    <nav class="nav" id="nav-matieres"></nav>
+    <p class="label grp">Activités</p>
+    <nav class="nav" id="nav-acotes"></nav>
+    <div class="foot"><button class="btn ghost" data-action="theme"><svg class="i"><use href="#moon"/></svg>Thème</button><span>Prototype local</span></div>
+  </aside>
+  <main class="main"><div class="page" id="view"></div></main>
+</div>
+
+<nav class="tabbar" id="tabbar"></nav>
+<aside class="panel" id="panel" aria-label="Répéter des créneaux"></aside>
+<div class="seance" id="seance" role="dialog" aria-label="Séance"></div>
+<div class="scrim" id="scrim">
+  <div class="launcher" role="dialog" aria-label="Lanceur">
+    <div class="in"><svg class="i"><use href="#search"/></svg><span class="kw" id="kw" hidden></span><input id="q" placeholder="Notes, sites… essaie « moodle », « w rsa », « yt »" autocomplete="off"><span class="kbd">Échap</span></div>
+    <div class="res" id="res"></div>
+    <div class="lfoot"><span><b>↑↓</b> naviguer</span><span><b>↵</b> ouvrir</span><span><b>Ctrl Maj Espace</b> depuis n'importe quelle app (version installée)</span></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= Données de démonstration ================= */
+const ESPACES = [
+  { id: "cyber", nom: "Cybersécurité", type: "matiere", c: "var(--subject-blue)" },
+  { id: "gl", nom: "Génie logiciel", type: "matiere", c: "var(--subject-violet)" },
+  { id: "maths", nom: "Mathématiques", type: "matiere", c: "var(--subject-amber)" },
+  { id: "anglais", nom: "Anglais", type: "matiere", c: "var(--subject-teal)" },
+  { id: "reseaux", nom: "Réseaux · 3 comptes", type: "reseau_social", c: "var(--subject-rose)" },
+  { id: "basket", nom: "Basket", type: "sport", c: "var(--subject-amber)" },
+  { id: "ecriture", nom: "Écriture · roman", type: "ecriture", c: "var(--subject-teal)" },
+  { id: "travail", nom: "Travail (alternance)", type: "projet", c: "var(--subject-green)" },
+];
+const esp = (id) => ESPACES.find((e) => e.id === id);
+
+const SITES = [
+  { kw: "moodle", nom: "Moodle · Cybersécurité · Cours 4", url: "https://moodle.example/course/cyber" },
+  { kw: "teams", nom: "Teams · groupe B", url: "https://teams.example/b" },
+  { kw: "w", nom: "Wikipédia", url: "https://fr.wikipedia.org/wiki/", recherche: true },
+  { kw: "s", nom: "Google Scholar", url: "https://scholar.google.com/scholar?q=", recherche: true },
+  { kw: "yt", nom: "YouTube", url: "https://www.youtube.com/results?search_query=", recherche: true },
+  { kw: "dict", nom: "Dictionnaire", url: "https://www.cnrtl.fr/definition/", recherche: true },
+];
+
+const NOTES = [
+  { id: "n1", titre: "Chiffrement asymétrique", espace: "cyber", texte: "RSA chiffre avec la clé publique du destinataire.\n? Pourquoi Diffie-Hellman seul est-il vulnérable ?" },
+  { id: "n2", titre: "Diagrammes de séquence", espace: "gl", texte: "Les messages se lisent de haut en bas." },
+  { id: "n3", titre: "Suites numériques", espace: "maths", texte: "Une suite est croissante si u(n+1) − u(n) > 0." },
+  { id: "n4", titre: "Chapitre 4 · la lettre", espace: "ecriture", texte: "Léa découvre la lettre. Prochaine scène : la gare." },
+];
+
+const CARTES = [
+  { q: "Que permet Diffie-Hellman ?", r: "Fabriquer une clé secrète commune sur un canal écouté." },
+  { q: "Quand une suite est-elle croissante ?", r: "Quand u(n+1) − u(n) > 0 pour tout n." },
+  { q: "« I ___ here for two years » (c'est toujours vrai)", r: "have studied / have been studying" },
+];
+
+/** Créneaux : w = semaine relative (0 = 11 janv.), j = jour 0-6, d/f = heures décimales. */
+const CRENEAUX = [
+  { id: "c1", w: 0, j: 0, d: 8.5, f: 10.5, titre: "Prosit aller", espace: "cyber" },
+  { id: "c2", w: 0, j: 0, d: 13.5, f: 17.5, titre: "Travail", espace: "travail" },
+  { id: "c3", w: 0, j: 0, d: 18.5, f: 19.5, titre: "Reel · tournage", espace: "reseaux" },
+  { id: "c4", w: 0, j: 1, d: 9, f: 11.5, titre: "Workshop UML", espace: "gl" },
+  { id: "c5", w: 0, j: 1, d: 14, f: 15.5, titre: "CER · rédaction", espace: "cyber" },
+  { id: "c6", w: 0, j: 1, d: 19, f: 20.5, titre: "Basket", espace: "basket", prot: true },
+  { id: "c7", w: 0, j: 2, d: 9, f: 12, titre: "Théorie des jeux", espace: "maths" },
+  { id: "c8", w: 0, j: 2, d: 19.5, f: 21, titre: "Écriture", espace: "ecriture", prot: true },
+  { id: "c9", w: 0, j: 3, d: 8, f: 11, titre: "Projet HumanForYou", espace: "gl" },
+  { id: "c10", w: 0, j: 3, d: 17, f: 18, titre: "Anglais", espace: "anglais" },
+  { id: "c11", w: 0, j: 3, d: 19, f: 20.5, titre: "Basket", espace: "basket", prot: true },
+  { id: "c12", w: 0, j: 4, d: 10, f: 12, titre: "Prosit retour", espace: "cyber" },
+  { id: "c13", w: 0, j: 4, d: 14, f: 18, titre: "Travail", espace: "travail" },
+  { id: "c14", w: 0, j: 5, d: 10, f: 12, titre: "Match", espace: "basket", prot: true },
+  { id: "c15", w: 3, j: 2, d: 20, f: 22, titre: "Soirée d'intégration", espace: "travail" },
+];
+const VACANCES = new Set([4, 5]); // semaines relatives sans cours
+const LUNDI0 = Date.UTC(2027, 0, 11);
+const JOURS = ["LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"];
+
+const PUBLICATIONS = [
+  { compte: "@grio.studio", plateforme: "Instagram", j: 1, titre: "Coulisses CESI", etat: "publie" },
+  { compte: "@grio.studio", plateforme: "Instagram", j: 3, titre: "Avant/après setup", etat: "pret" },
+  { compte: "Yoss Writes", plateforme: "TikTok", j: 0, titre: "Extrait ch. 3", etat: "publie" },
+  { compte: "Yoss Writes", plateforme: "TikTok", j: 3, titre: "Mon process d'écriture", etat: "brouillon" },
+  { compte: "Cyber en 60 s", plateforme: "YouTube", j: 2, titre: "RSA expliqué", etat: "brouillon" },
+  { compte: "Cyber en 60 s", plateforme: "YouTube", j: 5, titre: "Diffie-Hellman", etat: "idee" },
+];
+
+/* ================= État persistant (local uniquement) ================= */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("grio." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("grio." + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
+};
+let reprise = store.get("reprise", "Partie RSA finie. Prochaine étape : comparer avec Diffie-Hellman, schéma p. 12 du cours.");
+let route = "aujourdhui";
+let semaine = 0;
+const selection = new Set();
+let carteIdx = 0, carteRetournee = false;
+let noteOuverte = null;
+let compteurId = 0;
+
+/* ================= Utilitaires ================= */
+const $ = (s) => document.querySelector(s);
+const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hm = (x) => `${String(Math.floor(x)).padStart(2, "0")}:${x % 1 ? "30" : "00"}`;
+const dateSemaine = (w, j = 0) => new Date(LUNDI0 + (w * 7 + j) * 86400000).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
+const jourDuMois = (w, j) => new Date(LUNDI0 + (w * 7 + j) * 86400000).getUTCDate();
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2800); }
+/** Bornes ouvertes : 10–11 et 11–12 ne se chevauchent pas (comme `chevauchent` du cœur). */
+const chevauche = (a, b) => a.w === b.w && a.j === b.j && a.d < b.f && b.d < a.f;
+
+/* ================= Navigation ================= */
+const ROUTES = [
+  { id: "aujourdhui", nom: "Aujourd'hui", ic: "sun" },
+  { id: "cours", nom: "Mes cours", ic: "book" },
+  { id: "planning", nom: "Planning", ic: "cal" },
+  { id: "reviser", nom: "Réviser", ic: "cards", badge: CARTES.length },
+];
+function renderNav() {
+  $("#nav").innerHTML = ROUTES.map((r) => `<a class="${route === r.id ? "on" : ""}" data-route="${r.id}"><svg class="i"><use href="#${r.ic}"/></svg>${r.nom}${r.badge ? `<em>${r.badge}</em>` : ""}</a>`).join("");
+  const lien = (e) => `<a class="${route === "espace:" + e.id ? "on" : ""}" data-route="espace:${e.id}"><span class="dot" style="--c:${e.c}"></span>${h(e.nom)}</a>`;
+  $("#nav-matieres").innerHTML = ESPACES.filter((e) => e.type === "matiere").map(lien).join("");
+  $("#nav-acotes").innerHTML = ESPACES.filter((e) => e.type !== "matiere").map(lien).join("");
+  const tab = (r) => `<a class="${route === r.id ? "on" : ""}" data-route="${r.id}"><svg class="i"><use href="#${r.ic}"/></svg>${r.nom}</a>`;
+  $("#tabbar").innerHTML = tab(ROUTES[0]) + tab(ROUTES[1]) + `<a data-action="launcher" aria-label="Nouveau ou rechercher"><span class="new"><svg class="i"><use href="#plus"/></svg></span></a>` + tab(ROUTES[2]) + tab(ROUTES[3]);
+}
+function go(r) { route = r; noteOuverte = null; renderNav(); render(); $(".main").scrollTop = 0; }
+
+/* ================= Vues ================= */
+function vueAujourdhui() {
+  const c = esp("cyber");
+  const ens = (e, t) => `<span class="chip"><span class="dot" style="--c:${e.c}"></span>${t}</span>`;
+  const questions = ["Quand utilise-t-on le present perfect plutôt que le prétérit ?", "Comment dit-on « j'ai étudié ici pendant deux ans » ?", "Que signifie « to be up to something » ?"];
+  return `<div class="split"><div>
+    <h1>Aujourd'hui</h1><p class="sub">Mardi 12 janvier</p>
+    <div class="block"><p class="label"><span>Prochain pas</span></p>
+      <div class="next" style="--c:${c.c}">
+        <div class="meta"><span><span class="dot" style="--c:${c.c}"></span>Cybersécurité · CER Prosit 3</span><span><svg class="i"><use href="#clock"/></svg>14:00 – 15:30</span><span><svg class="i"><use href="#pin"/></svg>Bibliothèque</span></div>
+        <h3>Rédiger la partie « échange de clés »</h3>
+        <p class="t3" style="font-size:var(--fs-13);margin-top:4px">Échéance jeudi 18:00 · étape 3 sur 5</p>
+        <div class="resume"><span class="label" style="display:block">Où tu en étais</span>« ${h(reprise)} »</div>
+        <div class="acts"><button class="btn primary" data-action="seance">Commencer la séance</button><button class="btn ghost" data-action="pasmaintenant">Pas maintenant</button></div>
+      </div></div>
+    <div class="block"><p class="label"><span>Avant Anglais · 17:00 · 3 questions, 2 min</span><span>Se tromper fait partie du jeu</span></p>
+      <div class="rows">${questions.map((q, i) => `<div class="row"><span class="t3">${i + 1}</span><span>${q}</span><span class="r"><button class="btn ghost" data-action="repondre">Répondre</button></span></div>`).join("")}</div></div>
+    <div class="block"><p class="label"><span>Ensuite</span></p><div class="chips">${ens(esp("gl"), "Envoyer le schéma à Zoé · 5 min")}${ens(esp("maths"), "Lire le chapitre 4 · 1 h")}${ens(esp("reseaux"), "Monter le Reel · 45 min")}</div></div>
+  </div>
+  <aside>
+    <h2 style="margin-top:var(--sp-12)">Ce que tu sais</h2><p class="sub" style="font-size:var(--fs-13)">Réussite à la révision, pas temps passé</p>
+    <div class="m" style="margin-top:var(--sp-3)">${[["Chiffrement asymétrique", 86], ["Diagrammes UML", 74], ["Suites numériques", 61], ["Diffie-Hellman", 34], ["Present perfect", 28]].map(([n, v]) => `<div><span>${n}</span><span class="bar"><i style="width:${v}%;${v < 50 ? "opacity:.5" : ""}"></i></span><b>${v} %</b></div>`).join("")}</div>
+    <div class="card"><h2>Vider ma tête</h2><p>Une idée qui traîne ? Ouvre le lanceur (<span class="kbd">Ctrl K</span>) et tape-la : Grio la range dans le bon cours.</p></div>
+  </aside></div>`;
+}
+
+function questionsDe(texte) {
+  const qs = texte.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("?")).map((l) => l.replace(/^\?\s*/, "")).filter(Boolean);
+  return qs.map((q) => `<div class="row">${h(q)}</div>`).join("") || `<p class="t3" style="padding:var(--sp-3) 0;font-size:var(--fs-13)">Aucune pour l'instant. Commence une ligne par « ? ».</p>`;
+}
+function vueCours() {
+  if (noteOuverte) {
+    const n = NOTES.find((x) => x.id === noteOuverte), e = esp(n.espace);
+    return `<p class="label"><a href="#" data-route="cours" style="color:var(--accent);text-decoration:none">Mes cours</a> / ${h(e.nom)}</p>
+      <h1 style="margin-top:var(--sp-2)">${h(n.titre)}</h1>
+      <div class="editor" id="editor" contenteditable="plaintext-only" spellcheck="true" aria-label="Note">${h(n.texte)}</div>
+      <div class="block"><p class="label"><span>Questions de cette note · ajoutées aux révisions</span></p><div class="rows" id="qlist">${questionsDe(n.texte)}</div></div>`;
+  }
+  return `<h1>Mes cours</h1><p class="sub">Tout est rangé par cours, sans dossier à choisir.</p>
+    <div class="block rows">${NOTES.map((n) => { const e = esp(n.espace); return `<div class="row" data-note="${n.id}" style="cursor:pointer"><span class="dot" style="--c:${e.c}"></span>${h(n.titre)}<span class="r">${h(e.nom)}</span></div>`; }).join("")}</div>`;
+}
+
+function vuePlanning() {
+  const H = 34, debut = 8, fin = 22;
+  const dans = CRENEAUX.filter((c) => c.w === semaine);
+  const heures = Array.from({ length: (fin - debut) / 2 + 1 }, (_, i) => debut + i * 2).map((x) => `<span style="top:${(x - debut) * H}px">${hm(x)}</span>`).join("");
+  const cols = JOURS.map((_, j) => `<div class="col" style="height:${(fin - debut) * H}px">${dans.filter((c) => c.j === j).map((c) => { const e = esp(c.espace); return `<div class="ev ${selection.has(c.id) ? "sel" : ""} ${c.prot ? "prot" : ""}" data-ev="${c.id}" style="--c:${e.c};top:${(c.d - debut) * H + 1}px;height:${(c.f - c.d) * H - 2}px" title="${h(c.titre)}"><b>${h(c.titre)}</b><span>${hm(c.d)} – ${hm(c.f)}</span></div>`; }).join("")}</div>`).join("");
+  const vac = VACANCES.has(semaine) ? ` · vacances` : "";
+  return `<div class="phead"><h1>Planning</h1><span class="sub">Semaine du ${dateSemaine(semaine)}${vac}</span>
+      <div class="r"><button class="btn ghost" data-action="prev" aria-label="Semaine précédente">‹</button><button class="btn ghost" data-action="next" aria-label="Semaine suivante">›</button>
+      <button class="btn" data-action="toutsel">Toute la semaine</button><button class="btn ${selection.size ? "primary" : ""}" data-action="repeter" ${selection.size ? "" : "disabled"}>Répéter${selection.size ? ` (${selection.size})` : ""}</button></div></div>
+    <p class="t3" style="font-size:var(--fs-13);margin-top:var(--sp-2)">Touche un ou plusieurs créneaux pour les sélectionner (au stylet : les entourer).</p>
+    <div class="week"><span></span>${JOURS.map((d, j) => `<div class="dh">${d}<b>${jourDuMois(semaine, j)}</b></div>`).join("")}
+      <div class="hours" style="height:${(fin - debut) * H}px">${heures}</div>${cols}</div>
+    ${equilibreHTML(dans)}`;
+}
+
+function equilibreHTML(liste) {
+  const parType = new Map();
+  for (const c of liste) {
+    const e = esp(c.espace);
+    const k = e.type === "matiere" ? "Cours" : e.nom.split(" ·")[0];
+    const x = parType.get(k) || { heures: 0, c: e.c };
+    x.heures += c.f - c.d; parType.set(k, x);
+  }
+  const total = [...parType.values()].reduce((a, x) => a + x.heures, 0);
+  if (!total) return "";
+  return `<div class="block"><p class="label"><span>Équilibre de la semaine</span></p><div class="bal">${[...parType.values()].map((x) => `<i style="--c:${x.c};width:${(x.heures / total) * 100}%"></i>`).join("")}</div>
+    <div class="chips" style="margin-top:var(--sp-2)">${[...parType].map(([k, x]) => `<span class="t2" style="font-size:var(--fs-12);display:flex;gap:6px;align-items:center"><span class="dot" style="--c:${x.c}"></span>${h(k)} ${String(x.heures).replace(".", ",")} h</span>`).join("")}</div></div>`;
+}
+
+function vueReviser() {
+  const c = CARTES[carteIdx % CARTES.length];
+  return `<h1>Réviser</h1><p class="sub">${CARTES.length} cartes · environ 3 minutes</p>
+    <div class="flash" data-action="flip" role="button" tabindex="0">${carteRetournee ? h(c.r) : h(c.q)}<small>${carteRetournee ? "Comment c'était ?" : "Essaie de répondre de tête, puis touche la carte"}</small></div>
+    ${carteRetournee ? `<div class="grade">${["Oublié", "Difficile", "Correct", "Facile"].map((g, i) => `<button class="btn" data-grade="${i + 1}" style="justify-content:center">${g}</button>`).join("")}</div>` : ""}`;
+}
+
+function vueEspace(id) {
+  const e = esp(id);
+  if (e.type === "reseau_social") {
+    const comptes = [...new Set(PUBLICATIONS.map((p) => p.compte))];
+    const etat = { idee: "Idée", brouillon: "Brouillon", pret: "Prêt", publie: "Publié" };
+    return `<h1>${h(e.nom)}</h1><p class="sub">Calendrier de contenu · Grio prépare et rappelle, tu publies.</p>
+      <div class="calwrap"><div class="cal"><div class="h acc"></div>${JOURS.map((d, j) => `<div class="h">${d} ${jourDuMois(0, j)}</div>`).join("")}
+      ${comptes.map((cpt) => `<div class="acc"><b>${h(cpt)}</b><br><span class="t3">${h(PUBLICATIONS.find((p) => p.compte === cpt).plateforme)}</span></div>` + JOURS.map((_, j) => `<div>${PUBLICATIONS.filter((p) => p.compte === cpt && p.j === j).map((p) => `<div class="pc ${p.etat}" style="--c:${e.c}" data-pub="${h(p.titre)}" data-plateforme="${h(p.plateforme)}"><b>${h(p.titre)}</b>${etat[p.etat]}</div>`).join("")}</div>`).join("")).join("")}</div></div>`;
+  }
+  const notes = NOTES.filter((n) => n.espace === id);
+  const creneaux = CRENEAUX.filter((c) => c.espace === id && c.w === 0);
+  return `<h1>${h(e.nom)}</h1>
+    <p class="sub">${e.type === "matiere" ? "Matière" : "À-côté"} · ${creneaux.length} créneau${creneaux.length > 1 ? "x" : ""} cette semaine</p>
+    <div class="block"><p class="label"><span>Cette semaine</span></p><div class="rows">${creneaux.map((c) => `<div class="row"><span class="dot" style="--c:${e.c}"></span>${JOURS[c.j]} ${hm(c.d)} – ${hm(c.f)} · ${h(c.titre)}${c.prot ? `<span class="r">protégé</span>` : ""}</div>`).join("") || `<p class="t3" style="padding:var(--sp-3) 0">Rien de prévu.</p>`}</div></div>
+    ${notes.length ? `<div class="block"><p class="label"><span>Notes</span></p><div class="rows">${notes.map((n) => `<div class="row" data-note="${n.id}" style="cursor:pointer">${h(n.titre)}</div>`).join("")}</div></div>` : ""}`;
+}
+
+function render() {
+  const v = $("#view");
+  if (route === "aujourdhui") v.innerHTML = vueAujourdhui();
+  else if (route === "cours") v.innerHTML = vueCours();
+  else if (route === "planning") v.innerHTML = vuePlanning();
+  else if (route === "reviser") v.innerHTML = vueReviser();
+  else if (route.startsWith("espace:")) v.innerHTML = vueEspace(route.slice(7));
+  const ed = $("#editor");
+  if (ed) ed.addEventListener("input", () => {
+    const n = NOTES.find((x) => x.id === noteOuverte);
+    n.texte = ed.innerText;
+    $("#qlist").innerHTML = questionsDe(n.texte);
+  });
+}
+
+/* ================= Répéter (même règles que packages/core/src/planning.ts) ================= */
+const rep = { pas: 1, nb: 8 };
+function calculerRepetition() {
+  const sel = CRENEAUX.filter((c) => selection.has(c.id));
+  const semaines = [];
+  for (let k = 1; k <= rep.nb; k++) {
+    const w = semaine + k * rep.pas;
+    if (VACANCES.has(w)) { semaines.push({ w, off: true, copies: [], conflits: [] }); continue; }
+    const copies = sel.map((c) => ({ ...c, w }));
+    const conflits = copies.filter((n) => CRENEAUX.some((e) => chevauche(n, e)));
+    semaines.push({ w, off: false, copies, conflits });
+  }
+  return semaines;
+}
+function renderPanel() {
+  const s = calculerRepetition();
+  const nbConf = s.reduce((a, x) => a + x.conflits.length, 0);
+  const nbCopies = s.reduce((a, x) => a + x.copies.length, 0);
+  const titres = [...selection].map((id) => h(CRENEAUX.find((c) => c.id === id).titre));
+  const liste = s.flatMap((x) => x.conflits.map((c) => `${h(c.titre)} le ${dateSemaine(x.w, c.j)}`));
+  $("#panel").innerHTML = `<div><h2>Répéter ${selection.size} créneau${selection.size > 1 ? "x" : ""}</h2><p class="sub" style="font-size:var(--fs-13)">${titres.join(", ")}</p></div>
+    <div><p class="label">Fréquence</p><div class="seg"><button class="${rep.pas === 1 ? "on" : ""}" data-pas="1">Chaque semaine</button><button class="${rep.pas === 2 ? "on" : ""}" data-pas="2">Une sur deux</button></div></div>
+    <div><p class="label">Combien de fois</p><div class="seg">${[4, 8, 22].map((n) => `<button class="${rep.nb === n ? "on" : ""}" data-nb="${n}">${n === 22 ? "Fin du semestre" : n + " fois"}</button>`).join("")}</div></div>
+    <div><p class="label">Aperçu${s.length > 12 ? " · 12 premières semaines" : ""}</p><div class="weeks">${s.slice(0, 12).map((x) => `<div class="wk ${x.off ? "off" : "on"}"><b>${dateSemaine(x.w)}</b>${x.off ? "vacances" : x.copies.length}${x.conflits.length ? `<span class="cf"></span>` : ""}</div>`).join("")}</div></div>
+    <p class="warn">${nbConf ? `<b>${nbConf} conflit${nbConf > 1 ? "s" : ""}</b> : ${liste.slice(0, 3).join(" ; ")}${liste.length > 3 ? "…" : ""} — les deux seront gardés, tu choisiras ensuite.` : "Aucun conflit."}</p>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:var(--sp-2)"><button class="btn primary" data-action="valider-rep" style="justify-content:center;height:38px">Répéter (${nbCopies} créneaux)</button><button class="btn ghost" data-action="fermer-panel" style="justify-content:center">Annuler</button></div>`;
+}
+
+/* ================= Séance ================= */
+let seanceT = null, seanceS = 0;
+function ouvrirSeance() {
+  seanceS = 0;
+  const s = $("#seance");
+  s.innerHTML = `<p class="label">Séance · CER Prosit 3</p><h1>Rédiger la partie « échange de clés »</h1>
+    <div class="timer" id="timer">00:00</div><p class="t2" style="font-size:var(--fs-13)">Concentration : notifications de Grio coupées · tes sites de distraction en pause</p>
+    <button class="btn" data-action="fin-seance">Terminer</button>`;
+  s.classList.add("open");
+  clearInterval(seanceT);
+  seanceT = setInterval(() => { seanceS++; const t = $("#timer"); if (t) t.textContent = `${String(Math.floor(seanceS / 60)).padStart(2, "0")}:${String(seanceS % 60).padStart(2, "0")}`; }, 1000);
+}
+function finSeance() {
+  clearInterval(seanceT);
+  $("#seance").innerHTML = `<h2>Avant de partir : où tu en es ?</h2><p class="t2">10 secondes. Tu le retrouveras en premier.</p>
+    <textarea id="reprise" placeholder="Ex. Schéma fait. Prochaine étape : la limite « homme du milieu »."></textarea>
+    <button class="btn primary" data-action="garder-reprise">Terminer la séance</button>`;
+  $("#reprise").focus();
+}
+
+/* ================= Lanceur ================= */
+let resultats = [], actif = 0;
+function ouvrirLanceur() { $("#scrim").classList.add("open"); $("#q").value = ""; majLanceur(); $("#q").focus(); }
+function fermerLanceur() { $("#scrim").classList.remove("open"); }
+function majLanceur() {
+  const brut = $("#q").value;
+  const [premier = "", ...reste] = brut.trim().split(/\s+/);
+  const site = SITES.find((s) => s.kw === premier.toLowerCase());
+  const terme = site ? reste.join(" ") : brut.trim();
+  const kw = $("#kw"); kw.hidden = !site; kw.textContent = site ? site.kw : "";
+  const t = terme.toLowerCase();
+  resultats = [];
+  if (site) {
+    const url = site.recherche ? site.url + encodeURIComponent(terme) : site.url;
+    resultats.push({ grp: "Sites", nom: site.recherche && terme ? `${site.nom} · « ${terme} »` : site.nom, r: "Site", go: () => toast(`Ouvrirait ${url} à côté de la note`) });
+  } else if (t) {
+    SITES.filter((s) => s.kw.startsWith(t) || s.nom.toLowerCase().includes(t)).forEach((s) => resultats.push({ grp: "Sites", nom: s.nom, r: s.kw, go: () => toast(`Ouvrirait ${s.url}`) }));
+  }
+  NOTES.filter((n) => !t || n.titre.toLowerCase().includes(t) || n.texte.toLowerCase().includes(t))
+    .forEach((n) => resultats.push({ grp: "Dans tes notes d'abord", nom: n.titre, r: esp(n.espace).nom, go: () => { route = "cours"; noteOuverte = n.id; renderNav(); render(); } }));
+  if (t) ESPACES.filter((e) => e.nom.toLowerCase().includes(t)).forEach((e) => resultats.push({ grp: "Espaces", nom: e.nom, r: "Espace", go: () => go("espace:" + e.id) }));
+  if (t && !site) resultats.push({ grp: "Actions", nom: `Capturer « ${terme} »`, r: "Vider ma tête", go: () => toast(`Capturé et rangé dans Cybersécurité : « ${terme} »`) });
+  resultats.push({ grp: "Actions", nom: "Commencer une séance · CER Prosit 3", r: "", go: ouvrirSeance });
+  actif = 0;
+  let g = "";
+  $("#res").innerHTML = resultats.map((x, i) => (x.grp !== g ? `<h5>${h((g = x.grp))}</h5>` : "") + `<div class="it ${i === actif ? "on" : ""}" data-res="${i}">${h(x.nom)}<span class="r">${h(x.r)}</span></div>`).join("");
+}
+function choisir(i) { const x = resultats[i]; if (!x) return; fermerLanceur(); x.go(); }
+
+/* ================= Événements ================= */
+document.addEventListener("click", (ev) => {
+  if (ev.target.id === "scrim") { fermerLanceur(); return; }
+  const t = ev.target.closest("[data-route],[data-action],[data-ev],[data-note],[data-grade],[data-pas],[data-nb],[data-res],[data-pub]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.route) { ev.preventDefault(); go(d.route); return; }
+  if (d.note) { route = "cours"; noteOuverte = d.note; renderNav(); render(); return; }
+  if (d.ev) { selection.has(d.ev) ? selection.delete(d.ev) : selection.add(d.ev); render(); if ($("#panel").classList.contains("open")) renderPanel(); return; }
+  if (d.grade) { toast(["À revoir demain", "À revoir dans 2 jours", "À revoir dans 5 jours", "À revoir dans 12 jours"][d.grade - 1]); carteIdx++; carteRetournee = false; render(); return; }
+  if (d.pas) { rep.pas = +d.pas; renderPanel(); return; }
+  if (d.nb) { rep.nb = +d.nb; renderPanel(); return; }
+  if (d.res) { choisir(+d.res); return; }
+  if (d.pub) { toast(`« ${d.pub} » : ouvrirait ${d.plateforme} avec le texte copié`); return; }
+  switch (d.action) {
+    case "launcher": ouvrirLanceur(); break;
+    case "theme": { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; store.set("theme", r.dataset.theme); break; }
+    case "seance": ouvrirSeance(); break;
+    case "fin-seance": finSeance(); break;
+    case "garder-reprise": {
+      const v = $("#reprise").value.trim();
+      if (v) { reprise = v; store.set("reprise", v); }
+      $("#seance").classList.remove("open"); toast("Séance terminée. Ta reprise est enregistrée."); render(); break;
+    }
+    case "pasmaintenant": toast("Suivant : Envoyer le schéma à Zoé · 5 min"); break;
+    case "repondre": { const r = t.closest(".row").querySelector(".r"); r.innerHTML = `<input aria-label="Ta réponse" placeholder="Ta réponse, même approximative">`; r.querySelector("input").focus(); break; }
+    case "flip": carteRetournee = !carteRetournee; render(); break;
+    case "prev": semaine = Math.max(0, semaine - 1); selection.clear(); render(); break;
+    case "next": semaine++; selection.clear(); render(); break;
+    case "toutsel": CRENEAUX.filter((c) => c.w === semaine).forEach((c) => selection.add(c.id)); render(); break;
+    case "repeter": if (selection.size) { renderPanel(); $("#panel").classList.add("open"); } break;
+    case "fermer-panel": $("#panel").classList.remove("open"); break;
+    case "valider-rep": {
+      let n = 0;
+      for (const x of calculerRepetition()) for (const c of x.copies) { CRENEAUX.push({ ...c, id: `r${++compteurId}`, serie: c.serie || c.id }); n++; }
+      $("#panel").classList.remove("open"); selection.clear(); render();
+      toast(`${n} créneaux ajoutés. Vacances sautées, conflits gardés.`); break;
+    }
+  }
+});
+document.addEventListener("keydown", (ev) => {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); ouvrirLanceur(); return; }
+  if (!$("#scrim").classList.contains("open")) {
+    if (ev.key === "Escape") $("#panel").classList.remove("open");
+    if (ev.key === "Enter" && ev.target.dataset && ev.target.dataset.action === "flip") { carteRetournee = !carteRetournee; render(); }
+    return;
+  }
+  if (ev.key === "Escape") fermerLanceur();
+  else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+    ev.preventDefault();
+    actif = (actif + (ev.key === "ArrowDown" ? 1 : resultats.length - 1)) % resultats.length;
+    document.querySelectorAll(".it").forEach((el, i) => el.classList.toggle("on", i === actif));
+  } else if (ev.key === "Enter") { ev.preventDefault(); choisir(actif); }
+});
+$("#q").addEventListener("input", majLanceur);
+
+document.documentElement.dataset.theme = store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+renderNav(); render();
+</script>
+</body>
+</html>

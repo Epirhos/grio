@@ -1,0 +1,147 @@
+<!DOCTYPE html><html lang="fr" data-theme="dark"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:1000px}
+.win{left:40px;top:36px;width:1520px;height:928px;display:grid;grid-template-columns:240px minmax(0,1fr) 320px}
+.main{display:flex;flex-direction:column;min-width:0;padding:0 28px 0 32px}
+.head{display:flex;align-items:center;gap:14px;margin-top:22px}
+h1{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.range{color:var(--text-2);font-size:15px}
+.head .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.seg{display:flex;border:1px solid var(--separator);border-radius:var(--r-control);padding:2px}
+.seg span{padding:4px 12px;border-radius:4px;font-size:13px;color:var(--text-2)}
+.seg span.on{background:var(--surface-raised);color:var(--text)}
+.todo{display:flex;align-items:center;gap:8px;margin-top:18px;padding-bottom:14px;border-bottom:1px solid var(--separator);font-size:13px}
+.todo .label{margin-right:6px}
+.drag{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px dashed var(--separator);border-radius:var(--r-control);color:var(--text)}
+.drag em{font-style:normal;color:var(--text-3)}
+.cols{display:grid;grid-template-columns:48px repeat(7,1fr);margin-top:10px}
+.cols .d{text-align:left;padding:0 8px;font-size:12px;color:var(--text-3);font-weight:500}
+.cols .d b{display:block;font-size:20px;font-weight:500;color:var(--text-2);letter-spacing:-.01em}
+.cols .d.today b{color:var(--accent)}
+.cols .d.we b{color:var(--text-3)}
+.grid{position:relative;display:grid;grid-template-columns:48px repeat(7,1fr);height:620px;margin-top:8px}
+.hl{position:absolute;left:48px;right:0;border-top:1px solid var(--separator)}
+.hr{position:absolute;left:0;font-size:11px;color:var(--text-3);transform:translateY(-7px)}
+.c{position:relative;border-left:1px solid var(--separator)}
+.c.we{background:rgba(255,255,255,.015)}
+.ev{position:absolute;left:3px;right:4px;top:calc((var(--s) - 8)*62px + 2px);height:calc(var(--d)*62px - 4px);border-radius:6px;padding:5px 8px;font-size:12px;line-height:1.35;background:color-mix(in srgb,var(--k) var(--tint),transparent);border-left:3px solid var(--k);overflow:hidden}
+.ev b{font-weight:600;display:block}
+.ev span{color:var(--text-2);font-size:11px}
+.ev.task{background:none;border:1px dashed color-mix(in srgb,var(--k) 50%,transparent);border-left:3px solid var(--k)}
+.ev.sel{box-shadow:0 0 0 1.5px var(--accent);background:color-mix(in srgb,var(--k) 22%,transparent)}
+.nowl{position:absolute;border-top:1.5px solid var(--accent);z-index:2}
+.nowl::before{content:"";position:absolute;left:-4px;top:-4.5px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+/* inspecteur */
+.insp{border-left:1px solid var(--separator);padding:22px 22px;display:flex;flex-direction:column;gap:18px;background:var(--surface)}
+.insp h2{font-size:18px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.prop{display:grid;grid-template-columns:96px 1fr;row-gap:10px;font-size:13px}
+.prop dt{color:var(--text-3)}
+.honest{border:1px solid var(--separator);border-radius:var(--r-card);padding:12px 14px;font-size:13px;background:var(--bg)}
+.honest b{font-weight:600}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:11.5px;color:var(--text-2)}
+.bars div{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:8px}
+.bars i{height:6px;border-radius:3px;background:var(--text-3);display:block}
+.bars .acc i{background:var(--accent)}
+.steps{display:flex;flex-direction:column}
+.steps div{display:flex;align-items:center;gap:10px;height:34px;font-size:13.5px;border-bottom:1px solid var(--separator)}
+.steps .chk{width:16px;height:16px}
+.steps .chk.done{display:grid;place-items:center}
+.steps span.e{margin-left:auto;font-size:12px;color:var(--text-3)}
+.lk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);height:28px}
+.act{margin-top:auto;display:flex;gap:8px}
+.act .btn{flex:1;justify-content:center;height:36px}
+</style></head><body class="stage-dark">
+<!--ICONS-->
+<div class="win">
+  <aside class="side">
+    <div class="titlebar" style="justify-content:flex-start;padding-left:6px"><svg class="i s"><use href="#sidebar"/></svg></div>
+    <div class="brand"><span class="brandmark"><svg><use href="#gmark"/></svg></span>grio</div>
+    <div class="search"><svg class="i s"><use href="#search"/></svg>Rechercher<span class="kbd">Ctrl K</span></div>
+    <button class="btn" style="justify-content:flex-start;width:100%;height:34px"><svg class="i s"><use href="#plus"/></svg>Nouveau<span class="kbd" style="margin-left:auto">Ctrl N</span></button>
+    <nav class="nav">
+      <a><svg class="i"><use href="#sun"/></svg>Aujourd'hui<em>3</em></a>
+      <a><svg class="i"><use href="#book"/></svg>Mes cours</a>
+      <a class="on"><svg class="i"><use href="#cal"/></svg>Planning</a>
+      <a><svg class="i"><use href="#cards"/></svg>Réviser<em>12</em></a>
+    </nav>
+    <p class="label sec">Matières</p>
+    <nav class="nav">
+      <a><span class="dot" style="--c:var(--subject-blue)"></span>Cybersécurité</a>
+      <a><span class="dot" style="--c:var(--subject-violet)"></span>Génie logiciel</a>
+      <a><span class="dot" style="--c:var(--subject-amber)"></span>Mathématiques</a>
+      <a><span class="dot" style="--c:var(--subject-teal)"></span>Anglais</a>
+      <a><span class="dot" style="--c:var(--subject-green)"></span>Travail</a>
+    </nav>
+    <div class="foot"><svg class="i s"><use href="#cloud"/></svg>Synchronisé · 10:34</div>
+  </aside>
+
+  <section class="main">
+    <div class="head">
+      <h1>Planning</h1><span class="range num">11 – 17 janvier</span>
+      <span class="t3" style="display:flex;gap:2px"><svg class="i"><use href="#left"/></svg><svg class="i"><use href="#right"/></svg></span>
+      <div class="r"><button class="btn">Aujourd'hui</button><div class="seg"><span>Jour</span><span class="on">Semaine</span><span>Mois</span></div></div>
+    </div>
+    <div class="todo"><span class="label">À placer</span>
+      <span class="drag"><span class="dot" style="--c:var(--subject-amber)"></span>Lire le chapitre 4<em>1 h</em></span>
+      <span class="drag"><span class="dot" style="--c:var(--subject-violet)"></span>Préparer la soutenance<em>2 h</em></span>
+      <span class="drag"><span class="dot" style="--c:var(--subject-blue)"></span>TryHackMe — salle 6<em>1 h 30</em></span>
+      <span class="t3" style="margin-left:auto;font-size:12px">Glisser dans la semaine</span></div>
+    <div class="cols num"><div></div>
+      <div class="d">LUN<b>11</b></div><div class="d today">MAR<b>12</b></div><div class="d">MER<b>13</b></div><div class="d">JEU<b>14</b></div><div class="d">VEN<b>15</b></div><div class="d we">SAM<b>16</b></div><div class="d we">DIM<b>17</b></div></div>
+    <div class="grid num">
+      <div class="hr" style="top:0">08:00</div><div class="hr" style="top:124px">10:00</div><div class="hr" style="top:248px">12:00</div><div class="hr" style="top:372px">14:00</div><div class="hr" style="top:496px">16:00</div><div class="hr" style="top:620px">18:00</div>
+      <div class="hl" style="top:0"></div><div class="hl" style="top:124px"></div><div class="hl" style="top:248px"></div><div class="hl" style="top:372px"></div><div class="hl" style="top:496px"></div>
+      <div></div>
+      <div class="c">
+        <div class="ev" style="--k:var(--subject-blue);--s:8.5;--d:2"><b>Prosit aller</b><span>Cybersécurité · B12</span></div>
+        <div class="ev" style="--k:var(--subject-green);--s:13.5;--d:4"><b>Travail</b><span>13:30 – 17:30</span></div>
+      </div>
+      <div class="c">
+        <div class="ev" style="--k:var(--subject-violet);--s:9;--d:2.5"><b>Workshop UML</b><span>09:00 – 11:30</span></div>
+        <div class="ev" style="--k:var(--subject-blue);--s:12;--d:.5"><b>Révision</b></div>
+        <div class="ev task sel" style="--k:var(--subject-blue);--s:14;--d:3.5"><b>Rédiger le CER</b><span>14:00 – 17:30</span></div>
+      </div>
+      <div class="c">
+        <div class="ev" style="--k:var(--subject-amber);--s:9;--d:3"><b>Théorie des jeux</b><span>Mathématiques</span></div>
+        <div class="ev task" style="--k:var(--subject-blue);--s:14;--d:1.5"><b>CER · relecture</b><span>placé par Grio</span></div>
+      </div>
+      <div class="c">
+        <div class="ev" style="--k:var(--subject-violet);--s:8;--d:3"><b>Projet HumanForYou</b><span>Équipe B</span></div>
+        <div class="ev" style="--k:var(--subject-teal);--s:14;--d:1"><b>Anglais</b></div>
+        <div class="ev task" style="--k:var(--subject-blue);--s:17.5;--d:.5"><b>Déposer le CER</b></div>
+      </div>
+      <div class="c">
+        <div class="ev" style="--k:var(--subject-blue);--s:10;--d:2"><b>Prosit retour</b><span>Cybersécurité</span></div>
+        <div class="ev" style="--k:var(--subject-green);--s:14;--d:4"><b>Travail</b><span>14:00 – 18:00</span></div>
+      </div>
+      <div class="c we"></div>
+      <div class="c we"></div>
+      <div class="nowl" style="top:161px;left:calc(48px + (100% - 48px)/7);width:calc((100% - 48px)/7)"></div>
+    </div>
+  </section>
+
+  <aside class="insp">
+    <div style="display:flex;justify-content:space-between;color:var(--text-3)"><span class="label">Tâche</span><svg class="i s"><use href="#more"/></svg></div>
+    <div><h2>Rédiger le CER</h2><p class="t2" style="font-size:13px;margin-top:2px;display:flex;align-items:center;gap:6px"><span class="dot" style="--c:var(--subject-blue)"></span>Cybersécurité · Prosit 3</p></div>
+    <dl class="prop num"><dt>Échéance</dt><dd>jeu. 14 janv., 18:00</dd><dt>Créneau</dt><dd>mar. 14:00 – 17:30</dd><dt>Format</dt><dd>PDF, dépôt Moodle</dd></dl>
+    <div class="honest num">
+      <b>Prévu : 3 h 30</b> <span class="t2">au lieu des 2 h 30 estimées</span>
+      <p class="t2" style="font-size:12.5px;margin-top:4px">Tes 4 derniers CER ont pris en moyenne 40 % de plus que prévu.</p>
+      <div class="bars"><div><span>Estimé</span><i style="width:62%"></i><span>2 h 30</span></div><div class="acc"><span>Prévu</span><i style="width:88%"></i><span>3 h 30</span></div></div>
+    </div>
+    <div>
+      <p class="label" style="margin-bottom:4px">Étapes · 2 sur 5</p>
+      <div class="steps">
+        <div class="t3"><span class="chk done" style="background:var(--text-3);border-color:var(--text-3)"><svg class="i" style="width:10px;height:10px;stroke-width:3;color:var(--bg)"><use href="#check"/></svg></span><s>Relire les notes du scribe</s></div>
+        <div class="t3"><span class="chk done" style="background:var(--text-3);border-color:var(--text-3)"><svg class="i" style="width:10px;height:10px;stroke-width:3;color:var(--bg)"><use href="#check"/></svg></span><s>Définir les mots-clés</s></div>
+        <div><span class="chk"></span>Rédiger<span class="e">2 h</span></div>
+        <div><span class="chk"></span>Relire et exporter en PDF<span class="e">45 min</span></div>
+        <div><span class="chk"></span>Déposer sur Moodle<span class="e">5 min</span></div>
+      </div>
+    </div>
+    <div><p class="label" style="margin-bottom:2px">Notes liées</p>
+      <p class="lk"><svg class="i s"><use href="#book"/></svg>Prosit 3 · aller</p><p class="lk"><svg class="i s"><use href="#book"/></svg>Chiffrement asymétrique</p></div>
+    <div class="act"><button class="btn">Marquer comme faite</button></div>
+  </aside>
+</div>
+<p class="cap" style="left:40px;bottom:12px">Large · ordinateur · thème sombre · Planning = agenda + tâches</p>
+</body></html>

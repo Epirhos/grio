@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:860px}
+body{background:#f4f4f2;padding:56px 64px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.lead{color:var(--text-2);font-size:15px;margin-top:4px;max-width:900px}
+.grp{display:grid;grid-template-columns:1fr 330px;gap:36px;margin-top:40px}
+.gt{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--separator);padding-bottom:10px;margin-bottom:22px}
+.gt b{font-size:17px;font-weight:600}.gt span{color:var(--text-2);font-size:13px}
+.devs{display:flex;align-items:flex-end;gap:28px}
+.dev{display:flex;flex-direction:column;gap:10px}
+.fr{border:1.5px solid #c9c9c4;border-radius:10px;background:#fff;padding:6px;display:grid;gap:5px}
+.fr.tab{border-radius:16px;padding:9px}
+.fr.ph{border-radius:24px;padding:9px 7px;display:flex;flex-direction:column}
+.z{border-radius:4px;background:#ececea}
+.z.nav{background:color-mix(in srgb,var(--accent) 16%,#fff);border:1px solid color-mix(in srgb,var(--accent) 35%,#fff)}
+.z.ins{background:#f1f1ef;border:1px dashed #cfcfca}
+.z.fl{background:transparent;border:1px dashed #cfcfca}
+.dl b{font-size:14px;font-weight:600;display:block}.dl span{font-size:12.5px;color:var(--text-2)}
+.pen{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}
+.pen em{font-style:normal;font-size:11.5px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;border:1px solid var(--separator);color:var(--text-2);background:#fff}
+.legend{display:flex;flex-direction:column;gap:12px;font-size:13px}
+.legend div{display:flex;gap:10px;align-items:center}
+.legend i{width:26px;height:16px;border-radius:3px;display:block;flex:none}
+.rules{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--separator)}
+.rules div{padding:18px 22px 0 0}
+.rules svg{color:var(--text-2)}
+.rules b{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.rules p{font-size:13px;color:var(--text-2);line-height:1.5}
+</style></head><body>
+<!--ICONS-->
+<h1>Deux architectures, une seule application</h1>
+<p class="lead">La disposition suit la largeur de la fenêtre, pas l'appareil. Tout écran tactile accepte le stylet : le stylet écrit, le doigt fait défiler.</p>
+<div class="grp"><div>
+  <div class="gt"><b>Large</b><span>ordinateur et tablette · fenêtre ≥ 700 px</span></div>
+  <div class="devs">
+    <div class="dev"><div class="fr" style="width:360px;height:226px;grid-template-columns:56px 1fr 80px"><div class="z nav"></div><div class="z"></div><div class="z ins"></div></div>
+      <div class="dl"><b>Ordinateur ≥ 1200 px</b><span>Barre latérale · contenu · inspecteur</span><div class="pen"><em><svg class="i s" style="width:12px;height:12px"><use href="#pen"/></svg>PC tactile : stylet</em><em>Ctrl K · Ctrl N</em></div></div></div>
+    <div class="dev"><div class="fr tab" style="width:268px;height:198px;grid-template-columns:46px 1fr"><div class="z nav"></div><div class="z"></div></div>
+      <div class="dl"><b>Tablette paysage</b><span>Inspecteur en feuille latérale</span><div class="pen"><em><svg class="i s" style="width:12px;height:12px"><use href="#pen"/></svg>Stylet</em></div></div></div>
+    <div class="dev"><div class="fr tab" style="width:176px;height:240px;grid-template-columns:20px 1fr"><div class="z nav"></div><div class="z"></div></div>
+      <div class="dl"><b>Tablette portrait</b><span>Rail d'icônes 56 px</span><div class="pen"><em><svg class="i s" style="width:12px;height:12px"><use href="#pen"/></svg>Stylet</em></div></div></div>
+    <div class="dev"><div class="fr tab" style="width:176px;height:240px;position:relative;grid-template-columns:1fr"><div class="z" style="background:#f6f6f4"></div><span style="position:absolute;right:16px;top:70px;width:16px;height:90px;border-radius:6px;border:1px solid #c9c9c4;background:#fff"></span></div>
+      <div class="dl"><b>Mode cahier</b><span>Tout se masque sauf la page</span><div class="pen"><em>Outils stylet flottants</em></div></div></div>
+  </div>
+</div>
+<div>
+  <div class="gt"><b>Compact</b><span>téléphone · &lt; 700 px</span></div>
+  <div class="devs">
+    <div class="dev"><div class="fr ph" style="width:118px;height:240px;gap:5px"><div class="z" style="flex:1"></div><div class="z nav" style="height:20px"></div></div>
+      <div class="dl"><b>Téléphone</b><span>Onglets en bas · feuilles</span><div class="pen"><em><svg class="i s" style="width:12px;height:12px"><use href="#hand"/></svg>Écriture au doigt</em></div></div></div>
+    <div class="legend" style="padding-bottom:70px">
+      <div><i class="z nav"></i>Navigation</div><div><i class="z"></i>Contenu</div><div><i class="z ins"></i>Inspecteur</div>
+    </div>
+  </div>
+</div></div>
+<div class="rules">
+  <div><svg class="i l"><use href="#pen"/></svg><b>Le stylet écrit</b><p>Aucun mode à activer : Grio reconnaît le stylet, le doigt et la souris.</p></div>
+  <div><svg class="i l"><use href="#hand"/></svg><b>Le doigt manipule</b><p>Défiler, zoomer à deux doigts. La paume posée est ignorée.</p></div>
+  <div><svg class="i l"><use href="#type"/></svg><b>Écrire partout</b><p>Dans n'importe quel champ (recherche, Nouveau), l'écriture devient du texte.</p></div>
+  <div><svg class="i l"><use href="#lasso"/></svg><b>Le lasso agit</b><p>Convertir en texte ou en formule, relier à une notion, créer une carte.</p></div>
+</div>
+</body></html>

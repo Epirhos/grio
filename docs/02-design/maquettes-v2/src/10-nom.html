@@ -1,0 +1,64 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><script src="weave.js"></script><style>
+html,body{width:1600px;height:820px}
+body{background:#f4f4f2;padding:56px 64px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.lead{color:var(--text-2);font-size:15px;margin-top:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px}
+.c{background:#fff;border:1px solid var(--separator);border-radius:16px;padding:30px 32px;position:relative}
+.c.rec{box-shadow:0 0 0 2px #1b1b1a}
+.badge{position:absolute;top:22px;right:24px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#1b1b1a;color:#fff}
+.badge.n{background:none;color:var(--text-3);border:1px solid var(--separator)}
+.hero{display:flex;align-items:center;gap:22px}
+.ic{width:96px;height:96px;border-radius:23px;overflow:hidden;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.ic .plate{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:14px;background:#fff;display:grid;place-items:center;color:#1b1b1a;--mk-bg:#fff}
+.ic .plate svg{width:36px;height:36px}
+.wm{font-size:64px;font-weight:600;letter-spacing:-.045em;line-height:1}
+.pr{color:var(--text-2);font-size:14px;margin-top:6px}
+.ctx{display:flex;gap:22px;margin-top:26px;align-items:flex-end}
+.sb{width:220px;background:var(--surface);border:1px solid var(--separator);border-radius:10px;padding:12px}
+.sb .b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;letter-spacing:-.01em}
+.sb p{margin-top:10px;height:8px;border-radius:4px;background:#ebebe8}
+.homeic{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--text)}
+.homeic .ic{width:62px;height:62px;border-radius:15px}
+.homeic .ic .plate{width:36px;height:36px;border-radius:9px}
+.homeic .ic .plate svg{width:24px;height:24px}
+.tag{font-size:13px;color:var(--text-2);background:var(--surface);border-radius:8px;padding:8px 12px;max-width:230px;line-height:1.45}
+ul{list-style:none;margin-top:24px;border-top:1px solid var(--separator)}
+li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--separator);font-size:14px;line-height:1.45}
+li i{width:18px;flex:none;font-style:normal;font-weight:600;text-align:center}
+li i.p{color:var(--success)} li i.m{color:#b84a3a} li i.w{color:var(--warning)}
+.foot{margin-top:22px;font-size:13px;color:var(--text-3)}
+</style></head><body>
+<!--ICONS-->
+<h1>Grio ou Trame ?</h1>
+<p class="lead">Le nom en situation : icône, nom, barre latérale, écran d'accueil.</p>
+<div class="cols">
+  <div class="c rec"><span class="badge">Recommandé</span>
+    <div class="hero"><div class="ic" data-weave='{"warp":["#5b4fc4","#b3abe8","#e6e3f8"],"weft":["#7d73d4","#cfc9f1"],"seed":5,"cell":7}'></div>
+      <div><div class="wm">grio</div><p class="pr">« gri-o » · se dit pareil en français, anglais, espagnol</p></div></div>
+    <div class="ctx"><div class="sb"><div class="b"><span class="brandmark"><svg><use href="#gmark"/></svg></span>grio</div><p></p><p style="width:70%"></p></div>
+      <div class="homeic"><div class="ic" data-weave='{"warp":["#2bb3ad","#16615f","#7fd3cb"],"weft":["#1d4446","#7fd3cb"],"seed":21,"cell":5}'></div>Grio</div>
+      <span class="tag">« Grio — tes cours, ton temps, ta mémoire. »</span></div>
+    <ul>
+      <li><i class="p">+</i>Évoque le griot : celui qui garde la mémoire et la transmet par la parole. Rejoint la mémorisation et l'entraînement à l'oral.</li>
+      <li><i class="p">+</i>4 lettres, distinctif : aucune app de notes ou d'étude de ce nom trouvée.</li>
+      <li><i class="w">!</i>theGrio, média américain, marque déposée aux États-Unis (classe 41) : à vérifier avant un lancement là-bas.</li>
+      <li><i class="w">!</i>Nom à porter avec respect : pas de caricature culturelle dans le visuel.</li>
+    </ul></div>
+
+  <div class="c"><span class="badge n">Gardé comme concept</span>
+    <div class="hero"><div class="ic" style="background:#1b1b1a"><span class="plate" style="background:#1b1b1a;color:#fff;--mk-bg:#1b1b1a"><svg class="i" style="width:34px;height:34px;stroke-width:2"><use href="#pen"/></svg></span></div>
+      <div><div class="wm">trame</div><p class="pr">« tram' » en français · hésitation en anglais (« tram » / « treim »)</p></div></div>
+    <div class="ctx"><div class="sb"><div class="b"><span class="mark" style="width:24px;height:24px"><svg class="i s" style="width:14px;height:14px;stroke-width:2"><use href="#pen"/></svg></span>Trame</div><p></p><p style="width:70%"></p></div>
+      <div class="homeic"><div class="ic" style="background:#1b1b1a"></div>Trame</div>
+      <span class="tag">Devient « ta trame » : le motif tissé qui personnalise chaque Grio.</span></div>
+    <ul>
+      <li><i class="p">+</i>Sens parfait : le fil qui relie cours, tâches et temps.</li>
+      <li><i class="m">−</i>Conflit direct : trame est un framework logiciel de Kitware, open source et actif.</li>
+      <li><i class="m">−</i>Mot courant : marque faible, introuvable dans les recherches (« trame narrative »…).</li>
+      <li><i class="m">−</i>Prononciation incertaine hors francophonie.</li>
+    </ul></div>
+</div>
+<p class="foot">Avant d'adopter : recherche INPI / EUIPO (classes 9, 41, 42), domaines et noms dans les stores.</p>
+<script>document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>document.querySelectorAll(".ic[data-weave]").forEach(e=>e.insertAdjacentHTML("beforeend",'<span class="plate"><svg><use href="#gmark"/></svg></span>')),0));</script>
+</body></html>

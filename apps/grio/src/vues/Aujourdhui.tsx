@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { Clock } from "lucide-react";
+import { useEtat } from "../etat/magasin";
+import { estActivite } from "../etat/types";
+import { Pastille, varCouleur } from "../composants/communs";
+import { dateLocale, dateLocaleDe, heureCourte, heureDecimale, jourLong } from "../donnees/temps";
+import type { Aller } from "../navigation";
+
+export function Aujourdhui({ aller }: { aller: Aller }) {
+  const { etat, envoyer } = useEtat();
+  const [seance, setSeance] = useState<null | "en_cours" | "fin">(null);
+  const [texteReprise, setTexteReprise] = useState("");
+  const aujourdhui = dateLocale();
+  const maintenant = Date.now();
+  const espace = (id?: string) => etat.espaces.find((e) => e.id === id);
+
+  const duJour = etat.creneaux
+    .filter((c) => dateLocaleDe(c.debut) === aujourdhui)
+    .sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
+  const prochain = duJour.find((c) => Date.parse(c.fin) > maintenant);
+  const ensuite = duJour.filter((c) => c !== prochain && Date.parse(c.fin) > maintenant);
+  const ceSoir = duJour.filter((c) => heureDecimale(c.debut) >= 17 && estActivite(espace(c.espaceId) ?? { type: "matiere" }));
+
+  if (seance === "en_cours" && prochain) {
+    return (
+      <div className="page">
+        <p className="etiquette">Séance en cours</p>
+        <h1>{prochain.titre}</h1>
+        <p className="sous-titre">Concentre-toi sur une seule chose. Grio garde le reste.</p>
+        <div className="actions"><button className="btn principal" onClick={() => setSeance("fin")}>Terminer la séance</button></div>
+      </div>
+    );
+  }
+  if (seance === "fin") {
+    return (
+      <div className="page">
+        <h1>Où tu en es ?</h1>
+        <p className="sous-titre">Une phrase, 10 secondes. Tu la retrouveras en premier la prochaine fois.</p>
+        <div className="champ bloc">
+          <textarea autoFocus value={texteReprise} onChange={(e) => setTexteReprise(e.target.value)} placeholder="Ex. Schéma fait. Prochaine étape : la limite « homme du milieu »." aria-label="Où tu en es" />
+        </div>
+        <div className="actions">
+          <button className="btn principal" onClick={() => { if (texteReprise.trim()) envoyer({ type: "reprise", texte: texteReprise.trim() }); setTexteReprise(""); setSeance(null); }}>Enregistrer</button>
+          <button className="btn discret" onClick={() => setSeance(null)}>Passer</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page">
+      <h1>Aujourd'hui</h1>
+      <p className="sous-titre">{jourLong(aujourdhui)}</p>
+
+      <section className="bloc">
+        <span className="etiquette">Prochain pas</span>
+        {prochain ? (
+          <div className="prochain" style={varCouleur(espace(prochain.espaceId)?.couleur)}>
+            <div className="meta">
+              <span><Pastille espace={espace(prochain.espaceId)} />{espace(prochain.espaceId)?.nom ?? "Sans espace"}</span>
+              <span><Clock className="ico" />{heureCourte(prochain.debut)} – {heureCourte(prochain.fin)}</span>
+            </div>
+            <h3>{prochain.titre}</h3>
+            {etat.reprise && (
+              <div className="reprise"><span className="etiquette" style={{ display: "block" }}>Où tu en étais</span>« {etat.reprise} »</div>
+            )}
+            <div className="actions">
+              <button className="btn principal" onClick={() => setSeance("en_cours")}>Commencer la séance</button>
+              <button className="btn discret" onClick={() => aller({ nom: "planning" })}>Voir la semaine</button>
+            </div>
+          </div>
+        ) : (
+          <p className="vide">Plus rien de prévu aujourd'hui. Prépare demain dans le Planning, ou repose-toi.</p>
+        )}
+      </section>
+
+      {ceSoir.length > 0 && (
+        <section className="bloc">
+          <span className="etiquette">Ce soir</span>
+          <div className="lignes">
+            {ceSoir.map((c) => (
+              <div key={c.id} className="ligne"><Pastille espace={espace(c.espaceId)} />{c.titre}<span className="fin">{heureCourte(c.debut)}</span></div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {ensuite.length > 0 && (
+        <section className="bloc">
+          <span className="etiquette">Ensuite</span>
+          <div className="lignes">
+            {ensuite.map((c) => (
+              <div key={c.id} className="ligne"><Pastille espace={espace(c.espaceId)} />{c.titre}<span className="fin">{heureCourte(c.debut)} – {heureCourte(c.fin)}</span></div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

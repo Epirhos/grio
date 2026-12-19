@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:1200px}
+body{background:#ecebe8}
+.tab{position:absolute;left:70px;top:46px;width:1460px;height:1060px;border-radius:44px;background:#1a1a1a;padding:16px;box-shadow:0 40px 90px rgba(0,0,0,.25)}
+.scr{position:relative;width:100%;height:100%;border-radius:30px;background:var(--bg);overflow:hidden;--accent:#5b4fc4}
+.sb{position:absolute;top:10px;left:28px;right:28px;display:flex;justify-content:space-between;font:600 13px var(--font)}
+.bar{position:absolute;top:30px;left:0;right:0;height:56px;display:flex;align-items:center;gap:6px;padding:0 22px;color:var(--text-2);font-size:15px;border-bottom:1px solid var(--separator)}
+.bar .back{display:flex;align-items:center;color:var(--accent);font-weight:500}
+.bar .r{margin-left:auto;display:flex;gap:22px}
+.paper{position:absolute;top:86px;left:0;right:0;bottom:0;background-color:#fff;
+ background-image:linear-gradient(90deg,transparent 150px,#e7a3ad 150px,#e7a3ad 151.5px,transparent 151.5px),linear-gradient(#dde5f4 1px,transparent 1px),linear-gradient(#b4c3e4 1px,transparent 1px),linear-gradient(90deg,#dde5f4 1px,transparent 1px);
+ background-size:100% 100%,100% 9px,100% 36px,36px 100%;background-position:0 0,0 4px,0 4px,6px 0}
+svg.ink-layer{position:absolute;left:0;top:86px}
+.stroke{fill:none;stroke:#26215c;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* palette système */
+.pk{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);height:96px;background:rgba(250,250,249,.96);border:1px solid var(--separator);border-radius:22px;box-shadow:var(--shadow-float);display:flex;align-items:flex-end;gap:2px;padding:0 18px 0 12px}
+.pk .ud{display:flex;flex-direction:column;gap:12px;align-self:center;color:var(--text-2);padding-right:10px;border-right:1px solid var(--separator);margin-right:8px}
+.tool{width:34px;height:84px;position:relative;display:flex;justify-content:center}
+.tool i{position:absolute;bottom:-8px;width:22px;height:70px;border-radius:5px 5px 3px 3px;background:#f4f4f2;border:1px solid #d8d8d3}
+.tool i::before{content:"";position:absolute;left:50%;top:-14px;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:15px solid #e7e6e2}
+.tool i::after{content:"";position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:4px;height:6px;border-radius:2px 2px 0 0;background:var(--tip)}
+.tool.on{transform:translateY(-14px)}
+.tool b{position:absolute;bottom:22px;width:22px;height:4px;background:var(--tip);left:6px;border-radius:1px}
+.pk .sep{width:1px;height:56px;background:var(--separator);align-self:center;margin:0 10px}
+.cols{display:flex;gap:10px;align-self:center}
+.cols span{width:26px;height:26px;border-radius:50%;background:var(--c)}
+.cols span.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+/* crayon + palette à la pointe */
+.pencil{position:absolute;left:1030px;top:500px;width:26px;height:420px;border-radius:13px;background:linear-gradient(90deg,#f2f2f0,#ffffff 40%,#e2e2df);border:1px solid #d3d3ce;transform:rotate(28deg);transform-origin:top center;box-shadow:-8px 12px 24px rgba(0,0,0,.12)}
+.pencil::before{content:"";position:absolute;left:1px;top:-34px;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:34px solid #ededea}
+.pencil::after{content:"";position:absolute;left:9px;top:-38px;width:6px;height:8px;border-radius:3px 3px 0 0;background:#9a9a95}
+.hover{position:absolute;left:1010px;top:448px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.squeeze{position:absolute;left:1070px;top:340px;background:rgba(255,255,255,.98);border:1px solid var(--separator);border-radius:18px;box-shadow:var(--shadow-float);padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.squeeze .row{display:flex;gap:6px}
+.squeeze .t{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--text-2)}
+.squeeze .t.on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.squeeze .c{display:flex;gap:10px;padding:0 6px}
+.squeeze .c span{width:20px;height:20px;border-radius:50%;background:var(--c)}
+/* annotations */
+.note{position:absolute;font-size:13px;color:var(--text-2);line-height:1.4;max-width:220px}
+.note b{display:block;color:var(--text);font-weight:600;font-size:13.5px}
+.lead{position:absolute;border-top:1px solid #b8b8b2}
+.cap2{position:absolute;left:70px;bottom:28px;font:500 13px var(--font);color:#6e6e69}
+</style></head><body>
+<!--ICONS-->
+<div class="tab"><div class="scr">
+  <div class="sb"><span>14:12</span><span>87 %</span></div>
+  <div class="bar"><span class="back"><svg class="i"><use href="#left"/></svg>Mathématiques</span><span class="t3" style="margin-left:8px">/ Suites · exercice 4</span>
+    <div class="r"><svg class="i"><use href="#search"/></svg><svg class="i"><use href="#link"/></svg><svg class="i"><use href="#more"/></svg></div></div>
+  <div class="paper"></div>
+  <svg class="ink-layer" width="1428" height="940" viewBox="0 0 1428 940">
+    <text class="ink" x="170" y="72" font-size="34" style="fill:#26215c">Exercice 4 — équation</text>
+    <path class="stroke" d="M172 84 C300 80 420 86 506 80" style="stroke:var(--accent)"/>
+    <!-- calcul -->
+    <text class="ink" x="172" y="182" font-size="40" style="fill:#26215c">2x + 3 = 11</text>
+    <text class="ink" x="172" y="254" font-size="40" style="fill:#26215c">x =</text>
+    <text class="ink" x="250" y="254" font-size="40" style="fill:var(--accent)">4</text>
+    <!-- forme nette -->
+    <path d="M222 590 C282 560 372 568 394 620 C418 676 352 724 282 716 C214 708 182 654 218 600" style="fill:none;stroke:#26215c;stroke-width:2.4;opacity:.18;stroke-linecap:round"/>
+    <circle cx="300" cy="643" r="74" class="stroke"/>
+    <text class="ink" x="266" y="654" font-size="30" style="fill:#26215c">f(x)</text>
+    <path class="stroke" d="M378 643 L512 643 M496 630 L514 643 L496 656"/>
+    <text class="ink" x="530" y="654" font-size="30" style="fill:#26215c">y</text>
+    <!-- rayer pour effacer -->
+    <text class="ink" x="172" y="398" font-size="34" style="fill:#26215c;opacity:.35">u(n) est croisante</text>
+    <path d="M168 384 L196 370 L210 392 L236 366 L250 394 L276 368 L290 392 L316 368 L330 392 L356 370 L372 390 L398 368 L412 392 L438 370" style="fill:none;stroke:#26215c;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.55"/>
+    <text class="ink" x="172" y="470" font-size="34" style="fill:#26215c">u(n) est croissante car u(n+1) − u(n) &gt; 0</text>
+    <path d="M520 478 C600 474 700 480 760 474" style="fill:none;stroke:#e0a53a;stroke-width:22;opacity:.3;stroke-linecap:round"/>
+  </svg>
+
+  <!-- annotations -->
+  <div class="lead" style="left:300px;top:326px;width:110px"></div>
+  <div class="note" style="left:420px;top:306px"><b>Calcul manuscrit</b>Écris « x = », Grio répond dans ta couleur.</div>
+  <div class="lead" style="left:452px;top:470px;width:360px"></div>
+  <div class="note" style="left:822px;top:450px"><b>Rayer pour effacer</b>Comme Scribble, dans la note aussi.</div>
+  <div class="lead" style="left:580px;top:729px;width:60px"></div>
+  <div class="note" style="left:650px;top:710px"><b>Maintenir pour une forme nette</b>Cercle, flèche, rectangle, ligne.</div>
+
+  <div class="hover" style="left:1092px;top:692px"></div>
+  <div class="squeeze" style="left:1098px;top:556px">
+    <div class="row"><span class="t on"><svg class="i"><use href="#pen"/></svg></span><span class="t"><svg class="i"><use href="#hl"/></svg></span><span class="t"><svg class="i"><use href="#eraser"/></svg></span><span class="t"><svg class="i"><use href="#lasso"/></svg></span></div>
+    <div class="c"><span style="--c:#26215c"></span><span style="--c:#5b4fc4"></span><span style="--c:#c0563a"></span><span style="--c:#e0a53a"></span></div>
+  </div>
+  <div class="pencil" style="left:1077px;top:745px"></div>
+  <div class="note" style="left:1316px;top:566px;max-width:100px"><b>Pression du Pencil Pro</b>Palette à la pointe.</div>
+  <div class="note" style="left:930px;top:676px;max-width:150px;text-align:right"><b>Survol</b>Aperçu avant de toucher.</div>
+
+  <div class="pk">
+    <div class="ud"><svg class="i"><use href="#undo"/></svg><svg class="i" style="transform:scaleX(-1)"><use href="#undo"/></svg></div>
+    <span class="tool on" style="--tip:#26215c"><i></i><b></b></span>
+    <span class="tool" style="--tip:#5b4fc4"><i></i></span>
+    <span class="tool" style="--tip:#26215c"><i style="width:18px"></i></span>
+    <span class="tool" style="--tip:#e0a53a"><i style="width:26px"></i><b style="width:26px;left:4px;opacity:.6"></b></span>
+    <span class="tool" style="--tip:#8a8a85"><i></i></span>
+    <span class="sep"></span>
+    <span class="tool" style="--tip:#f4f4f2"><i style="background:#fff"></i></span>
+    <span class="tool" style="--tip:#c9c9c4"><i style="border-style:dashed"></i></span>
+    <span class="tool" style="--tip:#d8d8d3"><i style="width:30px;height:60px;border-radius:3px;background:repeating-linear-gradient(90deg,#f4f4f2 0 4px,#d8d8d3 4px 5px)"></i></span>
+    <span class="sep"></span>
+    <div class="cols"><span class="on" style="--c:#26215c"></span><span style="--c:#5b4fc4"></span><span style="--c:#c0563a"></span><span style="--c:#2f7d4f"></span><span style="--c:#e0a53a"></span></div>
+  </div>
+  <div class="note" style="left:1160px;bottom:60px;max-width:220px"><b>Palette système</b>Celle d'Apple Notes : rien à réapprendre.</div>
+</div></div>
+<p class="cap2">iPad · papier Seyès · encre Indigo · double-tap pour la gomme et squeeze selon tes réglages iPadOS</p>
+</body></html>

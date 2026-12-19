@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="fr" data-theme="dark"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:1200px}
+.tab{position:absolute;left:70px;top:46px;width:1460px;height:1080px;border-radius:44px;background:#0a0a0a;padding:16px;box-shadow:0 0 0 1px #2a2a2a,0 40px 90px rgba(0,0,0,.6)}
+.scr{position:relative;width:100%;height:100%;border-radius:30px;background:var(--bg);overflow:hidden}
+.bar{height:64px;display:flex;align-items:center;gap:6px;padding:0 22px;color:var(--text-2);font-size:15px}
+.bar .r{margin-left:auto;display:flex;gap:22px;align-items:center}
+.bar .back{display:flex;align-items:center;gap:2px;color:var(--accent);font-weight:500}
+.sb{position:absolute;top:10px;left:28px;right:28px;display:flex;justify-content:space-between;font:600 13px var(--font);color:var(--text)}
+.page{position:absolute;left:150px;top:96px;width:900px}
+h1{font-size:30px;font-weight:600;letter-spacing:-.02em}
+.meta{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;color:var(--text-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--separator);color:var(--text-2)}
+p.body{font-size:17px;line-height:1.6;margin-top:26px;color:var(--text);max-width:720px}
+.term{text-decoration:underline dotted var(--text-3);text-underline-offset:4px}
+.def{position:absolute;left:150px;top:184px;width:330px;background:var(--surface-raised);border:1px solid var(--separator);border-radius:var(--r-card);box-shadow:var(--shadow-float);padding:14px 16px;font-size:13.5px;line-height:1.5;z-index:3}
+.def b{font-weight:600;display:block;margin-bottom:3px}
+.def .src{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--text-3)}
+svg.inkl{position:absolute;left:0;top:330px;width:900px;height:620px;overflow:visible}
+.stroke{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tools{position:absolute;right:26px;top:300px;width:60px;background:var(--surface-raised);border:1px solid var(--separator);border-radius:16px;box-shadow:var(--shadow-float);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;color:var(--text-2)}
+.tools b{width:42px;height:42px;border-radius:10px;display:grid;place-items:center}
+.tools b.on{background:var(--selected);color:var(--accent)}
+.tools hr{width:28px;border:0;border-top:1px solid var(--separator);margin:4px 0}
+.tools .c{width:22px;height:22px;border-radius:50%;background:var(--c);margin:5px 0}
+.tools .c.on{box-shadow:0 0 0 2px var(--surface-raised),0 0 0 4px var(--text-2)}
+.menu{position:absolute;left:560px;top:934px;background:var(--surface-raised);border:1px solid var(--separator);border-radius:12px;box-shadow:var(--shadow-float);display:flex;padding:4px;z-index:4}
+.menu span{display:flex;align-items:center;gap:7px;padding:0 13px;height:38px;font-size:13.5px;font-weight:500;border-radius:8px;white-space:nowrap}
+.menu span+span{border-left:1px solid var(--separator);border-radius:0}
+.menu .acc{color:var(--accent)}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;font-size:12.5px;color:var(--text-3);display:flex;gap:18px}
+.hint span{display:flex;align-items:center;gap:6px}
+</style></head><body class="stage-dark">
+<!--ICONS-->
+<div class="tab"><div class="scr">
+  <div class="sb"><span>10:41</span><span>100 %</span></div>
+  <div class="bar" style="margin-top:14px">
+    <span class="back"><svg class="i"><use href="#left"/></svg>Génie logiciel</span>
+    <span class="t3" style="margin-left:8px">/ Workshop UML</span>
+    <div class="r"><svg class="i"><use href="#undo"/></svg><svg class="i"><use href="#search"/></svg><svg class="i"><use href="#link"/></svg><svg class="i"><use href="#more"/></svg></div>
+  </div>
+
+  <div class="page">
+    <h1>Diagramme de classes</h1>
+    <div class="meta"><span class="num">12 janv. · 09:12</span><span class="t3">·</span>
+      <span class="chip"><span class="dot" style="--c:var(--subject-violet)"></span>Classe</span>
+      <span class="chip"><span class="dot" style="--c:var(--subject-violet)"></span>Association</span>
+      <span class="chip"><span class="dot" style="--c:var(--subject-violet)"></span>Héritage</span>
+      <span class="chip" style="border-style:dashed"><svg class="i s" style="width:13px;height:13px"><use href="#plus"/></svg>Notion</span></div>
+    <p class="body">Une classe décrit des objets qui partagent attributs et méthodes. Une association relie deux classes ; sa <span class="term">multiplicité</span> indique combien d'objets participent de chaque côté.</p>
+    <div class="def"><i style="position:absolute;top:-6px;left:60px;width:10px;height:10px;background:var(--surface-raised);border-left:1px solid var(--separator);border-top:1px solid var(--separator);transform:rotate(45deg)"></i><b>Multiplicité</b>Nombre d'instances d'une classe pouvant être liées à une instance de l'autre classe (ex. 1, 0..1, *, 1..n).<span class="src"><svg class="i s"><use href="#book"/></svg>Mes définitions · Prosit 2</span></div>
+
+    <svg class="inkl" viewBox="0 0 900 620">
+      <!-- titre manuscrit -->
+      <text class="ink" x="4" y="56" font-size="30" transform="rotate(-1 4 56)">Exemple : gestion des cours</text>
+      <path class="stroke" d="M6 70 C120 66 260 72 372 64" style="stroke-width:2"/>
+      <!-- Personne -->
+      <path class="stroke" d="M282 112 L452 110 L454 176 L280 178 Z"/>
+      <path class="stroke" d="M282 140 L452 139" style="stroke-width:1.6"/>
+      <text class="ink" x="314" y="133" font-size="22">Personne</text>
+      <text class="ink" x="296" y="164" font-size="17" style="opacity:.8">nom, prénom</text>
+      <!-- Étudiant -->
+      <path class="stroke" d="M120 300 L292 302 L290 368 L118 366 Z"/>
+      <text class="ink" x="150" y="342" font-size="22">Étudiant</text>
+      <!-- Enseignant -->
+      <path class="stroke" d="M440 302 L622 300 L624 368 L442 369 Z"/>
+      <text class="ink" x="470" y="342" font-size="22">Enseignant</text>
+      <!-- héritage -->
+      <path class="stroke" d="M206 300 C206 250 300 240 352 214"/>
+      <path class="stroke" d="M530 300 C530 250 420 236 384 214"/>
+      <path class="stroke" d="M352 214 L368 180 L386 214 Z"/>
+      <!-- Cours -->
+      <path class="stroke" d="M126 500 L290 498 L292 562 L124 565 Z"/>
+      <text class="ink" x="170" y="540" font-size="22">Cours</text>
+      <path class="stroke" d="M204 368 C202 420 206 450 205 498"/>
+      <text class="ink" x="218" y="396" font-size="19">*</text>
+      <text class="ink" x="216" y="488" font-size="19">1..n</text>
+      <text class="ink" x="232" y="444" font-size="17" style="opacity:.75">suit</text>
+      <!-- surligneur -->
+      <path d="M440 448 L640 446" style="stroke:var(--warning);stroke-width:22;opacity:.28;stroke-linecap:round;fill:none"/>
+      <!-- annotation accent -->
+      <text x="440" y="456" font-size="22" style="font-family:'Ink Free',cursive;fill:var(--accent)">à vérifier : agrégation ?</text>
+      <path d="M452 472 C420 520 360 520 300 528" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round"/>
+      <path d="M312 518 L298 528 L314 536" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>
+      <!-- lasso -->
+      <path d="M426 432 C430 410 560 404 660 412 C700 416 708 452 690 470 C640 492 470 490 432 478 C414 470 418 446 426 432" style="fill:color-mix(in srgb,var(--accent) 8%,transparent);stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 5"/>
+    </svg>
+  </div>
+  <div class="menu"><span class="acc"><svg class="i s"><use href="#type"/></svg>Convertir en texte</span><span><svg class="i s"><use href="#link"/></svg>Relier à une notion</span><span><svg class="i s"><use href="#cards"/></svg>Créer une carte</span><span><svg class="i s"><use href="#more"/></svg></span></div>
+
+  <div class="tools">
+    <b class="on"><svg class="i"><use href="#pen"/></svg></b>
+    <b><svg class="i"><use href="#hl"/></svg></b>
+    <b><svg class="i"><use href="#eraser"/></svg></b>
+    <b><svg class="i"><use href="#lasso"/></svg></b>
+    <hr>
+    <span class="c on" style="--c:var(--ink)"></span>
+    <span class="c" style="--c:var(--accent)"></span>
+    <span class="c" style="--c:var(--warning)"></span>
+    <hr>
+    <b><svg class="i"><use href="#type"/></svg></b>
+    <b><svg class="i"><use href="#sigma"/></svg></b>
+    <b><svg class="i"><use href="#cam"/></svg></b>
+  </div>
+  <div class="hint"><span><svg class="i s"><use href="#pen"/></svg>Stylet : écrire</span><span><svg class="i s"><use href="#hand"/></svg>Doigt : défiler, zoomer</span><span>Double-tap stylet : gomme</span></div>
+</div></div>
+<p class="cap" style="left:70px;bottom:22px">Large · tablette en mode cahier · thème sombre · lasso sur une annotation manuscrite</p>
+</body></html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><style>
+body{gap:12px}
+.hi{font-size:18px;font-weight:700}.hi small{display:block;font-size:11px;color:var(--fa);font-weight:400}
+.now{background:var(--cours);color:var(--on);border-radius:20px;padding:13px;display:flex;flex-direction:column;gap:6px}
+.now small{font-size:10px;font-weight:600;opacity:.7;display:flex;align-items:center;gap:5px}
+.now small::before{content:"";width:7px;height:7px;border-radius:50%;background:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.25)}
+.now b{font-size:15px}
+.now .btn{background:var(--on);height:34px;font-size:12px}
+.sec{font-size:11px;font-weight:600;color:var(--mu);display:flex;justify-content:space-between;margin-top:2px}
+.todo{display:flex;flex-direction:column;gap:6px}
+.todo p{display:flex;align-items:center;gap:9px;background:var(--s1);border-radius:12px;padding:9px 10px;font-size:12px}
+.todo p i{width:16px;height:16px;border-radius:5px;border:1.8px solid var(--fa);flex:none}
+.todo p small{margin-left:auto;color:var(--fa);font-size:10px}
+.todo .y{border-left:3px solid var(--tache)}.todo .p{border-left:3px solid var(--perso)}
+.rev{background:var(--rev);color:var(--on);border-radius:16px;padding:11px 12px;display:flex;align-items:center;gap:10px}
+.rev b{font-size:13px}.rev span{font-size:10.5px;display:block;opacity:.75}
+.rev em{margin-left:auto;font-style:normal;background:var(--on);color:#fff;padding:7px 11px;border-radius:10px;font-size:11px;font-weight:600}
+.notes{display:flex;flex-direction:column;gap:9px;justify-content:center}
+.notes div{display:flex;gap:9px;align-items:flex-start;font-size:12px}
+.notes b{display:block}.notes span{color:var(--mu);font-size:11px}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:center}
+</style></head><body>
+<p class="kicker">Proposition · 3 / 7</p>
+<h1>L'accueil répond à <em>« je fais quoi ? »</em></h1>
+<div class="wrap">
+<div class="phone"><div class="scr">
+  <div class="sbar"><span>11:36</span><span>●●● 5G</span></div>
+  <p class="hi">Salut Ndy 👋<small>Mardi 12 janvier · 3 choses aujourd'hui</small></p>
+  <div class="now"><small>EN CE MOMENT · jusqu'à 11:30</small><b>Workshop UML</b><span style="font-size:11px">Génie logiciel · salle B12</span><span class="btn">✎ Prendre des notes</span></div>
+  <p class="sec"><span>À faire aujourd'hui</span><span>3</span></p>
+  <div class="todo"><p class="y"><i></i>Rédiger le CER Prosit 3<small>14:00</small></p><p class="p"><i></i>Global Exam · module 4<small>45 min</small></p><p class="y"><i></i>Envoyer le schéma à Z<small>—</small></p></div>
+  <div class="rev"><div><b>Réviser 9 min</b><span>RSA · Diffie-Hellman</span></div><em>Go</em></div>
+  <p class="sec"><span>Ensuite · 14:00 CER</span><span style="color:var(--ac)">Planning ›</span></p>
+  <div class="tabs"><span class="on"><i></i>Aujourd'hui</span><span><i></i>Mes cours</span><span class="cap"><i>+</i></span><span><i></i>Planning</span><span><i></i>Réviser</span></div>
+</div></div>
+<div class="notes">
+  <div><span class="num g">1</span><p><b>Le cours en cours en premier</b><span>1 gros bouton. La note se range seule dans UML.</span></p></div>
+  <div><span class="num g">2</span><p><b>3 tâches max</b><span>Le planificateur choisit. Le reste attend dans Planning.</span></p></div>
+  <div><span class="num g">3</span><p><b>Réviser = durée, pas jauge</b><span>« 9 min » motive plus qu'un 64 %.</span></p></div>
+  <div><span class="num g">4</span><p><b>Rien d'autre</b><span>Stats, maîtrise, journal : dans Réviser et le bilan du dimanche.</span></p></div>
+  <div><span class="num g">5</span><p><b>Retard = aucun rouge</b><span>Une tâche non faite glisse à demain, sans alerte.</span></p></div>
+</div>
+</div>
+<div class="foot"><span>Trame · design</span><span>Téléphone d'abord, le bureau suit</span></div>
+</body></html>

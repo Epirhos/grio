@@ -1,0 +1,11 @@
+{
+  "name": "@grio/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tokens de design et composants React de Grio.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css"
+  }
+}

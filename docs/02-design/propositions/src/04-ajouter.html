@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><style>
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:center}
+.dim{position:absolute;inset:0;background:rgba(5,5,8,.6)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--s1);border-radius:26px 26px 0 0;border-top:1px solid var(--bd);padding:10px 14px 20px;display:flex;flex-direction:column;gap:11px}
+.grab{width:36px;height:4px;border-radius:9px;background:var(--s3);margin:0 auto}
+.input{background:var(--s2);border:1.5px solid var(--ac);border-radius:14px;padding:11px 12px;font-size:13px}
+.input i{display:inline-block;width:1.5px;height:14px;background:var(--ac);vertical-align:middle;margin-left:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:10.5px;padding:4px 9px;border-radius:999px;font-weight:600;color:var(--on)}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.kinds p{background:var(--s2);border-radius:13px;padding:10px 4px;text-align:center;font-size:10px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:5px}
+.kinds b{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:var(--on)}
+.hint{font-size:10px;color:var(--fa);text-align:center}
+.notes{display:flex;flex-direction:column;gap:10px}
+.notes div{display:flex;gap:9px;font-size:12px}
+.notes b{display:block}.notes span{color:var(--mu);font-size:11px}
+.bg{opacity:.5;display:flex;flex-direction:column;gap:8px}
+.bg p{height:60px;border-radius:16px;background:var(--s1)}
+</style></head><body>
+<p class="kicker">Proposition · 4 / 7</p>
+<h1>Un seul bouton <em>＋ Ajouter</em> qui comprend la phrase</h1>
+<p class="lead">L'élève n'a plus à choisir « note, tâche ou événement ? » ni « quel dossier ? ». Il écrit, Trame devine, il confirme.</p>
+<div class="wrap">
+<div class="phone"><div class="scr">
+  <div class="sbar"><span>11:36</span><span>●●● 5G</span></div>
+  <div class="bg"><p></p><p style="height:120px"></p><p></p></div>
+  <div class="dim"></div>
+  <div class="sheet">
+    <span class="grab"></span>
+    <div class="input">CER prosit 3 pour jeudi 18h<i></i></div>
+    <div class="chips"><span style="background:var(--tache)">✓ Tâche</span><span style="background:var(--cours)">📅 jeu. 14 · 18:00</span><span style="background:var(--note)">Cybersécurité</span><span style="background:var(--s3);color:var(--mu)">5 étapes proposées</span></div>
+    <span class="btn">Ajouter</span>
+    <div class="kinds"><p><b style="background:var(--note)">✎</b>Note</p><p><b style="background:var(--perso)">📷</b>Photo du tableau</p><p><b style="background:var(--rev)">🎙</b>Vocal</p><p><b style="background:var(--tache)">⏱</b>Me concentrer</p></div>
+    <p class="hint">Pendant un cours, « Note » s'ouvre directement.</p>
+  </div>
+</div></div>
+<div class="notes">
+  <div><span class="num g">1</span><p><b>Langage naturel</b><span>Date, matière, type détectés en direct, en pastilles colorées.</span></p></div>
+  <div><span class="num g">2</span><p><b>Tout est modifiable</b><span>Un appui sur une pastille la corrige. Rien n'est enregistré sans « Ajouter ».</span></p></div>
+  <div><span class="num g">3</span><p><b>Découpage proposé, pas imposé</b><span>« 5 étapes proposées » : on les voit après, on garde ou non.</span></p></div>
+  <div><span class="num g">4</span><p><b>Contexte = raccourci</b><span>En cours : la note s'ouvre directement, 0 tap de plus.</span></p></div>
+  <div><span class="num g">5</span><p><b>Partout pareil</b><span>Bureau : Ctrl + Espace ouvre la même barre.</span></p></div>
+</div>
+</div>
+<div class="foot"><span>Trame · design</span><span>Capture < 2 s</span></div>
+</body></html>

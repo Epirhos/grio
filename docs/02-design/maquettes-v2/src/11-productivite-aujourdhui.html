@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:1000px}
+.win{left:40px;top:36px;width:1520px;height:928px;display:grid;grid-template-columns:240px 1fr}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-width:0}
+.col{padding:0 56px 40px 64px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:72px}
+.date{color:var(--text-2);font-size:15px;margin-top:2px}
+.block{margin-top:34px}
+.block>.label{display:flex;justify-content:space-between;margin-bottom:10px}
+.next{border:1px solid var(--separator);border-radius:var(--r-card);padding:24px 26px;position:relative}
+.next::before{content:"";position:absolute;left:-1px;top:18px;bottom:18px;width:3px;border-radius:2px;background:var(--subject-blue)}
+.next .when{display:flex;gap:16px;font-size:13px;color:var(--text-2);align-items:center}
+.next .when span{display:flex;gap:6px;align-items:center}
+.next h3{font-size:22px;font-weight:600;letter-spacing:-.015em;margin-top:8px}
+.next .why{font-size:13px;color:var(--text-3);margin-top:4px}
+.resume{margin-top:18px;background:var(--surface);border-radius:var(--r-control);padding:12px 14px;font-size:14px;line-height:1.5}
+.resume small{display:block;font-size:12px;color:var(--text-3);margin-bottom:2px}
+.acts{display:flex;gap:10px;margin-top:20px;align-items:center}
+.acts .btn.primary{height:38px;padding:0 18px;font-size:14.5px}
+.acts .t3{font-size:12.5px;margin-left:auto}
+.q{border-top:1px solid var(--separator)}
+.q div{display:flex;gap:14px;align-items:center;height:50px;border-bottom:1px solid var(--separator);font-size:14.5px}
+.q div em{font-style:normal;color:var(--text-3);font-size:13px;margin-left:auto}
+.q .n{width:22px;color:var(--text-3);font-size:13px;font-variant-numeric:tabular-nums}
+.later{display:flex;gap:10px;margin-top:12px}
+.later>span{font-size:13px;color:var(--text-2);border:1px solid var(--separator);border-radius:999px;padding:5px 12px;display:flex;gap:8px;align-items:center}
+.rt{border-left:1px solid var(--separator);padding:72px 28px 0}
+.rt h2{font-size:15px;font-weight:600}
+.rt .sub{font-size:13px;color:var(--text-2);margin-top:2px}
+.m{margin-top:18px}
+.m div{display:grid;grid-template-columns:1fr 120px 40px;gap:12px;align-items:center;height:34px;font-size:13.5px}
+.bar{height:6px;border-radius:3px;background:var(--separator);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.bar.soft i{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.m b{font-weight:500;font-size:12.5px;color:var(--text-2);text-align:right;font-variant-numeric:tabular-nums}
+.streak{display:flex;gap:6px;margin-top:14px}
+.streak i{width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--accent) 16%,transparent);display:grid;place-items:center;font:500 11px var(--font);font-style:normal;color:var(--text-2)}
+.streak i.on{background:var(--accent);color:#fff}
+.streak i.grace{background:none;border:1px dashed var(--text-3)}
+.card2{border:1px solid var(--separator);border-radius:var(--r-card);padding:16px 18px;margin-top:26px}
+.card2 p{font-size:13px;color:var(--text-2);line-height:1.5;margin-top:4px}
+.cap2{position:absolute;left:40px;bottom:10px;font:500 13px var(--font);color:#6e6e69}
+</style></head><body>
+<!--ICONS-->
+<div class="win">
+<aside class="side">
+    <div class="titlebar" style="justify-content:flex-start;padding-left:6px"><svg class="i s"><use href="#sidebar"/></svg></div>
+    <div class="brand"><span class="brandmark"><svg><use href="#gmark"/></svg></span>grio</div>
+    <div class="search"><svg class="i s"><use href="#search"/></svg>Rechercher<span class="kbd">Ctrl K</span></div>
+    <button class="btn" style="justify-content:flex-start;width:100%;height:34px"><svg class="i s"><use href="#plus"/></svg>Nouveau<span class="kbd" style="margin-left:auto">Ctrl N</span></button>
+    <nav class="nav">
+      <a class="on"><svg class="i"><use href="#sun"/></svg>Aujourd'hui<em>3</em></a>
+      <a><svg class="i"><use href="#book"/></svg>Mes cours</a>
+      <a><svg class="i"><use href="#cal"/></svg>Planning</a>
+      <a><svg class="i"><use href="#cards"/></svg>Réviser<em>12</em></a>
+    </nav>
+    <p class="label sec">Matières</p>
+    <nav class="nav">
+      <a><span class="dot" style="--c:var(--subject-blue)"></span>Cybersécurité</a>
+      <a><span class="dot" style="--c:var(--subject-violet)"></span>Génie logiciel</a>
+      <a><span class="dot" style="--c:var(--subject-amber)"></span>Mathématiques</a>
+      <a><span class="dot" style="--c:var(--subject-teal)"></span>Anglais</a>
+    </nav>
+    <div class="foot"><svg class="i s"><use href="#cloud"/></svg>Synchronisé · 13:50</div>
+  </aside>
+  <div class="main">
+    <section class="col">
+      <h1>Aujourd'hui</h1>
+      <p class="date">Mardi 12 janvier · 13:52</p>
+
+      <div class="block">
+        <p class="label">Prochain pas</p>
+        <div class="next">
+          <div class="when"><span><span class="dot" style="--c:var(--subject-blue)"></span>Cybersécurité · CER Prosit 3</span><span><svg class="i s"><use href="#clock"/></svg>14:00 – 15:30</span><span><svg class="i s"><use href="#pin"/></svg>Bibliothèque</span></div>
+          <h3>Rédiger la partie « échange de clés »</h3>
+          <p class="why">Échéance jeudi 18:00 · étape 3 sur 5 · le créneau libre le plus long de ta journée</p>
+          <div class="resume"><small>Où tu en étais · samedi, 17:40</small>« Partie RSA finie. Prochaine étape : comparer avec Diffie-Hellman, schéma p. 12 du cours. »</div>
+          <div class="acts"><button class="btn primary"><svg class="i s"><use href="#right"/></svg>Commencer la séance</button><button class="btn ghost">Pas maintenant</button><span class="t3">2 sources ouvertes avec la note</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label"><span>Avant Anglais · 17:00 · 3 questions, 2 min</span><span>Se tromper fait partie du jeu</span></p>
+        <div class="q">
+          <div><span class="n">1</span>Quand utilise-t-on le present perfect plutôt que le prétérit ?<em>Répondre</em></div>
+          <div><span class="n">2</span>Comment dit-on « j'ai étudié ici pendant deux ans » ?<em>Répondre</em></div>
+          <div><span class="n">3</span>Que signifie « to be up to something » ?<em>Répondre</em></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <p class="label">Ensuite</p>
+        <div class="later"><span><span class="dot" style="--c:var(--subject-violet)"></span>Envoyer le schéma à Zoé · 5 min</span><span><span class="dot" style="--c:var(--subject-amber)"></span>Lire le chapitre 4 · 1 h</span><span><svg class="i s"><use href="#cards"/></svg>12 cartes · 9 min</span></div>
+      </div>
+    </section>
+
+    <aside class="rt">
+      <h2>Ce que tu sais</h2>
+      <p class="sub">Réussite à la révision, pas temps passé</p>
+      <div class="m">
+        <div>Chiffrement asymétrique<span class="bar"><i style="width:86%"></i></span><b>86 %</b></div>
+        <div>Diagrammes UML<span class="bar"><i style="width:74%"></i></span><b>74 %</b></div>
+        <div>Suites numériques<span class="bar"><i style="width:61%"></i></span><b>61 %</b></div>
+        <div>Diffie-Hellman<span class="bar soft"><i style="width:34%"></i></span><b>34 %</b></div>
+        <div>Present perfect<span class="bar soft"><i style="width:28%"></i></span><b>28 %</b></div>
+      </div>
+      <p class="sub" style="margin-top:10px">À consolider : <b style="color:var(--text);font-weight:500">Diffie-Hellman</b>, juste avant ta séance.</p>
+
+      <div class="card2">
+        <h2>Régularité</h2>
+        <div class="streak"><i class="on">L</i><i class="on">M</i><i class="on">M</i><i class="grace">J</i><i class="on">V</i><i class="on">S</i><i>D</i></div>
+        <p>Jeudi manqué, rien de perdu : un jour de grâce par semaine.</p>
+      </div>
+
+      <div class="card2">
+        <h2>Vider ma tête</h2>
+        <p>Une idée qui traîne ? <span class="kbd">Ctrl Maj Espace</span> depuis n'importe quelle app. Grio la range dans le bon cours.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+<p class="cap2">Large · ordinateur · Aujourd'hui orienté productivité : une seule prochaine action, la reprise, le prétest, la maîtrise</p>
+</body></html>

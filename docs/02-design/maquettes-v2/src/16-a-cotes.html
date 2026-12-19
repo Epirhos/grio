@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:1000px}
+.win{left:40px;top:36px;width:1520px;height:928px;display:grid;grid-template-columns:240px minmax(0,1fr) 340px}
+.side .grp{margin:18px 8px 6px}
+.main{padding:22px 28px 0 32px;min-width:0}
+.head{display:flex;align-items:center;gap:12px}
+h1{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.head .r{margin-left:auto;display:flex;gap:8px}
+.tabs{display:flex;gap:20px;margin-top:16px;border-bottom:1px solid var(--separator);font-size:13.5px;color:var(--text-2)}
+.tabs span{padding-bottom:10px}.tabs span.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--text)}
+.cal{display:grid;grid-template-columns:150px repeat(7,1fr);margin-top:14px;border-top:1px solid var(--separator)}
+.dh{font-size:12px;color:var(--text-3);padding:10px 8px;border-bottom:1px solid var(--separator)}
+.dh b{display:block;font-size:17px;font-weight:500;color:var(--text-2)}
+.acc{padding:14px 8px;border-bottom:1px solid var(--separator);font-size:13px}
+.acc b{display:block;font-weight:600}.acc span{color:var(--text-3);font-size:12px}
+.cell{border-left:1px solid var(--separator);border-bottom:1px solid var(--separator);padding:8px 6px;min-height:118px}
+.pc{border-radius:8px;padding:8px 9px;font-size:12px;line-height:1.35;background:color-mix(in srgb,#c43c6a 9%,transparent);border-left:3px solid #c43c6a}
+.pc b{display:block;font-weight:600;font-size:12.5px;color:var(--text)}
+.pc span{color:var(--text-2);font-size:11px}
+.pc.idee{background:none;border:1px dashed color-mix(in srgb,#c43c6a 45%,transparent);border-left:3px solid color-mix(in srgb,#c43c6a 45%,transparent)}
+.pc.publie{background:var(--surface);border-left-color:var(--text-3)}.pc.publie b{color:var(--text-2)}
+.pipe{display:flex;gap:10px;margin-top:22px}
+.pipe div{flex:1;border:1px solid var(--separator);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--text-2)}
+.pipe b{display:block;font-size:20px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.rt{border-left:1px solid var(--separator);background:var(--surface);padding:22px 22px;display:flex;flex-direction:column;gap:16px}
+.box{background:var(--bg);border:1px solid var(--separator);border-radius:12px;padding:14px 16px}
+.box h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.box p{font-size:12.5px;color:var(--text-2);margin-top:4px;line-height:1.45}
+.big{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:8px;font-variant-numeric:tabular-nums}
+.big small{font-size:13px;font-weight:400;color:var(--text-2)}
+.bar{height:6px;border-radius:3px;background:var(--separator);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--subject-teal)}
+.dots{display:flex;gap:6px;margin-top:10px}
+.dots i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:500 11px var(--font);font-style:normal;color:var(--text-2);background:var(--surface)}
+.dots i.ok{background:color-mix(in srgb,#a8681a 18%,transparent);color:var(--text)}
+.cap2{position:absolute;left:40px;bottom:10px;font:500 13px var(--font);color:#6e6e69}
+</style></head><body>
+<!--ICONS-->
+<div class="win">
+<aside class="side">
+    <div class="titlebar" style="justify-content:flex-start;padding-left:6px"><svg class="i s"><use href="#sidebar"/></svg></div>
+    <div class="brand"><span class="brandmark"><svg><use href="#gmark"/></svg></span>grio</div>
+    <div class="search"><svg class="i s"><use href="#search"/></svg>Rechercher<span class="kbd">Ctrl K</span></div>
+    <nav class="nav" style="margin-top:10px">
+      <a><svg class="i"><use href="#sun"/></svg>Aujourd'hui</a><a><svg class="i"><use href="#book"/></svg>Mes cours</a>
+      <a><svg class="i"><use href="#cal"/></svg>Planning</a><a><svg class="i"><use href="#cards"/></svg>Réviser</a>
+    </nav>
+    <p class="label grp">Matières</p>
+    <nav class="nav"><a><span class="dot" style="--c:var(--subject-blue)"></span>Cybersécurité</a><a><span class="dot" style="--c:var(--subject-violet)"></span>Génie logiciel</a><a><span class="dot" style="--c:var(--subject-amber)"></span>Mathématiques</a><a><span class="dot" style="--c:var(--subject-teal)"></span>Anglais</a></nav>
+    <p class="label grp">Activités</p>
+    <nav class="nav"><a class="on"><span class="dot" style="--c:#c43c6a"></span>Réseaux · 3 comptes</a><a><span class="dot" style="--c:#a8681a"></span>Basket</a><a><span class="dot" style="--c:var(--subject-teal)"></span>Écriture · roman</a><a><span class="dot" style="--c:var(--subject-green)"></span>Travail (alternance)</a></nav>
+  </aside>
+  <section class="main">
+    <div class="head"><span class="dot" style="--c:#c43c6a;width:10px;height:10px"></span><h1>Réseaux · 3 comptes</h1>
+      <div class="r"><button class="btn"><svg class="i s"><use href="#plus"/></svg>Idée</button><button class="btn">Répéter le rythme…</button></div></div>
+    <div class="tabs"><span class="on">Calendrier de contenu</span><span>Idées · 14</span><span>Notes</span><span>Planche</span></div>
+    <div class="cal">
+      <span class="dh"></span><div class="dh">LUN<b>11</b></div><div class="dh">MAR<b>12</b></div><div class="dh">MER<b>13</b></div><div class="dh">JEU<b>14</b></div><div class="dh">VEN<b>15</b></div><div class="dh">SAM<b>16</b></div><div class="dh">DIM<b>17</b></div>
+      <div class="acc"><b>@grio.studio</b><span>Instagram</span></div><div class="cell"></div><div class="cell"><div class="pc publie"><b>Coulisses CESI</b><span>Reel · Publié</span></div></div><div class="cell"></div><div class="cell"><div class="pc pret"><b>Avant/après setup</b><span>Carrousel · Prêt</span></div></div><div class="cell"></div><div class="cell"><div class="pc programme"><b>Q&A stylet</b><span>Story · Programmé</span></div></div><div class="cell"></div><div class="acc"><b>Yoss Writes</b><span>TikTok</span></div><div class="cell"><div class="pc publie"><b>Extrait ch. 3</b><span>Vidéo · Publié</span></div></div><div class="cell"></div><div class="cell"></div><div class="cell"><div class="pc brouillon"><b>Mon process d'écriture</b><span>Vidéo · Brouillon</span></div></div><div class="cell"></div><div class="cell"></div><div class="cell"><div class="pc idee"><b>Lecture à voix haute</b><span>Live · Idée</span></div></div><div class="acc"><b>Cyber en 60 s</b><span>YouTube</span></div><div class="cell"></div><div class="cell"></div><div class="cell"><div class="pc brouillon"><b>RSA expliqué</b><span>Short · Brouillon</span></div></div><div class="cell"></div><div class="cell"></div><div class="cell"><div class="pc idee"><b>Diffie-Hellman</b><span>Short · Idée</span></div></div><div class="cell"></div>
+    </div>
+    <div class="pipe"><div><b>14</b>Idées</div><div><b>2</b>Brouillons</div><div><b>1</b>Prêt</div><div><b>1</b>Programmé</div><div><b>2</b>Publiés cette semaine</div></div>
+    <p class="t3" style="font-size:12.5px;margin-top:14px">Grio prépare et rappelle ; « Ouvrir l'app » lance Instagram, TikTok ou YouTube avec le texte copié. Pas de publication automatique.</p>
+  </section>
+  <aside class="rt">
+    <div class="box"><h3><span class="dot" style="--c:var(--subject-teal)"></span>Écriture · roman</h3>
+      <div class="big">2 340 <small>/ 4 000 mots cette semaine</small></div><div class="bar"><i style="width:58%"></i></div>
+      <p>Reprise : « Chapitre 4, Léa découvre la lettre. Prochaine scène : la gare. »</p>
+      <button class="btn" style="margin-top:10px">Écrire · 45 min</button></div>
+    <div class="box"><h3><span class="dot" style="--c:#a8681a"></span>Basket</h3>
+      <div class="dots"><i class="ok">L</i><i class="ok">M</i><i>M</i><i class="ok">J</i><i>V</i><i class="ok">S</i><i>D</i></div>
+      <p>3 séances sur 3 · créneaux protégés. Ressenti jeudi : « dur ». Grio n'a rien placé de lourd vendredi matin.</p></div>
+    <div class="box"><h3>Mode examens</h3><p>Du 7 au 18 juin : objectifs des activités réduits de moitié, rien n'est supprimé. Retour automatique le 19.</p></div>
+  </aside>
+</div>
+<p class="cap2">Large · ordinateur · À-côtés : calendrier de contenu multi-comptes, écriture et sport dans le même Grio</p>
+</body></html>

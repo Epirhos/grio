@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><style>
+.dev{background:#050507;border-radius:16px;padding:7px;box-shadow:0 0 0 1px #34363f}
+.dsk{background:var(--bg);border-radius:10px;height:280px;display:grid;grid-template-columns:120px 1fr 1fr;overflow:hidden}
+.nv{background:var(--s1);border-right:1px solid var(--bd);padding:12px 8px;display:flex;flex-direction:column;gap:5px;font-size:9.5px}
+.nv p{padding:6px 8px;border-radius:7px;color:var(--mu)}
+.nv .on{background:var(--ac);color:#fff}
+.nv .add{margin-top:auto;background:var(--grad);color:#fff;text-align:center;font-weight:600}
+.c1,.c2{padding:12px;display:flex;flex-direction:column;gap:7px;font-size:9.5px}
+.c2{border-left:1px solid var(--bd)}
+.t{font-size:12px;font-weight:700}
+.k{border-radius:9px;padding:7px 8px;color:var(--on);font-weight:600}
+.l{background:var(--s1);border-radius:7px;padding:6px 8px;color:var(--mu)}
+.day{display:flex;flex-direction:column;gap:4px;position:relative}
+.day p{border-radius:7px;padding:5px 7px;color:var(--on);font-weight:600}
+.nl{height:2px;background:var(--ac2);margin:2px 0}
+.tab{background:#050507;border-radius:20px;padding:8px;box-shadow:0 0 0 1px #34363f;width:300px}
+.tb{background:var(--bg);border-radius:13px;height:200px;display:grid;grid-template-columns:34px 1fr;overflow:hidden}
+.rl{background:var(--s1);display:flex;flex-direction:column;align-items:center;gap:9px;padding:10px 0}
+.rl i{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--fa)}
+.rl i.on{border-color:var(--ac);background:var(--ac)}
+.pg{padding:12px 16px;font-size:9.5px;display:flex;flex-direction:column;gap:5px;color:var(--mu)}
+.pg h5{font-size:13px;color:var(--tx)}
+.pg .ln{height:5px;border-radius:3px;background:var(--s3)}
+.pen{align-self:flex-end;background:var(--s2);border-radius:999px;padding:4px 10px;color:var(--tx)}
+.row2{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:center}
+.notes{display:flex;flex-direction:column;gap:8px;font-size:12px}
+.notes b{display:block}.notes span{color:var(--mu);font-size:11px}
+</style></head><body>
+<p class="kicker">Proposition · 7 / 7</p>
+<h1>Bureau et tablette : <em>même structure</em>, plus de place</h1>
+<div class="dev"><div class="dsk">
+  <div class="nv"><p style="color:var(--tx);font-weight:700">Trame</p><p class="on">Aujourd'hui</p><p>Mes cours</p><p>Planning</p><p>Réviser</p><p class="add">＋ Ajouter</p></div>
+  <div class="c1"><span class="t">Aujourd'hui</span><div class="k" style="background:var(--cours)">En ce moment · Workshop UML<br><span style="font-weight:400">✎ Prendre des notes</span></div><span style="color:var(--mu)">À faire</span><div class="l">☐ Rédiger le CER · 14:00</div><div class="l">☐ Global Exam · 45 min</div><div class="k" style="background:var(--rev)">Réviser 9 min ›</div></div>
+  <div class="c2"><span class="t">Ma journée</span><div class="day"><p style="background:var(--cours)">09:00 Workshop UML</p><div class="nl"></div><p style="background:var(--rev)">12:00 Révision</p><p style="background:var(--tache)">14:00 CER Prosit 3</p><p style="background:var(--perso)">17:00 Global Exam</p></div><span style="color:var(--fa)">Semaine › dans Planning</span></div>
+</div></div>
+<p class="lead" style="font-size:12px">2 colonnes au lieu de 3 : « quoi faire » à gauche, « quand » à droite. Plus de panneau à 5 blocs, plus d'arborescence permanente.</p>
+<div class="row2">
+<div class="tab"><div class="tb"><div class="rl"><i class="on"></i><i></i><i></i><i></i></div><div class="pg"><span>Génie logiciel › Workshop UML</span><h5>Diagramme de classes</h5><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:55%"></div><span class="pen">✏️ Stylet · Texte · 📷</span></div></div></div>
+<div class="notes"><p><b>Tablette = cahier</b><span>En note, tout disparaît sauf la page. Stylet ou clavier, au choix.</span></p><p><b>Mêmes 4 entrées</b><span>Ce qu'on apprend sur téléphone vaut partout.</span></p><p><b>Raccourcis bureau</b><span>Ctrl + Espace : Ajouter. Ctrl + K : chercher.</span></p></div>
+</div>
+<div class="foot"><span>Trame · design</span><span>Téléphone · tablette · ordinateur</span></div>
+</body></html>

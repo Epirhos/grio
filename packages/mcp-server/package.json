@@ -1,0 +1,11 @@
+{
+  "name": "@grio/mcp-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serveur MCP sans état de Grio (local et distant).",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@grio/core": "*"
+  }
+}

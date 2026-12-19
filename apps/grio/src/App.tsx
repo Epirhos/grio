@@ -1,0 +1,40 @@
+import { useState } from "react";
+import { Coquille } from "./composants/Coquille";
+import { nouvelId, useEtat } from "./etat/magasin";
+import type { Route } from "./navigation";
+import { Aujourdhui } from "./vues/Aujourdhui";
+import { Classeur } from "./vues/Classeur";
+import { VueEspace } from "./vues/Espace";
+import { VueNote } from "./vues/Note";
+import { Planning } from "./vues/Planning";
+import { Reviser } from "./vues/Reviser";
+
+export function App() {
+  const { etat, envoyer } = useEtat();
+  const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
+  const aller = (r: Route) => {
+    setRoute(r);
+    document.querySelector(".principal-zone")?.scrollTo(0, 0);
+  };
+
+  /** Une note naît toujours dans un espace : celui ouvert, sinon la première matière. */
+  const nouvelleNote = (espaceId?: string) => {
+    const cible = espaceId ?? (route.nom === "espace" ? route.id : etat.espaces.find((e) => e.type === "matiere")?.id);
+    if (!cible) return;
+    const id = nouvelId();
+    envoyer({ type: "creer_note", note: { id, titre: "", espaceId: cible, texte: "", modifieLe: new Date().toISOString() } });
+    aller({ nom: "note", id });
+  };
+
+  let contenu;
+  switch (route.nom) {
+    case "aujourdhui": contenu = <Aujourdhui aller={aller} />; break;
+    case "classeur": contenu = <Classeur onglet={route.onglet} aller={aller} />; break;
+    case "planning": contenu = <Planning />; break;
+    case "reviser": contenu = <Reviser aller={aller} />; break;
+    case "espace": contenu = <VueEspace id={route.id} aller={aller} nouvelleNote={nouvelleNote} />; break;
+    case "note": contenu = <VueNote id={route.id} aller={aller} />; break;
+  }
+
+  return <Coquille route={route} aller={aller} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>;
+}

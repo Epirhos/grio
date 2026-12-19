@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><script src="weave.js"></script><style>
+html,body{width:1600px;height:1180px}
+body{background:#ecebe8}
+.phone{top:56px}
+.p1{left:110px}.p2{left:605px}.p3{left:1100px}
+.scr{color:var(--text)}
+.banner{position:absolute;left:0;right:0;top:0;height:128px}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 45%)}
+.status{position:relative;z-index:2;color:#fff}
+.av{position:absolute;top:100px;left:20px;width:58px;height:58px;border-radius:50%;border:3px solid var(--bg);display:grid;place-items:center;font-weight:600;font-size:20px;color:#fff;background:var(--accent);z-index:2}
+.body{position:absolute;top:168px;left:20px;right:20px}
+.lt{font-size:28px;font-weight:600;letter-spacing:-.025em}
+.sub{color:var(--text-2);font-size:14px}
+.now{margin-top:16px;border:1px solid var(--separator);border-radius:12px;padding:12px 14px;position:relative}
+.now::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--c)}
+.now small{font:500 12px var(--font);color:var(--accent)}
+.now b{display:block;font-size:16px;font-weight:600;margin-top:1px}
+.now .btn{width:100%;justify-content:center;height:38px;margin-top:10px;border-radius:10px;background:var(--accent);border-color:var(--accent);color:#fff;font-size:13.5px}
+.r{display:flex;align-items:center;gap:12px;height:46px;border-bottom:1px solid var(--separator);font-size:14.5px}
+.r .m{margin-left:auto;font-size:12.5px;color:var(--text-2);display:flex;gap:7px;align-items:center}
+.lbl{font:500 12.5px var(--font);color:var(--text-3);margin:16px 0 6px}
+.paper{height:132px;border-radius:12px;border:1px solid var(--separator);position:relative;overflow:hidden;background-color:var(--paper)}
+.paper .t{position:absolute;left:14px;top:8px;font-size:12px;color:var(--text-2);background:var(--paper);padding:0 4px}
+.seyes{background-image:linear-gradient(90deg,transparent 30px,#e7a3ad 30px,#e7a3ad 31.5px,transparent 31.5px),linear-gradient(#cfdaf0 1px,transparent 1px),linear-gradient(#a9bbe0 1px,transparent 1px),linear-gradient(90deg,#cfdaf0 1px,transparent 1px);background-size:100% 100%,100% 8px,100% 32px,32px 100%}
+.dots{background-image:radial-gradient(circle,#3a4a4f 1.2px,transparent 1.4px);background-size:16px 16px}
+.lined{background-image:linear-gradient(transparent 23px,#e4d9c6 23px);background-size:100% 24px}
+.tabbar a.on{color:var(--accent)}
+.foot{position:absolute;top:930px;width:390px;display:flex;align-items:center;gap:16px;justify-content:center}
+.icon{width:72px;height:72px;border-radius:17px;overflow:hidden;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.icon .plate{position:absolute;inset:0;margin:auto;width:42px;height:42px;border-radius:11px;background:#fff;display:grid;place-items:center;color:#1b1b1a;--mk-bg:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.icon .plate svg{width:28px;height:28px}
+.who b{display:block;font-size:16px;font-weight:600;color:#1b1b1a}
+.who span{font-size:13px;color:#6e6e69;line-height:1.5;display:block}
+.title{position:absolute;left:110px;top:1080px;right:110px;display:flex;justify-content:space-between;color:#6e6e69;font-size:14px;border-top:1px solid #d9d8d3;padding-top:16px}
+.title b{color:#1b1b1a;font-weight:600}
+</style></head><body>
+<!--ICONS-->
+
+<!-- Awa -->
+<div class="phone p1" data-theme="light" style="--accent:#c43c6a;--paper:#ffffff"><div class="scr">
+  <div class="banner" data-weave='{"warp":["#c43c6a","#e6a0b6","#f5dbe3"],"weft":["#b65a7c","#f0c1cf"],"seed":7,"cell":7}'></div>
+  <div class="island"></div><div class="status"><span>10:36</span><i>5G<span class="bat"></span></i></div>
+  <div class="av">A</div>
+  <div class="body">
+    <h1 class="lt">Aujourd'hui</h1><p class="sub">Mardi 12 janvier</p>
+    <div class="now" style="--c:var(--subject-rose)"><small>En cours · encore 54 min</small><b>Philosophie</b><span class="btn"><svg class="i s"><use href="#pen"/></svg>Prendre des notes</span></div>
+    <p class="lbl">À faire</p>
+    <div class="r"><span class="chk"></span>Dissertation, plan<span class="m"><span class="dot" style="--c:var(--subject-rose)"></span>16:00</span></div>
+    <p class="lbl">Dernière note</p>
+    <div class="paper seyes"><span class="t">Spé maths · suites</span><svg width="350" height="132" style="position:absolute;left:0;top:0"><text class="ink" x="44" y="62" font-size="22" style="fill:#2f3f8f">u(n+1) = 2 u(n) + 1</text><text class="ink" x="44" y="94" font-size="20" style="fill:#c43c6a">→ suite arithmético-géo.</text></svg></div>
+  </div>
+  <nav class="tabbar"><a class="on"><svg class="i l"><use href="#sun"/></svg>Aujourd'hui</a><a><svg class="i l"><use href="#book"/></svg>Mes cours</a><a class="new"><b style="background:var(--accent)"><svg class="i l"><use href="#plus"/></svg></b></a><a><svg class="i l"><use href="#cal"/></svg>Planning</a><a><svg class="i l"><use href="#cards"/></svg>Réviser</a></nav>
+  <div class="home"></div>
+</div></div>
+<div class="foot" style="left:110px"><div class="icon" data-weave='{"warp":["#c43c6a","#e6a0b6","#f5dbe3"],"weft":["#b65a7c","#f0c1cf"],"seed":7,"cell":6}'></div><div class="icon" style="display:none"></div><div class="who"><b>Awa · Terminale</b><span>Framboise · Seyès · clair</span></div></div>
+
+<!-- Lucas -->
+<div class="phone p2" data-theme="dark" style="--accent:#2bb3ad;--paper:#1a1f20"><div class="scr">
+  <div class="banner" data-weave='{"warp":["#2bb3ad","#16615f","#7fd3cb"],"weft":["#0e2a2b","#1d4446"],"seed":21,"cell":7}'></div>
+  <div class="island"></div><div class="status"><span>10:36</span><i>5G<span class="bat"></span></i></div>
+  <div class="av" style="color:#0f1a1a">L</div>
+  <div class="body">
+    <h1 class="lt">Aujourd'hui</h1><p class="sub">Mardi 12 janvier</p>
+    <div class="now" style="--c:var(--subject-teal)"><small>En cours · encore 20 min</small><b>Réseaux · TP routage</b><span class="btn" style="color:#0f1a1a"><svg class="i s"><use href="#pen"/></svg>Prendre des notes</span></div>
+    <p class="lbl">À faire</p>
+    <div class="r"><span class="chk"></span>Compte rendu TP 4<span class="m"><span class="dot" style="--c:var(--subject-teal)"></span>18:00</span></div>
+    <p class="lbl">Dernière note</p>
+    <div class="paper dots"><span class="t">Réseaux · OSPF</span><svg width="350" height="132" style="position:absolute;left:0;top:0"><g style="fill:none;stroke:#e9ecec;stroke-width:2;stroke-linecap:round"><circle cx="70" cy="80" r="18"/><circle cx="190" cy="56" r="18"/><circle cx="290" cy="92" r="18"/><path d="M88 75 L172 60 M207 62 L272 86"/></g><text class="ink" x="58" y="86" font-size="16">R1</text><text class="ink" x="178" y="62" font-size="16">R2</text><text class="ink" x="278" y="98" font-size="16">R3</text><text x="118" y="56" font-size="15" style="font-family:'Ink Free';fill:#2bb3ad">coût 10</text></svg></div>
+  </div>
+  <nav class="tabbar"><a class="on"><svg class="i l"><use href="#sun"/></svg>Aujourd'hui</a><a><svg class="i l"><use href="#book"/></svg>Mes cours</a><a class="new"><b style="background:var(--accent);color:#0f1a1a"><svg class="i l"><use href="#plus"/></svg></b></a><a><svg class="i l"><use href="#cal"/></svg>Planning</a><a><svg class="i l"><use href="#cards"/></svg>Réviser</a></nav>
+  <div class="home"></div>
+</div></div>
+<div class="foot" style="left:605px"><div class="icon" data-weave='{"warp":["#2bb3ad","#16615f","#7fd3cb"],"weft":["#0e2a2b","#1d4446"],"seed":21,"cell":6}'></div><div class="who"><b>Lucas · BUT Réseaux</b><span>Sarcelle · pointillé · sombre</span></div></div>
+
+<!-- Inès -->
+<div class="phone p3" data-theme="light" style="--accent:#a8681a;--paper:#fbf7ef;--bg:#fdfcf9;--surface:#f6f2ea;--separator:#ebe4d7"><div class="scr">
+  <div class="banner" data-weave='{"warp":["#c98a2b","#e8c48a","#f4e6cc"],"weft":["#9a7c60","#9b7b5c"],"seed":3,"cell":7}'></div>
+  <div class="island"></div><div class="status"><span>10:36</span><i>5G<span class="bat"></span></i></div>
+  <div class="av">I</div>
+  <div class="body">
+    <h1 class="lt">Aujourd'hui</h1><p class="sub">Mardi 12 janvier</p>
+    <div class="now" style="--c:var(--subject-amber)"><small>Dans 25 min · Amphi C</small><b>Droit des contrats</b><span class="btn"><svg class="i s"><use href="#pen"/></svg>Préparer la note</span></div>
+    <p class="lbl">À faire</p>
+    <div class="r"><span class="chk"></span>Fiche d'arrêt n° 3<span class="m"><span class="dot" style="--c:var(--subject-amber)"></span>1 h</span></div>
+    <p class="lbl">Dernière note</p>
+    <div class="paper lined"><span class="t">Droit · formation du contrat</span><svg width="350" height="132" style="position:absolute;left:0;top:0"><text class="ink" x="18" y="64" font-size="19" style="fill:#3b2f25">Art. 1128 : consentement,</text><text class="ink" x="18" y="88" font-size="19" style="fill:#3b2f25">capacité, contenu licite</text><path d="M18 94 C90 92 150 96 232 92" style="fill:none;stroke:#a8681a;stroke-width:2;stroke-linecap:round"/></svg></div>
+  </div>
+  <nav class="tabbar"><a class="on"><svg class="i l"><use href="#sun"/></svg>Aujourd'hui</a><a><svg class="i l"><use href="#book"/></svg>Mes cours</a><a class="new"><b style="background:var(--accent)"><svg class="i l"><use href="#plus"/></svg></b></a><a><svg class="i l"><use href="#cal"/></svg>Planning</a><a><svg class="i l"><use href="#cards"/></svg>Réviser</a></nav>
+  <div class="home"></div>
+</div></div>
+<div class="foot" style="left:1100px"><div class="icon" data-weave='{"warp":["#c98a2b","#e8c48a","#f4e6cc"],"weft":["#9a7c60","#9b7b5c"],"seed":3,"cell":6}'></div><div class="who"><b>Inès · Licence de droit</b><span>Ocre · ligné · ambiance chaude</span></div></div>
+
+<div class="title"><span><b>Trois élèves, trois Grio.</b> Leur trame, leur encre, leur papier les distinguent ; la structure et la marque restent identiques.</span><span>Personnalisation</span></div>
+<script>document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>document.querySelectorAll(".icon").forEach(e=>e.insertAdjacentHTML("beforeend","<span class=\"plate\"><svg><use href=\"#gmark\"/></svg></span>")),0));</script></body></html>

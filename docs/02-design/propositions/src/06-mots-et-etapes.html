@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="board.css"><style>
+table{width:100%;border-collapse:collapse;font-size:12px}
+td{padding:7px 9px;border-bottom:1px solid var(--bd)}
+td:first-child{color:var(--fa);text-decoration:line-through;text-decoration-color:rgba(240,97,109,.5)}
+td:nth-child(2){font-weight:600}
+td:last-child{color:var(--mu);font-size:11px}
+.tl{display:flex;flex-direction:column;gap:0;position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--ac),var(--ac2))}
+.tl div{position:relative;padding:6px 0}
+.tl div::before{content:"";position:absolute;left:-20px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ac)}
+.tl b{font-size:12.5px}.tl span{display:block;font-size:11px;color:var(--mu)}
+h2{font-size:15px}
+</style></head><body>
+<p class="kicker">Proposition · 6 / 7</p>
+<h1>Les mots de l'élève, et des fonctions <em>qui arrivent au bon moment</em></h1>
+<div class="box" style="padding:6px 4px"><table>
+<tr><td>Carte de maîtrise</td><td>Ce que je sais</td><td>vert / à revoir / pas vu</td></tr>
+<tr><td>Reformule d'abord</td><td>Résume en 3 phrases</td><td>après chaque cours</td></tr>
+<tr><td>Parking</td><td>Pour plus tard</td><td>idées hors sujet</td></tr>
+<tr><td>Mode focus</td><td>Me concentrer</td><td>minuteur 25 / 50 min</td></tr>
+<tr><td>Lexique vivant</td><td>Mes définitions</td><td>mot souligné → définition</td></tr>
+<tr><td>Journal de bord</td><td>Mon bilan de la semaine</td><td>le dimanche soir</td></tr>
+<tr><td>Créneau / Séance</td><td>Cours</td><td>—</td></tr>
+<tr><td>Pack de cursus</td><td>Pack de ma promo</td><td>—</td></tr>
+</table></div>
+<h2>Ce qui apparaît, et quand</h2>
+<div class="tl">
+  <div><b>Jour 1 · Aujourd'hui, Ajouter, Mes cours</b><span>Prendre des notes, voir ses cours. C'est tout.</span></div>
+  <div><b>1ʳᵉ échéance ajoutée · Planning</b><span>« Tu as 2 h libres mercredi, on y place le CER ? »</span></div>
+  <div><b>3 notes dans une matière · Réviser</b><span>« Je t'ai préparé 6 questions sur RSA. 3 min ? »</span></div>
+  <div><b>1ʳᵉ semaine finie · Mon bilan</b><span>Carte « Ce que je sais » + temps passé, une fois par semaine.</span></div>
+  <div><b>Quand l'élève le demande · Assistant IA (MCP), groupe</b><span>Dans Réglages, jamais imposé.</span></div>
+</div>
+<div class="foot"><span>Trame · design</span><span>Chaque fonction se présente en 1 phrase, 1 fois</span></div>
+</body></html>

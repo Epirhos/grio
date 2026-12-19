@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:1040px}
+.phone{top:60px}
+.p1{left:110px}.p2{left:605px}.p3{left:1100px}
+.cap{top:936px;width:390px;text-align:center;font-size:14px}
+.pad{padding:0 20px}
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;margin-top:10px}
+.sub{color:var(--text-2);font-size:15px}
+.lbl{font:500 13px var(--font);color:var(--text-3);margin:24px 0 8px;display:flex;justify-content:space-between}
+.now{border:1px solid var(--separator);border-radius:12px;padding:14px 14px 14px 16px;position:relative}
+.now::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--subject-violet)}
+.live{font:500 12px var(--font);color:var(--subject-violet)}
+.now h3{font-size:18px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.now p{font-size:13px;color:var(--text-2);margin-top:2px}
+.now .btn{width:100%;justify-content:center;height:42px;margin-top:12px;font-size:14px;border-radius:10px}
+.rows{border-top:1px solid var(--separator)}
+.r{display:flex;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--separator);font-size:15px}
+.r .m{margin-left:auto;font-size:13px;color:var(--text-2);display:flex;gap:8px;align-items:center}
+/* feuille */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+.under{position:absolute;inset:0;transform:scale(.94);transform-origin:top;border-radius:20px;overflow:hidden;filter:brightness(.97)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:var(--bg);border-radius:14px 14px 0 0;padding:8px 18px 0}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--separator);margin:0 auto 10px}
+.sh{display:flex;justify-content:space-between;align-items:center;height:36px;font-size:16px}
+.sh .a{color:var(--accent)} .sh b{font-weight:600}
+.write{margin-top:14px;border:1px solid var(--separator);border-radius:12px;height:170px;position:relative;background:var(--surface)}
+.write .base{position:absolute;left:16px;right:16px;bottom:52px;border-top:1px dashed var(--separator)}
+.write .tag{position:absolute;left:14px;top:10px;font-size:12px;color:var(--text-3);display:flex;gap:6px;align-items:center}
+.write .kb{position:absolute;right:12px;top:8px;color:var(--text-3)}
+.reco{position:absolute;left:14px;right:14px;bottom:10px;display:flex;align-items:center;gap:8px;font-size:14px}
+.reco em{font-style:normal;margin-left:auto;font-size:12px;color:var(--success);display:flex;gap:4px;align-items:center}
+.group{margin-top:18px;border:1px solid var(--separator);border-radius:12px;overflow:hidden}
+.g{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;font-size:15px;border-bottom:1px solid var(--separator)}
+.g:last-child{border-bottom:0}
+.g .v{margin-left:auto;color:var(--text-2);display:flex;align-items:center;gap:4px;font-size:14px}
+.g svg{color:var(--text-2)}
+.tog{width:44px;height:26px;border-radius:13px;background:var(--success);position:relative;margin-left:auto}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px;border-top:1px solid var(--separator);padding-top:14px}
+.kinds span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
+.kinds b{width:44px;height:44px;border-radius:12px;border:1px solid var(--separator);display:grid;place-items:center;color:var(--text)}
+/* planning */
+.week{display:grid;grid-template-columns:repeat(7,1fr);margin-top:14px;text-align:center}
+.week span{font-size:11.5px;color:var(--text-3);font-weight:500}
+.week b{display:grid;place-items:center;width:36px;height:36px;margin:4px auto 0;border-radius:50%;font-weight:500;font-size:16px}
+.week b.on{background:var(--accent);color:#fff}
+.week i{display:block;width:4px;height:4px;border-radius:50%;background:var(--text-3);margin:4px auto 0}
+.tl{position:relative;margin-top:12px;height:410px;border-top:1px solid var(--separator)}
+.hh{position:absolute;left:0;right:0;font-size:11px;color:var(--text-3)}
+.hh::after{content:"";position:absolute;left:42px;right:0;top:7px;border-top:1px solid var(--separator)}
+.ev{position:absolute;left:48px;right:0;border-radius:6px;padding:5px 9px;font-size:13px;background:color-mix(in srgb,var(--c) var(--tint),transparent);border-left:3px solid var(--c);overflow:hidden}
+.ev b{font-weight:600}.ev span{color:var(--text-2);font-size:12px;display:block}
+.ev.task{background:none;border:1px dashed color-mix(in srgb,var(--c) 55%,transparent);border-left:3px solid var(--c)}
+.nowl{position:absolute;left:40px;right:0;border-top:1.5px solid var(--accent)}
+.nowl::before{content:"";position:absolute;left:-4px;top:-4.5px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.un{position:absolute;left:0;right:0;bottom:86px;background:var(--bg);border-top:1px solid var(--separator);padding:10px 20px 6px}
+.un .r{min-height:46px;font-size:14.5px}
+.grip{color:var(--text-3);font-size:13px;letter-spacing:-2px;width:10px}
+</style></head><body>
+<!--ICONS-->
+
+<!-- 1 : Aujourd'hui -->
+<div class="phone p1"><div class="scr">
+  <div class="island"></div><div class="status"><span>10:36</span><i>5G<span class="bat"></span></i></div>
+  <div class="pad">
+    <h1 class="lt">Aujourd'hui</h1><p class="sub">Mardi 12 janvier</p>
+    <p class="lbl">En ce moment</p>
+    <div class="now"><span class="live">En cours · encore 54 min</span><h3>Workshop UML</h3><p>Génie logiciel · B12 · <span class="num">09:00 – 11:30</span></p>
+      <span class="btn primary"><svg class="i s"><use href="#pen"/></svg>Prendre des notes</span></div>
+    <p class="lbl"><span>À faire</span><span>3</span></p>
+    <div class="rows">
+      <div class="r"><span class="chk"></span>Rédiger le CER<span class="m"><span class="dot" style="--c:var(--subject-blue)"></span><span class="num">14:00</span></span></div>
+      <div class="r"><span class="chk"></span>Anglais · module 4<span class="m"><span class="dot" style="--c:var(--subject-teal)"></span><span class="num">45 min</span></span></div>
+      <div class="r"><span class="chk"></span>Schéma réseau à Zoé<span class="m"><span class="dot" style="--c:var(--subject-violet)"></span><span class="num">5 min</span></span></div>
+    </div>
+    <p class="lbl">Réviser</p>
+    <div class="rows"><div class="r"><svg class="i t2"><use href="#cards"/></svg>12 cartes<span class="t2" style="font-size:14px">· 9 min</span><span class="m"><svg class="i s"><use href="#right"/></svg></span></div></div>
+  </div>
+  <nav class="tabbar"><a class="on"><svg class="i l"><use href="#sun"/></svg>Aujourd'hui</a><a><svg class="i l"><use href="#book"/></svg>Mes cours</a><a class="new"><b><svg class="i l"><use href="#plus"/></svg></b></a><a><svg class="i l"><use href="#cal"/></svg>Planning</a><a><svg class="i l"><use href="#cards"/></svg>Réviser</a></nav>
+  <div class="home"></div>
+</div></div>
+<p class="cap" style="left:110px">Aujourd'hui : ce qui compte maintenant</p>
+
+<!-- 2 : Nouveau, écriture manuscrite -->
+<div class="phone p2"><div class="scr" style="background:#000">
+  <div class="under" style="background:var(--bg)"><div class="pad" style="padding-top:60px"><h1 class="lt">Aujourd'hui</h1></div></div>
+  <div class="dim"></div>
+  <div class="status" style="position:absolute;top:0;left:0;right:0;color:#fff"><span>10:37</span><i>5G<span class="bat"></span></i></div><div class="island"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="sh"><span class="a">Annuler</span><b>Nouveau</b><span class="a" style="font-weight:600">Ajouter</span></div>
+    <div class="write">
+      <span class="tag"><svg class="i s"><use href="#pen"/></svg>Écris ou tape</span>
+      <span class="kb"><svg class="i"><use href="#type"/></svg></span>
+      <svg width="352" height="120" style="position:absolute;left:0;top:26px"><text class="ink" x="20" y="64" font-size="29" transform="rotate(-1.5 20 64)">CER prosit 3 jeudi 18h</text></svg>
+      <div class="base"></div>
+      <div class="reco"><span class="t2">CER prosit 3 jeudi 18h</span><em><svg class="i s" style="width:13px;height:13px"><use href="#check"/></svg>Reconnu</em></div>
+    </div>
+    <div class="group">
+      <div class="g"><svg class="i"><use href="#check"/></svg>Type<span class="v">Tâche<svg class="i s"><use href="#down"/></svg></span></div>
+      <div class="g"><svg class="i"><use href="#cal"/></svg>Échéance<span class="v num">jeu. 14 janv., 18:00</span></div>
+      <div class="g"><span class="dot" style="--c:var(--subject-blue);margin:0 5px"></span>Matière<span class="v">Cybersécurité</span></div>
+      <div class="g"><svg class="i"><use href="#filter"/></svg><div>Découper en étapes<span class="t3" style="display:block;font-size:12px;margin-top:-2px">5 étapes · 6 h estimées</span></div><span class="tog"></span></div>
+    </div>
+    <div class="kinds">
+      <span><b><svg class="i"><use href="#pen"/></svg></b>Note</span>
+      <span><b><svg class="i"><use href="#cam"/></svg></b>Photo</span>
+      <span><b><svg class="i"><use href="#mic"/></svg></b>Vocal</span>
+      <span><b><svg class="i"><use href="#clock"/></svg></b>Concentration</span>
+    </div>
+  </div>
+  <div class="home"></div>
+</div></div>
+<p class="cap" style="left:605px">Nouveau : écrire au doigt ou au stylet</p>
+
+<!-- 3 : Planning -->
+<div class="phone p3"><div class="scr">
+  <div class="island"></div><div class="status"><span>10:36</span><i>5G<span class="bat"></span></i></div>
+  <div class="pad">
+    <h1 class="lt">Planning</h1><p class="sub">Janvier · semaine 2</p>
+    <div class="week num"><div><span>L</span><b>11</b><i></i></div><div><span>M</span><b class="on">12</b><i style="visibility:hidden"></i></div><div><span>M</span><b>13</b><i></i></div><div><span>J</span><b>14</b><i></i></div><div><span>V</span><b>15</b><i></i></div><div><span>S</span><b class="t3">16</b></div><div><span>D</span><b class="t3">17</b></div></div>
+    <div class="tl num">
+      <div class="hh" style="top:6px">09:00</div><div class="hh" style="top:76px">10:00</div><div class="hh" style="top:146px">11:00</div><div class="hh" style="top:216px">12:00</div><div class="hh" style="top:286px">13:00</div><div class="hh" style="top:356px">14:00</div>
+      <div class="ev" style="--c:var(--subject-violet);top:14px;height:170px"><b>Workshop UML</b><span>09:00 – 11:30 · B12</span></div>
+      <div class="ev" style="--c:var(--subject-blue);top:224px;height:30px;padding-top:6px"><b>Révision</b> · 12 cartes</div>
+      <div class="ev task" style="--c:var(--subject-blue);top:364px;height:60px"><b>Rédiger le CER</b><span>14:00 – 16:30 · placé par Grio</span></div>
+      <div class="nowl" style="top:56px"></div>
+    </div>
+  </div>
+  <div class="un">
+    <p class="lbl" style="margin:0 0 2px"><span>Non planifiées</span><span>2</span></p>
+    <div class="r"><span class="grip">⋮⋮</span>Lire le chapitre 4<span class="m"><span class="dot" style="--c:var(--subject-amber)"></span>1 h</span></div>
+    <div class="r" style="border-bottom:0"><span class="grip">⋮⋮</span>Préparer la soutenance<span class="m"><span class="dot" style="--c:var(--subject-violet)"></span>2 h</span></div>
+  </div>
+  <nav class="tabbar"><a><svg class="i l"><use href="#sun"/></svg>Aujourd'hui</a><a><svg class="i l"><use href="#book"/></svg>Mes cours</a><a class="new"><b><svg class="i l"><use href="#plus"/></svg></b></a><a class="on"><svg class="i l"><use href="#cal"/></svg>Planning</a><a><svg class="i l"><use href="#cards"/></svg>Réviser</a></nav>
+  <div class="home"></div>
+</div></div>
+<p class="cap" style="left:1100px">Planning : glisser une tâche dans la journée</p>
+</body></html>

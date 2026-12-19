@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="fr" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+html,body{width:1600px;height:880px}
+body{background:#f4f4f2;padding:56px 64px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.lead{color:var(--text-2);font-size:15px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:34px}
+.g{background:#fff;border:1px solid var(--separator);border-radius:14px;overflow:hidden}
+.g .ill{height:170px;background:#fafaf8;border-bottom:1px solid var(--separator);position:relative}
+.g .ill svg{position:absolute;inset:0}
+.g .tx{padding:14px 16px 16px}
+.g b{display:block;font-size:15px;font-weight:600}
+.g p{font-size:13px;color:var(--text-2);margin-top:3px;line-height:1.45}
+.g .tag{display:inline-block;margin-top:10px;font-size:11.5px;color:var(--text-3);border:1px solid var(--separator);border-radius:999px;padding:1px 8px}
+.s{fill:none;stroke:#26215c;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.a{fill:none;stroke:#5b4fc4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:none;stroke:#a5a5a0;stroke-width:1.6;stroke-dasharray:4 4}
+.t{font-family:"Ink Free";fill:#26215c}
+.u{font:500 13px Inter;fill:#6e6e69}
+</style></head><body>
+<!--ICONS-->
+<h1>Les gestes du stylet</h1>
+<p class="lead">Ceux d'iPadOS, à l'identique. Sur Android et Windows, les mêmes gestes, avec le bouton du stylet à la place du double-tap.</p>
+<div class="grid">
+  <div class="g"><div class="ill"><svg viewBox="0 0 340 170"><text class="t" x="70" y="96" font-size="30" opacity=".35">brouillon</text><path class="s" d="M62 86 L84 70 L96 96 L118 68 L130 98 L152 68 L164 96 L186 70 L198 96 L222 70 L236 94 L258 72"/></svg></div>
+    <div class="tx"><b>Rayer pour effacer</b><p>Un zigzag sur un mot ou un trait l'efface.</p><span class="tag">Scribble · MVP</span></div></div>
+  <div class="g"><div class="ill"><svg viewBox="0 0 340 170"><text class="t" x="104" y="96" font-size="30">notion</text><path class="a" d="M94 84 C96 52 238 50 252 80 C262 104 220 118 160 116 C108 114 88 104 96 80"/></svg></div>
+    <div class="tx"><b>Entourer pour sélectionner</b><p>Puis déplacer, convertir en texte ou relier à une notion.</p><span class="tag">Lasso · MVP</span></div></div>
+  <div class="g"><div class="ill"><svg viewBox="0 0 340 170"><path d="M98 112 C112 70 168 52 206 66 C246 82 240 124 200 130 C150 138 104 130 100 106" style="fill:none;stroke:#26215c;stroke-width:2.4;opacity:.2"/><circle cx="168" cy="96" r="40" class="s"/><text class="u" x="232" y="100">maintenir</text><circle cx="218" cy="96" r="4" fill="#5b4fc4"/></svg></div>
+    <div class="tx"><b>Maintenir pour une forme nette</b><p>Cercle, flèche, rectangle ou ligne, redressés.</p><span class="tag">V2</span></div></div>
+  <div class="g"><div class="ill"><svg viewBox="0 0 340 170"><text class="t" x="80" y="96" font-size="30">rév</text><text class="t" x="166" y="96" font-size="30">sion</text><path class="a" d="M150 58 L150 112"/><path class="a" d="M140 104 L150 116 L160 104" /><text class="u" x="128" y="140">appui long : espace</text></svg></div>
+    <div class="tx"><b>Insérer, joindre, séparer</b><p>Appui long pour un espace, trait vertical pour joindre ou séparer.</p><span class="tag">Scribble · MVP</span></div></div>
+
+  <div class="g"><div class="ill"><svg viewBox="0 0 340 170"><line x1="110" y1="165" x2="196" y2="58" stroke="#c9c9c4" stroke-width="22" stroke-linecap="round"/><line x1="110" y1="165" x2="196" y2="58" stroke="#fff" stroke-width="19" stroke-linecap="round"/><line x1="196" y1="58" x2="206.0" y2="45.5" stroke="#e4e3df" stroke-width="12" stroke-linecap="round"/><line x1="206.0" y1="45.5" x2="210.4" y2="40.1" stroke="#8a8a85" stroke-width="4" stroke-linecap="round"/><circle cx="168" cy="96" r="13" class="a"/><circle cx="168" cy="96" r="22" class="a" opacity=".45"/><text class="u" x="206" y="100">deux tapotements</text></svg></div>
+    <div class="tx"><b>Double-tap</b><p>Gomme, outil précédent ou palette, selon ton réglage iPadOS.</p><span class="tag">Pencil 2 et Pro · MVP</span></div></div>
+  <div class="g"><div class="ill"><svg viewBox="0 0 340 170"><line x1="110" y1="165" x2="196" y2="58" stroke="#c9c9c4" stroke-width="22" stroke-linecap="round"/><line x1="110" y1="165" x2="196" y2="58" stroke="#fff" stroke-width="19" stroke-linecap="round"/><line x1="196" y1="58" x2="206.0" y2="45.5" stroke="#e4e3df" stroke-width="12" stroke-linecap="round"/><line x1="206.0" y1="45.5" x2="210.4" y2="40.1" stroke="#8a8a85" stroke-width="4" stroke-linecap="round"/><path class="a" d="M128 110 L142 118 M128 124 L142 118 M178 106 L164 100 M178 92 L164 100"/><rect x="222" y="22" width="104" height="40" rx="12" fill="#fff" stroke="#e1e1dd"/><circle cx="244" cy="42" r="7" fill="#26215c"/><circle cx="266" cy="42" r="7" fill="#5b4fc4"/><circle cx="288" cy="42" r="7" fill="#c0563a"/><circle cx="310" cy="42" r="7" fill="#e0a53a"/></svg></div>
+    <div class="tx"><b>Presser (Pencil Pro)</b><p>La palette s'ouvre à la pointe, sans quitter la page des yeux.</p><span class="tag">V2</span></div></div>
+  <div class="g"><div class="ill"><svg viewBox="0 0 340 170"><circle cx="150" cy="112" r="9" fill="rgba(91,79,196,.18)" stroke="#5b4fc4" stroke-width="1.6"/><path class="f" d="M156 104 L184 72"/><line x1="276" y1="-20" x2="206" y2="52" stroke="#c9c9c4" stroke-width="22" stroke-linecap="round"/><line x1="276" y1="-20" x2="206" y2="52" stroke="#fff" stroke-width="19" stroke-linecap="round"/><line x1="206" y1="52" x2="194.8" y2="63.5" stroke="#e4e3df" stroke-width="12" stroke-linecap="round"/><line x1="194.8" y1="63.5" x2="190.0" y2="68.5" stroke="#8a8a85" stroke-width="4" stroke-linecap="round"/><text class="u" x="40" y="150">le stylet survole l'écran</text></svg></div>
+    <div class="tx"><b>Survol</b><p>Aperçu de l'outil et de l'épaisseur avant de toucher.</p><span class="tag">iPad M2 et suivants · V2</span></div></div>
+  <div class="g"><div class="ill"><svg viewBox="0 0 340 170"><circle cx="120" cy="80" r="16" fill="none" stroke="#5b4fc4" stroke-width="2"/><circle cx="160" cy="80" r="16" fill="none" stroke="#5b4fc4" stroke-width="2"/><text class="u" x="96" y="128">annuler</text><circle cx="218" cy="80" r="13" fill="none" stroke="#5b4fc4" stroke-width="2"/><circle cx="250" cy="80" r="13" fill="none" stroke="#5b4fc4" stroke-width="2"/><circle cx="282" cy="80" r="13" fill="none" stroke="#5b4fc4" stroke-width="2"/><text class="u" x="222" y="128">rétablir</text></svg></div>
+    <div class="tx"><b>2 doigts / 3 doigts</b><p>Toucher à deux doigts pour annuler, à trois pour rétablir.</p><span class="tag">MVP</span></div></div>
+</div>
+</body></html>

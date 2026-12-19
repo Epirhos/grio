@@ -1,0 +1,22 @@
+{
+  "name": "grio",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Grio — notes, tâches et temps reliés pour étudiants. Local-first, multiplateforme (Tauri 2).",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run tauri dev -w @grio/app",
+    "typecheck": "tsc -b packages/core packages/ui packages/mcp-server && tsc -p apps/grio --noEmit",
+    "prototype": "npx --yes serve prototype",
+    "dev:web": "npm run dev -w @grio/app"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
