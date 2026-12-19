@@ -7,3 +7,4 @@ export * from "./saisie.js";
 export * from "./placement.js";
 export * from "./coffre.js";
 export * from "./ics.js";
+export * from "./rangement.js";

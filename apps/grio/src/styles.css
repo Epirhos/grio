@@ -245,3 +245,30 @@ button.ligne:hover{background:var(--hover)}
 .objectif-phrase .choix button{padding:5px 10px}
 .objectif-phrase .t3{font-size:var(--fs-13);margin-left:var(--sp-2)}
 .objectif-ajout{margin-top:var(--sp-2);padding-left:0}
+
+/* Nouvelle note : action principale, tâche/créneau en second */
+.ajout-secondaire{display:flex;align-items:center;gap:var(--sp-2);width:100%;height:30px;padding:0 10px;border-radius:var(--r-control);color:var(--text-2);font-size:var(--fs-13);margin:-6px 0 var(--sp-3)}
+.ajout-secondaire:hover{background:var(--hover);color:var(--text)}
+.ajout-secondaire .kbd{margin-left:auto;font-size:11px;opacity:.6}
+.etiquette-ligne{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.etiquette-ligne .btn{height:26px;font-size:var(--fs-12)}
+
+/* Ranger dans */
+.ranger{display:flex;flex-direction:column;gap:6px;margin-top:var(--sp-3)}
+.ranger.fermee{flex-direction:row}
+.rangee-puces{display:flex;gap:var(--sp-2);overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
+.rangee-puces::-webkit-scrollbar{display:none}
+.puce{flex:none;cursor:pointer;background:var(--bg);white-space:nowrap}
+.puce:hover{background:var(--hover)}
+.puce.choisie,.rangee-puces .puce[aria-pressed="true"]{background:var(--selected);border-color:transparent;font-weight:500;color:var(--text)}
+.puce small{font-size:11px;color:var(--text-3);margin-left:2px}
+.puce.ajout,.puce.discrete{color:var(--text-2);border-style:dashed}
+.puce.discrete{border-color:transparent}
+input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)}
+.contexte-note{font-size:var(--fs-12);margin-top:var(--sp-4)}
+
+/* À ranger */
+.note-a-ranger .titre{text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rangement-rapide{display:flex;gap:6px;align-items:center;color:inherit}
+.rangement-rapide .puce{height:28px}
+@media (max-width:699px){.note-a-ranger{flex-wrap:wrap}.rangement-rapide{margin-left:0;overflow-x:auto;max-width:100%}}

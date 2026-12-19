@@ -5,7 +5,7 @@
  * L'interface ne voit qu'une seule API ; aucune donnée ne quitte l'appareil.
  */
 import { invoke } from "@tauri-apps/api/core";
-import { fichierVersNote, noteVersFichier } from "@grio/core";
+import { fichierVersNote, noteVersFichier, noteVide } from "@grio/core";
 import type { Espace } from "@grio/core";
 import type { Etat, NoteBrouillon } from "./types";
 
@@ -62,10 +62,10 @@ export async function charger(): Promise<Etat | null> {
   cheminCoffre = c.chemin;
   if (!c.etat) return null;
   const base = JSON.parse(c.etat) as Omit<Etat, "notes">;
-  const espaceParDefaut = base.espaces.find((e) => e.type === "matiere")?.id ?? base.espaces[0]?.id ?? "";
   const notes: NoteBrouillon[] = c.notes.map((f) => {
     ecrites.set(f.id, f.contenu);
-    return fichierVersNote(f.contenu, f.id, espaceParDefaut);
+    // Fichier sans espace (ajouté à la main) : « À ranger », jamais un cours au hasard.
+    return fichierVersNote(f.contenu, f.id);
   });
   notes.sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
   return normaliser({ ...base, notes } as Etat);
@@ -78,14 +78,16 @@ export async function enregistrer(e: Etat): Promise<void> {
   }
   const { notes, ...reste } = e;
   await invoke("enregistrer_etat", { json: JSON.stringify(reste) });
-  for (const n of notes) {
+  // Une note vide n'existe pas sur le disque (et disparaît si on l'a vidée).
+  const pleines = notes.filter((n) => !noteVide(n));
+  for (const n of pleines) {
     const contenu = noteVersFichier(n);
     if (ecrites.get(n.id) === contenu) continue;
     await invoke("enregistrer_note", { id: n.id, contenu });
     ecrites.set(n.id, contenu);
   }
   for (const id of [...ecrites.keys()]) {
-    if (!notes.some((n) => n.id === id)) {
+    if (!pleines.some((n) => n.id === id)) {
       await invoke("supprimer_note", { id });
       ecrites.delete(id);
     }

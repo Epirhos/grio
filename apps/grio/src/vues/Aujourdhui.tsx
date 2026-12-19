@@ -85,7 +85,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
       </section>
 
       <section className="bloc">
-        <span className="etiquette">À faire cette semaine</span>
+        <div className="etiquette-ligne"><span className="etiquette">À faire cette semaine</span><button className="btn discret" onClick={ajouter}>+ Tâche</button></div>
         {aFaire.length ? (
           <div className="lignes">
             {aFaire.map((t) => <TacheLigne key={t.id} tache={t} actions={<button className="btn discret" onClick={() => aller({ nom: "planning" })}>Planifier</button>} />)}

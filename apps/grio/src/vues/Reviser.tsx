@@ -1,5 +1,5 @@
 import { useEtat } from "../etat/magasin";
-import { questionsDe } from "@grio/core";
+import { questionsDe, titreDeNote } from "@grio/core";
 import type { Aller } from "../navigation";
 
 /**
@@ -17,7 +17,7 @@ export function Reviser({ aller }: { aller: Aller }) {
         {questions.length ? (
           <div className="lignes">
             {questions.map(({ q, note }, i) => (
-              <button key={i} className="ligne" onClick={() => aller({ nom: "note", id: note.id })}>{q}<span className="fin">{note.titre}</span></button>
+              <button key={i} className="ligne" onClick={() => aller({ nom: "note", id: note.id })}>{q}<span className="fin">{titreDeNote(note)}</span></button>
             ))}
           </div>
         ) : <p className="vide">Dans une note, commence une ligne par « ? » : elle apparaîtra ici.</p>}

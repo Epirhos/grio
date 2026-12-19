@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Annonce } from "./composants/Annonce";
 import { SaisieRapide } from "./composants/SaisieRapide";
 import { PremiersPas } from "./vues/PremiersPas";
 import { Coquille } from "./composants/Coquille";
+import { noteVide, suggererRangement } from "@grio/core";
 import { nouvelId, useEtat } from "./etat/magasin";
 import type { Route } from "./navigation";
 import { Aujourdhui } from "./vues/Aujourdhui";
@@ -18,28 +19,54 @@ export function App() {
   const { etat, envoyer } = useEtat();
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);
+  const nouvelleNoteRef = useRef<() => void>(() => {});
 
-  // Ctrl N (Cmd N sur Mac) : ajouter depuis n'importe quel écran.
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") { e.preventDefault(); setSaisie(true); }
+      // Ctrl N : nouvelle note (action principale) ; Ctrl Maj N : tâche ou créneau.
+      // preventDefault : la webview ouvrirait sinon une nouvelle fenêtre.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        if (e.shiftKey) setSaisie(true);
+        else nouvelleNoteRef.current();
+      }
     };
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
   }, []);
   const aller = (r: Route) => {
+    // Quitter une note restée vide la supprime sans rien demander (elle n'a jamais été écrite sur le disque).
+    if (route.nom === "note" && !(r.nom === "note" && r.id === route.id)) {
+      const quittee = etat.notes.find((n) => n.id === route.id);
+      if (quittee && noteVide(quittee)) envoyer({ type: "supprimer_note", id: quittee.id });
+    }
     setRoute(r);
     document.querySelector(".principal-zone")?.scrollTo(0, 0);
   };
 
-  /** Une note naît toujours dans un espace : celui ouvert, sinon la première matière. */
+  /**
+   * Nouvelle note, en 1 clic. Rangement :
+   * - depuis la page d'un espace : cet espace (choix explicite de l'élève) ;
+   * - pendant un créneau en cours : ce cours est seulement PROPOSÉ ;
+   * - sinon : « À ranger », avec la rangée « Ranger dans » (clic 2).
+   */
   const nouvelleNote = (espaceId?: string) => {
-    const cible = espaceId ?? (route.nom === "espace" ? route.id : etat.espaces.find((e) => e.type === "matiere")?.id);
-    if (!cible) return;
+    const maintenant = new Date();
+    const explicite = espaceId ?? (route.nom === "espace" ? route.id : undefined);
+    const enCours = etat.creneaux.find((c) => c.espaceId && Date.parse(c.debut) <= maintenant.getTime() && maintenant.getTime() < Date.parse(c.fin));
+    const certain = explicite ? undefined : suggererRangement(etat.espaces, etat.creneaux, etat.notes, maintenant).certain;
     const id = nouvelId();
-    envoyer({ type: "creer_note", note: { id, titre: "", espaceId: cible, texte: "", modifieLe: new Date().toISOString() } });
+    const cible = explicite ?? certain;
+    envoyer({ type: "creer_note", note: {
+      id, titre: "", texte: "", modifieLe: maintenant.toISOString(), creeLe: maintenant.toISOString(),
+      ...(cible ? { espaceId: cible } : {}),
+      ...(!explicite && certain ? { propose: true } : {}),
+      ...(enCours ? { creneauId: enCours.id } : {}),
+    } });
     aller({ nom: "note", id });
   };
+
+  nouvelleNoteRef.current = () => nouvelleNote();
 
   let contenu;
   switch (route.nom) {
@@ -53,7 +80,7 @@ export function App() {
 
   return (
     <>
-      <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)}>{contenu}</Coquille>
+      <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>
       {saisie && <SaisieRapide fermer={() => setSaisie(false)} nouvelleNote={() => nouvelleNote()} />}
       <Annonce />
     </>

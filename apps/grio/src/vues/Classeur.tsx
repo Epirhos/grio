@@ -7,6 +7,7 @@ import type { Aller } from "../navigation";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { CreationEnLigne } from "../composants/CreationEnLigne";
+import { ARanger } from "../composants/ARanger";
 
 
 /** Avancement de l'objectif de la semaine, calculé sur les créneaux (jamais punitif). */
@@ -38,6 +39,8 @@ export function Classeur({ onglet, aller }: { onglet: "cours" | "activites"; all
         <button aria-pressed={onglet === "cours"} onClick={() => aller({ nom: "classeur", onglet: "cours" })}><Pastille espace={{ type: "matiere", couleur: "blue" }} />Cours</button>
         <button aria-pressed={onglet === "activites"} onClick={() => aller({ nom: "classeur", onglet: "activites" })}><Pastille espace={{ type: "activite", couleur: "rose" }} />Activités</button>
       </div>
+
+      <ARanger aller={aller} />
 
       <section className="bloc">
         {creation && <CreationEnLigne key={onglet} genre={onglet === "activites" ? "activite" : "cours"} fermer={() => setCreation(false)} className="dans-classeur" />}

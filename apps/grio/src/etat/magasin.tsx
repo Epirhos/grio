@@ -49,6 +49,15 @@ function reduire(etat: Etat, action: Action): Etat {
       return { ...etat, notes: [action.note, ...etat.notes] };
     case "supprimer_note":
       return { ...etat, notes: etat.notes.filter((n) => n.id !== action.id) };
+    case "ranger_note":
+      return {
+        ...etat,
+        notes: etat.notes.map((n) => {
+          if (n.id !== action.id) return n;
+          const { espaceId: _ancien, propose: _p, ...reste } = n;
+          return action.espaceId ? { ...reste, espaceId: action.espaceId } : reste;
+        }),
+      };
     case "maj_note":
       return {
         ...etat,

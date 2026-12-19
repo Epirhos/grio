@@ -12,7 +12,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J2 | Coffre + notes | Coffre Markdown, éditeur TipTap (LaTeX, code, tableaux), liste des notes | N1, N2, X5 | Notes écrites et relues après redémarrage · **fait le 19 déc. 2026** (ADR 0005). LaTeX et tableaux reportés |
 | J3 | Agenda | Import `.ics` (export CESI / Moodle), vue semaine (réf. 01) et frise du jour (réf. 02) | T1, T2 | **Import de fichier fait le 19 déc. 2026**, optionnel : pas d'export disponible, l'emploi du temps se saisit à la main (J6) |
 | J4 | Mes cours et activités | Premier lancement vide (démo sur demande) ; créer, renommer, recolorer, archiver un cours ou une activité | E1, E2 | Tes vrais cours et activités créés en moins de 2 min · **fait le 19 déc. 2026** ([cours-et-activites.md](../02-design/cours-et-activites.md)) |
-| J5 | Note en 2 clics | « Nouvelle note » = action principale (barre latérale, « + » téléphone, Ctrl N) ; puce de cours proposée (en cours → dernier/prochain → « À ranger »), changée d'un geste ; fin du rattachement imposé | N3, N3b | Note dans un cours qui n'a pas lieu maintenant en ≤ 2 clics, PC et téléphone |
+| J5 | Note en 2 clics | « Nouvelle note » = action principale (barre latérale, « + » téléphone, Ctrl N) ; puce de cours proposée (en cours → dernier/prochain → « À ranger »), changée d'un geste ; fin du rattachement imposé | N3, N3b | Note dans un cours qui n'a pas lieu maintenant en ≤ 2 clics, PC et téléphone · **fait le 20 déc. 2026** ([note-en-2-clics.md](../02-design/note-en-2-clics.md)) |
 | J6 | Planning à la main | Copier / coller / dupliquer / déplacer des créneaux ; coller une semaine sur une autre ; Ctrl C / Ctrl V, appui long et stylet | C10 | Emploi du temps du semestre saisi à la main en < 10 min |
 | J7 | Toutes les notes et leurs liens | Écran « Notes » : toutes les notes (filtre par cours, recherche) ; liens `[[note]]` entre notes, rétroliens, carte des liens mettant en évidence les notes reliées | N6, N7 | Retrouver une note et voir ce qui y renvoie en 1 écran |
 | J8 | Tâches (suite) | Sous-tâches, avancement, préférences de journée (saisie en une ligne et placement : faits le 19 déc.) | K1, K2, K3 | Tes CER suivis dans Grio |
@@ -31,4 +31,4 @@ Ordre revu le 19 déc. 2026 après tes retours :
 
 ## Prochaine action
 
-J5 : la note en 2 clics.
+J6 : le Planning à la main (copier, coller, déplacer).

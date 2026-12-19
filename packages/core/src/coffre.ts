@@ -17,10 +17,15 @@ import type { Id, IsoDateTime } from "./model.js";
 export interface NoteCoffre {
   id: Id;
   titre: string;
-  espaceId: Id;
+  /** Absent = note « À ranger ». */
+  espaceId?: Id;
   /** Contenu Markdown, sans l'en-tête. */
   texte: string;
   modifieLe: IsoDateTime;
+  /** Date de création, conservée même si la note change de cours. */
+  creeLe?: IsoDateTime;
+  /** Créneau pendant lequel la note a été prise : garde le contexte (quand, quel cours). */
+  creneauId?: Id;
 }
 
 /** Identifiant sûr pour un nom de fichier : lettres, chiffres, tiret, 1 à 64 caractères. */
@@ -33,8 +38,10 @@ export function noteVersFichier(n: NoteCoffre): string {
     "---",
     `id: ${n.id}`,
     `titre: ${JSON.stringify(n.titre)}`,
-    `espace: ${JSON.stringify(n.espaceId)}`,
+    ...(n.espaceId ? [`espace: ${JSON.stringify(n.espaceId)}`] : []),
     `modifie: ${n.modifieLe}`,
+    ...(n.creeLe ? [`cree: ${n.creeLe}`] : []),
+    ...(n.creneauId ? [`creneau: ${JSON.stringify(n.creneauId)}`] : []),
     "---",
     n.texte,
   ].join("\n");
@@ -44,12 +51,15 @@ export function noteVersFichier(n: NoteCoffre): string {
  * Relit un fichier de note. Tolérant : un fichier sans en-tête (créé à la main
  * dans le dossier) devient une note dont le titre est la première ligne.
  */
-export function fichierVersNote(contenu: string, idParDefaut: Id, espaceParDefaut: Id): NoteCoffre {
+export function fichierVersNote(contenu: string, idParDefaut: Id, espaceParDefaut?: Id): NoteCoffre {
   const texteNormalise = contenu.replace(/\r\n/g, "\n");
   const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(texteNormalise);
   if (!m) {
     const premiere = texteNormalise.split("\n").find((l) => l.trim()) ?? "";
-    return { id: idParDefaut, titre: premiere.replace(/^#+\s*/, "").slice(0, 120), espaceId: espaceParDefaut, texte: texteNormalise, modifieLe: new Date(0).toISOString() };
+    return {
+      id: idParDefaut, titre: premiere.replace(/^#+\s*/, "").slice(0, 120), texte: texteNormalise, modifieLe: new Date(0).toISOString(),
+      ...(espaceParDefaut ? { espaceId: espaceParDefaut } : {}),
+    };
   }
   const champs = new Map<string, string>();
   for (const ligne of (m[1] ?? "").split("\n")) {
@@ -69,12 +79,15 @@ export function fichierVersNote(contenu: string, idParDefaut: Id, espaceParDefau
     return v;
   };
   const id = lire("id");
+  const espaceId = lire("espace") ?? espaceParDefaut;
   return {
     id: id && ID_FICHIER.test(id) ? id : idParDefaut,
     titre: lire("titre") ?? "",
-    espaceId: lire("espace") ?? espaceParDefaut,
+    ...(espaceId ? { espaceId } : {}),
     texte: m[2] ?? "",
     modifieLe: lire("modifie") ?? new Date(0).toISOString(),
+    ...(lire("cree") ? { creeLe: lire("cree") as string } : {}),
+    ...(lire("creneau") ? { creneauId: lire("creneau") as string } : {}),
   };
 }
 
@@ -91,3 +104,22 @@ export function questionsDe(texte: string): string[] {
     .map((l) => l.replace(/^\?\s*/, ""))
     .filter(Boolean);
 }
+
+/**
+ * Titre affiché d'une note : son titre s'il en a un, sinon sa première ligne
+ * non vide, sans syntaxe Markdown, coupée à 60 caractères.
+ */
+export function titreDeNote(n: { titre: string; texte: string }): string {
+  if (n.titre.trim()) return n.titre.trim();
+  const ligne = n.texte.split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+  const brut = ligne
+    .replace(/^(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+|\\?\?\s*)/, "")
+    .replace(/(\*\*|__|\*|_|`|~~)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .trim();
+  if (!brut) return "Sans titre";
+  return brut.length > 60 ? `${brut.slice(0, 59).trimEnd()}…` : brut;
+}
+
+/** Une note sans titre ni contenu n'est jamais écrite sur le disque. */
+export const noteVide = (n: { titre: string; texte: string }) => !n.titre.trim() && !n.texte.trim();

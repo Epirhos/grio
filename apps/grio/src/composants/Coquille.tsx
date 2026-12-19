@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookOpen, CalendarDays, Layers, Moon, Plus, Sun, SunMedium } from "lucide-react";
+import { BookOpen, CalendarDays, Layers, Moon, PenLine, Plus, Sun, SunMedium } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { etatVide } from "../donnees/demo";
@@ -24,7 +24,7 @@ function rubrique(r: Route): string {
   return r.nom === "espace" || r.nom === "note" ? "classeur" : r.nom;
 }
 
-export function Coquille({ route, aller, ajouter, children }: { route: Route; aller: Aller; ajouter: () => void; children: ReactNode }) {
+export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { route: Route; aller: Aller; ajouter: () => void; nouvelleNote: () => void; children: ReactNode }) {
   const [quitterDemo, setQuitterDemo] = useState(false);
   const [creation, setCreation] = useState<null | "cours" | "activite">(null);
   const { etat, envoyer } = useEtat();
@@ -45,7 +45,8 @@ export function Coquille({ route, aller, ajouter, children }: { route: Route; al
     <div className="app">
       <aside className="laterale" aria-label="Navigation">
         <div className="marque"><Marque />grio</div>
-        <button className="marque-ajout" onClick={ajouter}><Plus className="ico" />Ajouter<span className="kbd">Ctrl N</span></button>
+        <button className="marque-ajout" onClick={nouvelleNote}><PenLine className="ico" />Nouvelle note<span className="kbd">Ctrl N</span></button>
+        <button className="ajout-secondaire" onClick={ajouter}><Plus className="ico" />Tâche ou créneau<span className="kbd">Ctrl Maj N</span></button>
         <nav className="nav">
           {PRINCIPALES.map(({ nom, libelle, Icone }) => (
             <button key={nom} onClick={() => aller(routePour(nom))} aria-current={courant === nom && !espaceCourant ? "page" : undefined}>
@@ -95,8 +96,8 @@ export function Coquille({ route, aller, ajouter, children }: { route: Route; al
             {libelle}
           </button>
         ))}
-        <button className="nouveau" onClick={ajouter} aria-label="Ajouter une tâche, un créneau ou une note">
-          <span><Plus className="ico" /></span>
+        <button className="nouveau" onClick={nouvelleNote} aria-label="Nouvelle note">
+          <span><PenLine className="ico" /></span>
         </button>
         {PRINCIPALES.slice(2).map(({ nom, libelle, Icone }) => (
           <button key={nom} onClick={() => aller(routePour(nom))} aria-current={courant === nom ? "page" : undefined}>

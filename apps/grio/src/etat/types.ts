@@ -16,10 +16,17 @@ export const couleurCss = (cle: string | undefined) =>
  */
 export interface NoteBrouillon {
   id: Id;
+  /** Facultatif : vide = première ligne du texte (voir `titreDeNote`). */
   titre: string;
-  espaceId: Id;
+  /** Absent = « À ranger ». */
+  espaceId?: Id;
   texte: string;
   modifieLe: IsoDateTime;
+  creeLe?: IsoDateTime;
+  /** Créneau en cours quand la note a été prise. */
+  creneauId?: Id;
+  /** Cours seulement proposé par Grio (créneau en cours), pas encore choisi par l'élève. Non écrit sur le disque. */
+  propose?: boolean;
 }
 
 export interface Etat {
@@ -55,6 +62,8 @@ export type Action =
   | { type: "creer_note"; note: NoteBrouillon }
   | { type: "supprimer_note"; id: Id }
   | { type: "maj_note"; id: Id; titre?: string; texte?: string }
+  /** Ranger une note : `null` = la remettre « À ranger ». */
+  | { type: "ranger_note"; id: Id; espaceId: Id | null }
   | { type: "reprise"; texte: string }
   | { type: "theme"; theme: Etat["theme"] }
   | { type: "reinitialiser"; etat: Etat };

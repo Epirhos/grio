@@ -5,6 +5,7 @@ import type { Aller } from "../navigation";
 import { avancementHebdo } from "./Classeur";
 import { EnteteEspace, ObjectifPhrase } from "../composants/EnteteEspace";
 import { TacheLigne } from "../composants/TacheLigne";
+import { titreDeNote } from "@grio/core";
 
 export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Aller; nouvelleNote: (espaceId: string) => void }) {
   const { etat } = useEtat();
@@ -51,7 +52,7 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
         {notes.length ? (
           <div className="lignes">
             {notes.map((n) => (
-              <button key={n.id} className="ligne" onClick={() => aller({ nom: "note", id: n.id })}>{n.titre || "Sans titre"}<span className="fin">{new Date(n.modifieLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span></button>
+              <button key={n.id} className="ligne" onClick={() => aller({ nom: "note", id: n.id })}>{titreDeNote(n)}<span className="fin">{new Date(n.modifieLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span></button>
             ))}
           </div>
         ) : <p className="vide">Aucune note. « Nouvelle note » en crée une, rangée ici.</p>}

@@ -27,3 +27,27 @@ test("questions : lignes « ? », y compris échappées en Markdown", async () =
   const { questionsDe } = await import("../dist/index.js");
   assert.deepEqual(questionsDe("## Titre\n\n? Pourquoi ?\n\n\\? Comment ?\n\nTexte ?\n?"), ["Pourquoi ?", "Comment ?"]);
 });
+
+test("note « À ranger » : pas d'espace dans l'en-tête, relue sans espace", () => {
+  const { espaceId: _e, ...sansEspace } = note;
+  const f = noteVersFichier(sansEspace);
+  assert.ok(!f.includes("espace:"));
+  assert.deepEqual(fichierVersNote(f, "x"), sansEspace);
+  assert.equal(fichierVersNote("Idée en vrac", "v1").espaceId, undefined);
+});
+
+test("création et créneau conservés dans l'en-tête", () => {
+  const n = { ...note, creeLe: "2026-12-18T09:00:00.000Z", creneauId: "c-42" };
+  assert.deepEqual(fichierVersNote(noteVersFichier(n), "x"), n);
+});
+
+test("titreDeNote : titre, sinon première ligne nettoyée, 60 caractères", async () => {
+  const { titreDeNote, noteVide } = await import("../dist/index.js");
+  assert.equal(titreDeNote({ titre: " RSA ", texte: "x" }), "RSA");
+  assert.equal(titreDeNote({ titre: "", texte: "\n## Le **chiffrement** [RSA](https://x.y)\nsuite" }), "Le chiffrement RSA");
+  assert.equal(titreDeNote({ titre: "", texte: "? Pourquoi DH seul ?" }), "Pourquoi DH seul ?");
+  assert.equal(titreDeNote({ titre: "", texte: "- [ ] relire le cours" }), "relire le cours");
+  assert.equal(titreDeNote({ titre: "", texte: "a".repeat(80) }).length, 60);
+  assert.equal(titreDeNote({ titre: "", texte: "  " }), "Sans titre");
+  assert.equal(noteVide({ titre: "", texte: " \n " }), true);
+});
