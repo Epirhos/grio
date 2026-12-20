@@ -2,6 +2,9 @@ import { motsDeLaSemaine, publieesDans, type Espace, type Publication } from "@g
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
+import { TrameEspace } from "../composants/Trame";
+import { IconeEspace } from "../composants/icones";
+import { useApparence } from "../composants/Apparence";
 import { dateLocaleDe, dureeMinutes, joursDeLaSemaine, lundiCourant } from "../donnees/temps";
 import type { Aller } from "../navigation";
 import { FileText, Plus } from "lucide-react";
@@ -34,6 +37,7 @@ export function avancementHebdo(espace: Espace, creneaux: ReturnType<typeof useE
 }
 
 export function Classeur({ onglet, aller }: { onglet: "cours" | "activites" | "notes"; aller: Aller }) {
+  const apparence = useApparence();
   const { etat } = useEtat();
   const [creation, setCreation] = useState(false);
   const liste = etat.espaces.filter((e) => !e.archive && (onglet === "activites") === estActivite(e));
@@ -62,8 +66,9 @@ export function Classeur({ onglet, aller }: { onglet: "cours" | "activites" | "n
             {liste.map((e) => {
               const n = etat.notes.filter((x) => x.espaceId === e.id).length;
               return (
-                <button key={e.id} className="ligne" onClick={() => aller({ nom: "espace", id: e.id })}>
-                  <Pastille espace={e} />{e.nom}<span className="fin">{n} note{n > 1 ? "s" : ""}</span>
+                <button key={e.id} className="ligne avec-lisiere" onClick={() => aller({ nom: "espace", id: e.id })}>
+                  <span className="lisiere" aria-hidden="true"><TrameEspace identite={apparence.identite} affichage={apparence.affichage} espace={e} cellule={2} /></span>
+                  <Pastille espace={e} />{e.nom}<IconeEspace id={e.icone} /><span className="fin">{n} note{n > 1 ? "s" : ""}</span>
                 </button>
               );
             })}
@@ -75,9 +80,10 @@ export function Classeur({ onglet, aller }: { onglet: "cours" | "activites" | "n
             {liste.map((e) => {
               const a = avancementHebdo(e, etat.creneaux, etat.ecritures ?? [], etat.publications ?? []);
               return (
-                <button key={e.id} className="carte" style={{ display: "block", width: "100%", ...varCouleur(e.couleur) }} onClick={() => aller({ nom: "espace", id: e.id })}>
+                <button key={e.id} className="carte avec-lisiere" style={{ display: "block", width: "100%", ...varCouleur(e.couleur) }} onClick={() => aller({ nom: "espace", id: e.id })}>
+                  <span className="lisiere" aria-hidden="true"><TrameEspace identite={apparence.identite} affichage={apparence.affichage} espace={e} cellule={2} /></span>
                   <span style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 600 }}>
-                    <Pastille espace={e} />{e.nom}
+                    <Pastille espace={e} />{e.nom}<IconeEspace id={e.icone} />
                     {a && a.fait !== null && <span className="t3" style={{ marginLeft: "auto", fontWeight: 400, fontSize: "var(--fs-13)" }}>{a.libelle}</span>}
                   </span>
                   {a && a.fait !== null && <span className="barre" style={{ display: "block" }}><i style={{ width: `${Math.min(100, (a.fait / a.total) * 100)}%` }} /></span>}

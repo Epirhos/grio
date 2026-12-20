@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { AstuceCapture } from "../capture/ReglagesCapture";
 import { Clock, Settings } from "lucide-react";
 import { useEtat } from "../etat/magasin";
@@ -9,7 +9,8 @@ import type { Aller } from "../navigation";
 import { echeanceLisible, ouverte, TacheLigne } from "../composants/TacheLigne";
 import { useFileDuJour } from "./Reviser";
 import { focusPour } from "../composants/Focus";
-import { Trame } from "../composants/Trame";
+import { Couverture } from "../composants/Couverture";
+import { nomSection, sectionsAccueil, type IdSection } from "@grio/core";
 import { useApparence } from "../composants/Apparence";
 import { nouvelId } from "../etat/magasin";
 import { CarteRevue, ouvrirRevue, useSemaineARevoir } from "../revue/Revue";
@@ -40,17 +41,14 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
     .sort((a, b) => (a.echeance ?? "9999").localeCompare(b.echeance ?? "9999"))
     .slice(0, 5);
 
-  return (
-    <div className="page">
-      <div className="bandeau-trame mobile" aria-hidden="true"><Trame identite={apparence.identite} affichage={apparence.affichage} /></div>
-      <div className="entete-simple"><h1>Aujourd'hui</h1><button className="btn icone discret reglages-mobile" onClick={() => window.dispatchEvent(new Event("grio:reglages"))} aria-label="Réglages"><Settings className="ico" /></button></div>
-      <p className="sous-titre">{jourLong(aujourdhui)}</p>
-
-      <BlocEchauffement aller={aller} />
-      {semaineRevue && <CarteRevue lundi={semaineRevue} ouvrir={() => ouvrirRevue(semaineRevue)} />}
-
+  // Accueil à la carte (J43) : sections dans l'ordre choisi, masquables et renommables.
+  const sections = sectionsAccueil(apparence.identite);
+  const nom = (id: IdSection) => nomSection(sections.find((x) => x.id === id) ?? { id, visible: true });
+  const blocs: Record<IdSection, ReactNode> = {
+    echauffement: <BlocEchauffement aller={aller} />,
+    prochain: (
       <section className="bloc">
-        <span className="etiquette">Prochain pas</span>
+        <span className="etiquette">{nom("prochain")}</span>
         {prochain ? (
           <div className="prochain" style={varCouleur(espace(prochain.espaceId)?.couleur)}>
             <div className="meta">
@@ -72,9 +70,10 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
           <p className="vide">Plus rien de prévu aujourd'hui. Prépare demain dans le Planning, ou repose-toi.</p>
         )}
       </section>
-
+    ),
+    afaire: (
       <section className="bloc">
-        <div className="etiquette-ligne"><span className="etiquette">À faire cette semaine</span>
+        <div className="etiquette-ligne"><span className="etiquette">{nom("afaire")}</span>
           <span><button className="btn discret" onClick={() => aller({ nom: "taches" })}>Toutes les tâches ({etat.taches.filter((t) => !t.parentId && ouverte(t)).length})</button><button className="btn discret" onClick={ajouter}>+ Tâche</button></span></div>
         {aFaire.length ? (
           <div className="lignes">
@@ -82,19 +81,18 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
           </div>
         ) : <p className="vide">Rien à rendre cette semaine. <button className="btn discret" onClick={ajouter}>Ajouter une tâche</button></p>}
       </section>
-
-      {revision.file.length > 0 && (
+    ),
+    reviser: revision.file.length > 0 && (
         <section className="bloc">
           <button className="ligne bloc-reviser" onClick={() => aller({ nom: "reviser" })}>
-            <span className="titre"><b>Réviser</b> · {revision.file.length} carte{revision.file.length > 1 ? "s" : ""}</span>
+            <span className="titre"><b>{nom("reviser")}</b> · {revision.file.length} carte{revision.file.length > 1 ? "s" : ""}</span>
             <span className="fin">≈ {revision.minutes} min</span>
           </button>
         </section>
-      )}
-
-      {(etat.parking ?? []).length > 0 && (
+      ),
+    parking: (etat.parking ?? []).length > 0 && (
         <section className="bloc">
-          <span className="etiquette">Mises de côté · {(etat.parking ?? []).length}</span>
+          <span className="etiquette">{nom("parking")} · {(etat.parking ?? []).length}</span>
           <div className="lignes">
             {(etat.parking ?? []).map((i) => (
               <div key={i.id} className="ligne idee-parquee">
@@ -107,29 +105,34 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
             ))}
           </div>
         </section>
-      )}
-
-      {ceSoir.length > 0 && (
+      ),
+    cesoir: ceSoir.length > 0 && (
         <section className="bloc">
-          <span className="etiquette">Ce soir</span>
+          <span className="etiquette">{nom("cesoir")}</span>
           <div className="lignes">
             {ceSoir.map((c) => (
               <div key={c.id} className="ligne"><Pastille espace={espace(c.espaceId)} />{c.titre}<span className="fin">{heureCourte(c.debut)}</span></div>
             ))}
           </div>
         </section>
-      )}
-
-      {ensuite.length > 0 && (
+      ),
+    ensuite: ensuite.length > 0 && (
         <section className="bloc">
-          <span className="etiquette">Ensuite</span>
+          <span className="etiquette">{nom("ensuite")}</span>
           <div className="lignes">
             {ensuite.map((c) => (
               <div key={c.id} className="ligne"><Pastille espace={espace(c.espaceId)} />{c.titre}<span className="fin">{heureCourte(c.debut)} – {heureCourte(c.fin)}</span></div>
             ))}
           </div>
         </section>
-      )}
+      ),
+  };
+
+  return (
+    <div className="page">
+      <Couverture actions={<button className="btn icone reglages-mobile" onClick={() => window.dispatchEvent(new Event("grio:reglages"))} aria-label="Réglages"><Settings className="ico" /></button>} />
+      {semaineRevue && <CarteRevue lundi={semaineRevue} ouvrir={() => ouvrirRevue(semaineRevue)} />}
+      {sections.filter((x) => x.visible).map((x) => <Fragment key={x.id}>{blocs[x.id]}</Fragment>)}
       <AstuceCapture />
     </div>
   );

@@ -71,9 +71,11 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `composants/Annonce.tsx` — (sans en-tête)
 - `composants/Apparence.tsx` — Réglages › Apparence (J14, ADR 0012).
 - `composants/AssistantIA.tsx` — Réglages « Assistant IA » (J10, ADR 0008).
+- `composants/Atelier.tsx` — Atelier « Chez moi » (J43, ADR 0040) : toute la personnalisation sur un écran, avec un aperçu en direct.
 - `composants/BulleDefinition.tsx` — Bulle du lexique : la définition d'un terme souligné, et d'où elle vient.
 - `composants/ChoixNote.tsx` — Choisir une note : recherche instantanée (sans accents), flèches + Entrée, « Créer la note ».
 - `composants/Coquille.tsx` — (sans en-tête)
+- `composants/Couverture.tsx` — Couverture d'Aujourd'hui (J43, ADR 0040) : la trame de l'élève en grand, son prénom, sa devise, son tampon.
 - `composants/CreationEnLigne.tsx` — Créer un cours ou une activité sans fenêtre : un champ s'ouvre dans la liste.
 - `composants/EnteteEspace.tsx` — En-tête d'un cours ou d'une activité, modifiable sur place : - le nom se modifie en le touchant ; - la pastille ouvre le nuancier (12 teintes) ; - …
 - `composants/FicheTache.tsx` — Fiche d'une tâche : tout se modifie sur place, sans « Enregistrer ».
@@ -89,10 +91,12 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `composants/SousTaches.tsx` — Sous-tâches en arbre (3 niveaux au plus).
 - `composants/SuiviAbonnements.tsx` — Emplois du temps suivis par lien (J15) : une ligne discrète par abonnement, sous l'en-tête du Planning.
 - `composants/TacheLigne.tsx` — (sans en-tête)
+- `composants/Tampon.tsx` — Tampon (J43) : une marque dessinée au stylet (ou au doigt, à la souris) pour la couverture.
 - `composants/TermesLexique.ts` — Lexique vivant dans l'éditeur (J12, N5) : chaque terme défini ailleurs est souligné en pointillé.
 - `composants/Trame.tsx` — La trame de l'élève (J14) : son sergé unique, tissé depuis une graine.
 - `composants/Transfert.tsx` — Transférer entre appareils (J11, ADR 0009) : une archive .grio, chiffrée par défaut, importée et FUSIONNÉE sans rien écraser.
 - `composants/communs.tsx` — (sans en-tête)
+- `composants/icones.tsx` — Icônes d'espace (J43, ADR 0040) : une liste fermée de pictogrammes sobres, chacun avec un nom français.
 - `donnees/demo.ts` — Données de démonstration, calées sur la semaine en cours.
 - `donnees/temps.ts` — Heures locales de l'appareil.
 - `durees/durees.tsx` — Durées personnelles (P4, J30, ADR 0027).

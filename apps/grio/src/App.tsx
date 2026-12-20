@@ -20,6 +20,7 @@ import { nouvelId, useEtat } from "./etat/magasin";
 import { ChoixNote } from "./composants/ChoixNote";
 import { FicheTache } from "./composants/FicheTache";
 import { Reglages } from "./composants/Reglages";
+import { Atelier } from "./composants/Atelier";
 import { Focus } from "./composants/Focus";
 import { FicheContexte } from "./etat/fiche";
 import { Taches } from "./vues/Taches";
@@ -48,10 +49,13 @@ export function App() {
   const [recherche, setRecherche] = useState(false);
   const [ficheId, setFicheId] = useState<string | null>(null);
   const [reglages, setReglages] = useState(false);
+  const [atelier, setAtelier] = useState<{ section?: string } | null>(null);
   useEffect(() => {
     const ouvrir = () => setReglages(true);
+    const ouvrirAtelier = (e: Event) => { setReglages(false); setAtelier({ ...((e as CustomEvent<{ section?: string }>).detail ?? {}) }); };
     window.addEventListener("grio:reglages", ouvrir);
-    return () => window.removeEventListener("grio:reglages", ouvrir);
+    window.addEventListener("grio:atelier", ouvrirAtelier);
+    return () => { window.removeEventListener("grio:reglages", ouvrir); window.removeEventListener("grio:atelier", ouvrirAtelier); };
   }, []);
   const nouvelleNoteRef = useRef<() => void>(() => {});
 
@@ -138,6 +142,7 @@ export function App() {
       <FicheContexte.Provider value={setFicheId}>
       <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>
       {saisie && <SaisieRapide fermer={() => { setSaisie(false); setSaisieInitiale(undefined); }} nouvelleNote={() => nouvelleNote()} {...(saisieInitiale ? { initial: saisieInitiale } : {})} />}
+      {atelier && <Atelier section={atelier.section} fermer={() => setAtelier(null)} />}
       {partage && <FeuillePartage lu={partage} fermer={finPartage} ouvrirNote={(id) => aller({ nom: "note", id })} saisir={(t) => { setSaisieInitiale(t); setSaisie(true); }} />}
       {ficheId && <FicheTache key={ficheId} id={ficheId} fermer={() => setFicheId(null)} aller={aller} />}
       {reglages && <Reglages fermer={() => setReglages(false)} />}

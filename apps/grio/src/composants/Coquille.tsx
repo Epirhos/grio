@@ -9,6 +9,7 @@ import type { Aller, Route } from "../navigation";
 import { Marque, Pastille } from "./communs";
 import { estSombre } from "../etat/apparence";
 import { Trame } from "./Trame";
+import { IconeEspace } from "./icones";
 import { useApparence } from "./Apparence";
 
 const PRINCIPALES = [
@@ -49,7 +50,8 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
   const lien = (e: (typeof actifs)[number]) => (
     <button key={e.id} onClick={() => aller({ nom: "espace", id: e.id })} aria-current={espaceCourant === e.id ? "page" : undefined}>
       <Pastille espace={e} />
-      {e.nom}
+      <span className="nom-lien">{e.nom}</span>
+      <IconeEspace id={e.icone} />
     </button>
   );
 

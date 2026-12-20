@@ -13,7 +13,8 @@ import { ReglagesRevue } from "../revue/Revue";
 import { ReglagesPhotos } from "../pieces/ReglagesPhotos";
 import { ReglagesEchauffement } from "../echauffement/Echauffement";
 import { ReglagesDurees } from "../durees/durees";
-import { Apparence } from "./Apparence";
+import { ChoixAmbiance } from "./Apparence";
+import { ouvrirAtelier } from "./Couverture";
 import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { PREFERENCES_PAR_DEFAUT, type Preferences } from "../etat/types";
@@ -73,7 +74,11 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <ReglagesSens />
 
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Apparence</span>
-        <Apparence />
+        <div className="resume-atelier">
+          <p className="t2">Ta couverture, ta trame, tes couleurs, ton confort et ton accueil se règlent dans l'atelier, avec un aperçu en direct.</p>
+          <button className="btn principal" onClick={() => ouvrirAtelier()}>Ouvrir l'atelier « Chez moi »</button>
+        </div>
+        <ChoixAmbiance compact />
 
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Transférer entre appareils</span>
         <Transfert />

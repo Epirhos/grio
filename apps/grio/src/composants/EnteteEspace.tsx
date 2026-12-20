@@ -7,11 +7,14 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { DialogueExport } from "../export/DialogueExport";
-import { MoreHorizontal, Plus } from "lucide-react";
+import { Ban, MoreHorizontal, Plus, SmilePlus } from "lucide-react";
 import type { Espace } from "@grio/core";
 import { useEtat } from "../etat/magasin";
 import { COULEURS, estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "./communs";
+import { ICONES, IconeEspace, iconeDe } from "./icones";
+import { TrameEspace } from "./Trame";
+import { useApparence } from "./Apparence";
 import { annoncer } from "./Annonce";
 
 const NOMS_COULEURS: Record<(typeof COULEURS)[number], string> = {
@@ -37,11 +40,14 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
   const { etat, envoyer } = useEtat();
   const [nom, setNom] = useState(e.nom);
   const [nuancier, setNuancier] = useState(false);
+  const [icones, setIcones] = useState(false);
+  const apparence = useApparence();
   const [menu, setMenu] = useState(false);
   const [exporter, setExport] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
   useEffect(() => setNom(e.nom), [e.id, e.nom]);
   const refNuancier = useFermeture(nuancier, () => setNuancier(false));
+  const refIcones = useFermeture(icones, () => setIcones(false));
   const refMenu = useFermeture(menu, () => { setMenu(false); setConfirmer(false); });
 
   const activite = estActivite(e);
@@ -53,6 +59,8 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
   };
 
   return (
+    <>
+    <div className="couverture-espace" aria-hidden="true"><TrameEspace identite={apparence.identite} affichage={apparence.affichage} espace={e} cellule={4} /></div>
     <div className="entete entete-espace">
       <div className="ancre" ref={refNuancier}>
         <button className="pastille-bouton" onClick={() => setNuancier(!nuancier)} aria-label="Changer la couleur" aria-expanded={nuancier}>
@@ -64,6 +72,19 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
               <button key={c} role="radio" aria-checked={e.couleur === c} aria-label={NOMS_COULEURS[c]} title={NOMS_COULEURS[c]}
                 className={activite ? "anneau" : ""} style={varCouleur(c)}
                 onClick={() => { envoyer({ type: "maj_espace", id: e.id, modif: { couleur: c } }); setNuancier(false); }} />
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="ancre" ref={refIcones}>
+        <button className="btn icone discret choix-icone" onClick={() => setIcones(!icones)} aria-label={e.icone ? `Icône : ${iconeDe(e.icone)?.nom ?? ""}. Changer l'icône` : "Choisir une icône"} aria-expanded={icones} title="Icône">
+          {e.icone ? <IconeEspace id={e.icone} className="ico" /> : <SmilePlus className="ico" />}
+        </button>
+        {icones && (
+          <div className="flottant grille-icones" role="radiogroup" aria-label="Icône">
+            <button role="radio" aria-checked={!e.icone} aria-label="Aucune icône" title="Aucune" onClick={() => { { const { icone: _i, ...reste } = e; envoyer({ type: "remplacer_espace", espace: reste }); } setIcones(false); }}><Ban className="ico" /></button>
+            {ICONES.map((i) => (
+              <button key={i.id} role="radio" aria-checked={e.icone === i.id} aria-label={i.nom} title={i.nom} onClick={() => { envoyer({ type: "maj_espace", id: e.id, modif: { icone: i.id } }); setIcones(false); }}><i.C className="ico" /></button>
             ))}
           </div>
         )}
@@ -106,6 +127,7 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
           notes={etat.notes.filter((n) => n.espaceId === e.id && (n.titre.trim() || n.texte.trim())).sort((a, b) => (a.creeLe ?? a.modifieLe).localeCompare(b.creeLe ?? b.modifieLe))} />
       )}
     </div>
+    </>
   );
 }
 

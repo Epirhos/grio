@@ -3,7 +3,21 @@
  * aucun composant ne contient de couleur. Une copie est gardée pour être appliquée avant
  * le premier affichage (pas de flash clair au lancement en sombre).
  */
-import { AFFICHAGE_PAR_DEFAUT, IDENTITE_PAR_DEFAUT, affichageValide, encreDe, identiteValide, teinteDe, type Affichage, type Identite } from "@grio/core";
+import { AFFICHAGE_PAR_DEFAUT, IDENTITE_PAR_DEFAUT, affichageValide, encreDe, facteurTaille, identiteValide, melanger, surfaceTeintee, teinteDe, type Affichage, type Identite } from "@grio/core";
+
+const TAILLES = [12, 13, 15, 17, 22, 28] as const;
+/** Taille de police par défaut de l'appareil (réglage d'accessibilité du système), mesurée une fois. */
+let policeSysteme: number | undefined;
+function taillePoliceSysteme(): number {
+  if (policeSysteme === undefined) {
+    const sonde = document.createElement("span");
+    sonde.style.cssText = "position:absolute;visibility:hidden;font-size:medium";
+    document.body?.appendChild(sonde);
+    policeSysteme = parseFloat(getComputedStyle(sonde).fontSize) || 16;
+    sonde.remove();
+  }
+  return policeSysteme;
+}
 
 const CLE = "grio.apparence";
 const sombreSysteme = () => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
@@ -36,6 +50,14 @@ export function appliquer(identite: Identite = IDENTITE_PAR_DEFAUT, affichage: A
   style.setProperty("--surface-raised", s.eleve);
   style.setProperty("--separator", s.separateur);
   style.setProperty("--police-notes", POLICES[identite.police]);
+  // « Chez moi » (J43) : l'encre teinte la barre latérale et les en-têtes selon l'intensité choisie.
+  const intensite = identite.intensite ?? "marquee";
+  style.setProperty("--surface-marque", surfaceTeintee(s.surface, v.accent, intensite));
+  style.setProperty("--selected", rgba(v.accent, (sombre ? 0.14 : 0.08) * (intensite === "vive" ? 1.6 : intensite === "sobre" ? 0.8 : 1.2)));
+  style.setProperty("--separateur-marque", melanger(s.separateur, v.accent, intensite === "vive" ? 0.22 : intensite === "marquee" ? 0.12 : 0.04));
+  const f = facteurTaille(affichage, document.body ? taillePoliceSysteme() : 16);
+  for (const t of TAILLES) { if (f === 1) style.removeProperty(`--fs-${t}`); else style.setProperty(`--fs-${t}`, `${Math.round(t * f * 10) / 10}px`); }
+  racine.dataset.densite = affichage.densite ?? "aeree";
   racine.style.colorScheme = sombre ? "dark" : "light";
   try { localStorage.setItem(CLE, JSON.stringify({ identite, affichage })); } catch { /* stockage plein : sans copie */ }
 }

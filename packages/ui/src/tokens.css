@@ -87,6 +87,10 @@
   --tracking-tight: -0.02em;
 
   /* Espace (grille de 4) */
+  /* Surfaces marquées par l'encre (J43) : posées par l'apparence, repli sur les surfaces. */
+  --surface-marque: var(--surface);
+  --separateur-marque: var(--separator);
+
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;

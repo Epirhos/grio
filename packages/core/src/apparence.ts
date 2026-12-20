@@ -60,9 +60,43 @@ export const PAPIERS_DEFAUT = ["blanc", "ligne", "quadrille", "pointille", "seye
  * Identité de l'élève (ADR 0012) : transférée entre appareils avec l'archive .grio ;
  * en cas de conflit, la modification la plus récente l'emporte.
  */
-export interface Identite { encre: string; police: PoliceNotes; papier: (typeof PAPIERS_DEFAUT)[number]; graine: number; modifieLe: string }
+export interface Identite {
+  encre: string; police: PoliceNotes; papier: (typeof PAPIERS_DEFAUT)[number]; graine: number; modifieLe: string;
+  /* « Chez moi » (J43, ADR 0040) */
+  /** Présence de l'encre dans les surfaces : barre latérale, sélection, en-têtes. */
+  intensite?: Intensite;
+  /** Trame adoucie (moins de contraste entre les fils). */
+  trameCalme?: boolean;
+  /** Seconde couleur de la trame : une autre encre (sinon, l'encre adoucie). */
+  seconde?: string;
+  /** Prénom et devise : facultatifs, jamais transmis à un assistant IA ni à un service. */
+  prenom?: string;
+  devise?: string;
+  /** Tampon dessiné au stylet : chemin SVG (commandes M, L, Q, Z et nombres seulement). */
+  tampon?: string;
+  /** Sections d'Aujourd'hui : ordre, visibilité, nom choisi. */
+  accueil?: SectionAccueil[];
+}
 /** Affichage : propre à chaque appareil (écran, éclairage), jamais transféré. */
-export interface Affichage { theme: ThemeChoisi; teinte: Teinte["id"] }
+export interface Affichage {
+  theme: ThemeChoisi; teinte: Teinte["id"];
+  /** Taille du texte : « systeme » suit le réglage de l'appareil, sinon 90 à 125 %. */
+  taille?: "systeme" | number;
+  densite?: "aeree" | "compacte";
+}
+
+export type Intensite = "sobre" | "marquee" | "vive";
+/** Part de l'encre mêlée aux surfaces teintées. */
+export const INTENSITES: Record<Intensite, number> = { sobre: 0.03, marquee: 0.07, vive: 0.12 };
+
+export const SECTIONS_ACCUEIL = ["echauffement", "prochain", "afaire", "reviser", "parking", "cesoir", "ensuite"] as const;
+export type IdSection = (typeof SECTIONS_ACCUEIL)[number];
+export interface SectionAccueil { id: IdSection; visible: boolean; nom?: string }
+export const NOM_SECTION: Record<IdSection, string> = {
+  echauffement: "Échauffement", prochain: "Prochain pas", afaire: "À faire cette semaine", reviser: "Réviser",
+  parking: "Mises de côté", cesoir: "Ce soir", ensuite: "Ensuite",
+};
+export const LIMITES = { prenom: 40, devise: 120, nomSection: 40, tampon: 16_000 };
 
 export const IDENTITE_PAR_DEFAUT: Identite = { encre: "bleu", police: "inter", papier: "ligne", graine: 11, modifieLe: "1970-01-01T00:00:00.000Z" };
 export const AFFICHAGE_PAR_DEFAUT: Affichage = { theme: "auto", teinte: "neutre" };
@@ -93,13 +127,49 @@ export function identiteValide(x: unknown): Identite {
     papier: PAPIERS_DEFAUT.includes(a.papier as Identite["papier"]) ? (a.papier as Identite["papier"]) : IDENTITE_PAR_DEFAUT.papier,
     graine: Number.isInteger(graine) && graine > 0 && graine < 2 ** 31 ? graine : IDENTITE_PAR_DEFAUT.graine,
     modifieLe: date,
+    ...(a.intensite === "sobre" || a.intensite === "marquee" || a.intensite === "vive" ? { intensite: a.intensite } : {}),
+    ...(a.trameCalme === true ? { trameCalme: true } : {}),
+    ...(ENCRES.some((e) => e.id === a.seconde) ? { seconde: a.seconde as string } : {}),
+    ...texteLibre("prenom", a.prenom, LIMITES.prenom),
+    ...texteLibre("devise", a.devise, LIMITES.devise),
+    ...(typeof a.tampon === "string" && tamponValide(a.tampon) ? { tampon: a.tampon } : {}),
+    ...(Array.isArray(a.accueil) ? { accueil: accueilValide(a.accueil) } : {}),
   };
 }
+
+/** Texte libre d'une ligne, sans caractère de contrôle, borné ; vide = absent. */
+function texteLibre<K extends string>(cle: K, v: unknown, max: number): { [P in K]?: string } {
+  if (typeof v !== "string") return {};
+  const t = v.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+  return (t ? { [cle]: t } : {}) as { [P in K]?: string };
+}
+
+/** Tampon : uniquement un chemin SVG de commandes M/L/Q/Z et de nombres (rien d'exécutable). */
+export const tamponValide = (d: string) => d.length > 0 && d.length <= LIMITES.tampon && /^[MLQZ0-9 .,-]+$/.test(d);
+
+/** Ordre et visibilité des sections ; les inconnues sont ignorées, les manquantes ajoutées visibles à la fin. */
+export function accueilValide(x: readonly unknown[]): SectionAccueil[] {
+  const vues = new Set<IdSection>();
+  const res: SectionAccueil[] = [];
+  for (const v of x) {
+    const o = objet(v);
+    const id = o.id as IdSection;
+    if (!SECTIONS_ACCUEIL.includes(id) || vues.has(id)) continue;
+    vues.add(id);
+    res.push({ id, visible: o.visible !== false, ...texteLibre("nom", o.nom, LIMITES.nomSection) });
+  }
+  for (const id of SECTIONS_ACCUEIL) if (!vues.has(id)) res.push({ id, visible: true });
+  return res;
+}
+export const sectionsAccueil = (i: Identite): SectionAccueil[] => accueilValide(i.accueil ?? []);
+export const nomSection = (s: SectionAccueil) => s.nom ?? NOM_SECTION[s.id];
 export function affichageValide(x: unknown): Affichage {
   const a = objet(x);
   return {
     theme: (["clair", "sombre", "auto"] as const).includes(a.theme as ThemeChoisi) ? (a.theme as ThemeChoisi) : AFFICHAGE_PAR_DEFAUT.theme,
     teinte: TEINTES.some((t) => t.id === a.teinte) ? (a.teinte as Teinte["id"]) : AFFICHAGE_PAR_DEFAUT.teinte,
+    ...(a.taille === "systeme" ? { taille: "systeme" as const } : typeof a.taille === "number" && Number.isFinite(a.taille) ? { taille: Math.round(Math.min(125, Math.max(90, a.taille)) / 5) * 5 } : {}),
+    ...(a.densite === "aeree" || a.densite === "compacte" ? { densite: a.densite } : {}),
   };
 }
 /** Fusion de l'identité : la plus récente l'emporte (égalité : la locale). */
@@ -154,11 +224,39 @@ export function tisser(graine: number): Trame {
 }
 
 /** Couleurs de la trame : l'encre, sa version adoucie vers le fond, et la surface. */
-export function couleursTrame(encre: Encre, sombre: boolean, teinte: Teinte): [string, string, string] {
+export function couleursTrame(encre: Encre, sombre: boolean, teinte: Teinte, options: { seconde?: Encre | undefined; calme?: boolean | undefined } = {}): [string, string, string] {
   const a = sombre ? encre.sombre.accent : encre.clair.accent;
+  const b = options.seconde ? (sombre ? options.seconde.sombre.accent : options.seconde.clair.accent) : a;
   const fond = sombre ? teinte.sombre.surface : teinte.clair.surface;
-  return [melanger(a, fond, 0.15), melanger(a, fond, 0.6), melanger(a, fond, 0.88)];
+  // Calme : les fils se rapprochent du fond, le motif reste lisible sans attirer l'œil.
+  const k = options.calme ? [0.45, 0.72, 0.9] : [0.15, options.seconde ? 0.25 : 0.6, 0.88];
+  return [melanger(a, fond, k[0]!), melanger(b, fond, k[1]!), melanger(a, fond, k[2]!)];
 }
+
+/** Couleurs de la trame d'une identité (encre, seconde couleur, calme). */
+export const couleursIdentite = (i: Identite, sombre: boolean, teinte: Teinte) =>
+  couleursTrame(encreDe(i.encre), sombre, teinte, { seconde: i.seconde ? encreDe(i.seconde) : undefined, calme: i.trameCalme });
+
+/** Graine de la trame d'un espace : dérivée de celle de l'élève et de l'id (FNV-1a), stable et propre à chacun. */
+export function graineEspace(graine: number, espaceId: string): number {
+  let h = 0x811c9dc5 ^ graine;
+  for (let i = 0; i < espaceId.length; i++) { h ^= espaceId.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return ((h >>> 0) % 2_000_000_000) + 1;
+}
+
+/** Couleurs de la trame d'un espace : sa couleur de matière, adoucie vers le fond. */
+export function couleursEspace(couleur: string, sombre: boolean, teinte: Teinte, calme = false): [string, string, string] {
+  const fond = sombre ? teinte.sombre.surface : teinte.clair.surface;
+  const k = calme ? [0.5, 0.75, 0.9] : [0.2, 0.55, 0.85];
+  return [melanger(couleur, fond, k[0]!), melanger(couleur, fond, k[1]!), melanger(couleur, fond, k[2]!)];
+}
+
+/** Surface teintée par l'encre selon l'intensité choisie. */
+export const surfaceTeintee = (surface: string, accent: string, intensite: Intensite = "marquee") => melanger(surface, accent, INTENSITES[intensite]);
+
+/** Facteur de taille du texte (1 = tokens tels quels) ; « systeme » utilise la taille de police par défaut de l'appareil. */
+export const facteurTaille = (a: Affichage, taillePoliceSysteme = 16) =>
+  a.taille === undefined || a.taille === "systeme" ? Math.min(1.5, Math.max(0.85, taillePoliceSysteme / 16)) : a.taille / 100;
 
 export function melanger(a: string, b: string, t: number): string {
   const p = (h: string) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };

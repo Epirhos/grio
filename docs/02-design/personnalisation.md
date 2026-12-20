@@ -89,3 +89,17 @@ Voir l'[ADR 0012](../03-architecture/adr/0012-apparence-identite-et-affichage.md
 - Trame en fond d'écran.
 - Ordre des blocs d'Aujourd'hui.
 - Photo ou monogramme.
+
+## « Chez moi » (J43, 20 déc. 2026)
+
+Retour utilisateur : « je ne me sens pas chez moi ». La personnalisation devient visible en permanence, sans toucher à la
+structure ([ADR 0040](../03-architecture/adr/0040-chez-moi.md)) :
+
+- **couverture d'Aujourd'hui** : trame en grand, « Bonjour, prénom », devise, tampon dessiné au stylet, et un crayon pour
+  ouvrir l'atelier ;
+- **une trame et une icône par cours et activité**, en couverture d'espace et en lisière du Classeur ;
+- **présence de l'encre** (Sobre, Marquée, Vive) dans la barre latérale et la sélection, avec un contraste testé ;
+- **seconde couleur des fils** et **trame calme** ;
+- **confort** : taille du texte (qui suit l'appareil par défaut) et densité ;
+- **accueil à la carte** : sections masquées, réordonnées ou renommées ;
+- **atelier « Chez moi »** avec un aperçu en direct.
