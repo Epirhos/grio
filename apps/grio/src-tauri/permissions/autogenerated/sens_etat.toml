@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sens-etat"
+description = "Enables the sens_etat command without any pre-configured scope."
+commands.allow = ["sens_etat"]
+
+[[permission]]
+identifier = "deny-sens-etat"
+description = "Denies the sens_etat command without any pre-configured scope."
+commands.deny = ["sens_etat"]

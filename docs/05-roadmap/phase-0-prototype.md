@@ -47,6 +47,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J37 | Accessibilité · **fait le 20 déc. 2026** (ADR 0034) : gris conformes AA (test de contraste sur tous les fonds), focus visible partout, cibles 44 px, contraste élevé et couleurs forcées du système, audit des écrans sans problème, déclaration dans À propos | qualité | Lisible par tous, en classe comme en bibliothèque |
 | J38 | Mots écrits · **fait le 20 déc. 2026** (ADR 0035) : objectif en mots par semaine (activité ou cours), mots ajoutés pendant un focus seulement, texte collé exclu, « Séance de relecture » à zéro, compteur discret désactivable | productivité | Le roman, le mémoire, la dissertation avancent, mesurés sans surveillance |
 | J39 | IA sobre · **fait le 20 déc. 2026** (ADR 0036) : réponses MCP compactes et élaguées, passages ciblés par question dans un budget de tokens, secrets masqués à la sortie, tokens estimés au journal, carte du code `docs/CONTEXTE.md` pour le développement | IA | Moins de données qui sortent, moins de coût, mêmes réponses |
+| J40 | Recherche par le sens · **fait le 20 déc. 2026** (ADR 0037) : modèle Model2Vec téléchargé à la demande (empreintes vérifiées, int8, 150 Mo), Rust pur, 0,2 ms par texte sans GPU ; fusion mots + sens dans Notes, « Proche par le sens » avec le passage | IA locale | « énergie de la cellule » retrouve la note sur la mitochondrie, sans rien envoyer |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

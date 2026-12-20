@@ -36,7 +36,7 @@ les outils**, et c'est aussi là que se joue la confidentialité.
    (`node scripts/contexte.mjs`, à relancer à chaque jalon). CLAUDE.md demande de la lire d'abord, puis seulement les
    fichiers concernés. Les tests servent de spécification ; les ADR restent courts.
 
-### Modèle local (J40, prévu)
+### Modèle local (J40 : voir ADR 0037, qui remplace e5-small par Model2Vec après mesures)
 
 8. **Pas de LLM génératif livré.** En dessous d'une seconde sur CPU avec moins de 8 Go, un modèle génératif est soit trop
    lent soit trop faible. Ollama ou LM Studio restent utilisables par MCP s'ils sont déjà installés.

@@ -24,6 +24,9 @@ tauri-plugin-notification = "2"
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 # Délai de la reconnaissance du texte (J26) : déjà présent via Tauri.
 tokio = { version = "1", features = ["time"] }
+# Recherche par le sens (J40, ADR 0037) : Rust pur, sans DLL.
+tokenizers = { version = "0.21", default-features = false, features = ["fancy-regex"] }
+sha2 = "0.10"
 
 # Capture depuis n'importe où (J19, ADR 0016) : ordinateur seulement.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]

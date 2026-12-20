@@ -53,6 +53,11 @@
     "allow-enregistrer-piece",
     "allow-lire-piece",
     "allow-ranger-pieces",
-    "allow-reconnaitre-texte"
+    "allow-reconnaitre-texte",
+    "allow-sens-etat",
+    "allow-sens-installer",
+    "allow-sens-annuler",
+    "allow-sens-supprimer",
+    "allow-sens-vecteurs"
   ]
 }

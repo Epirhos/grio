@@ -5,6 +5,7 @@
 import { ReglagesPauses } from "../sources/pauses";
 import { ReglagesAgendas } from "./ReglagesAgendas";
 import { ReglagesEcriture } from "../ecriture/ecriture";
+import { ReglagesSens } from "../sens/sens";
 import { ReglagesCapture } from "../capture/ReglagesCapture";
 import { ReglagesSources } from "../sources/ReglagesSources";
 import { ReglagesRappels } from "../rappels/Rappels";
@@ -68,6 +69,9 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Agendas</span>
         <ReglagesAgendas />
 
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Recherche par le sens</span>
+        <ReglagesSens />
+
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Apparence</span>
         <Apparence />
 
@@ -75,7 +79,7 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <Transfert />
 
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>À propos</span>
-        <p className="t3 a-propos">Grio · tes données restent sur tes appareils. Polices : Inter, Literata, Lexend et polices KaTeX, sous licence SIL Open Font License 1.1. Formules : KaTeX (licence MIT). Icônes : Lucide (licence ISC). Détail : licences-tierces.txt.</p>
+        <p className="t3 a-propos">Grio · tes données restent sur tes appareils. Polices : Inter, Literata, Lexend et polices KaTeX, sous licence SIL Open Font License 1.1. Formules : KaTeX (licence MIT). Icônes : Lucide (licence ISC). Recherche par le sens : potion-multilingual-128M de Minish Lab (licence MIT), téléchargé à la demande. Détail : licences-tierces.txt.</p>
         <details className="accessibilite">
           <summary className="t2">Accessibilité</summary>
           <p className="t2">Grio vise le niveau AA des règles WCAG 2.1 (RGAA). Textes à 4,5:1 au moins sur tous les fonds, vérifiés à chaque version ; navigation au clavier avec focus visible ; cibles de 44 px au doigt ; réglages « contraste élevé » et « couleurs forcées » du système respectés ; police Lexend proposée dans Apparence.</p>

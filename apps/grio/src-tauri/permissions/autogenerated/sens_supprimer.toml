@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sens-supprimer"
+description = "Enables the sens_supprimer command without any pre-configured scope."
+commands.allow = ["sens_supprimer"]
+
+[[permission]]
+identifier = "deny-sens-supprimer"
+description = "Denies the sens_supprimer command without any pre-configured scope."
+commands.deny = ["sens_supprimer"]

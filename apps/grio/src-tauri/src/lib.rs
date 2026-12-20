@@ -13,6 +13,7 @@ mod coffre;
 mod extension;
 mod ia;
 mod pieces;
+mod sens;
 
 macro_rules! commandes {
     ($($extra:path),*) => {
@@ -31,7 +32,12 @@ macro_rules! commandes {
             pieces::enregistrer_piece,
             pieces::lire_piece,
             pieces::ranger_pieces,
-            pieces::reconnaitre_texte
+            pieces::reconnaitre_texte,
+            sens::sens_etat,
+            sens::sens_installer,
+            sens::sens_annuler,
+            sens::sens_supprimer,
+            sens::sens_vecteurs
             $(, $extra)*
         ]
     };

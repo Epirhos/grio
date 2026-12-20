@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sens-installer"
+description = "Enables the sens_installer command without any pre-configured scope."
+commands.allow = ["sens_installer"]
+
+[[permission]]
+identifier = "deny-sens-installer"
+description = "Denies the sens_installer command without any pre-configured scope."
+commands.deny = ["sens_installer"]

@@ -5,7 +5,8 @@
  */
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { disposer, titreDeNote, type Graphe } from "@grio/core";
+import { disposer, fusionnerRecherche, titreDeNote, type Graphe } from "@grio/core";
+import { InviteSens, useEtatSens, useRechercheSens } from "../sens/sens";
 import { useEtat } from "../etat/magasin";
 import { useIndex } from "../etat/index";
 import type { NoteBrouillon } from "../etat/types";
@@ -76,23 +77,38 @@ function Liste({ q, garder, parId, aller, index }: {
 }) {
   const { etat } = useEtat();
   const maintenant = Date.now();
-  const recherche = q.trim() ? index.chercher(q, 200).filter((r) => { const n = parId.get(r.id); return n && garder(n); }) : null;
+  const { etat: sens } = useEtatSens();
+  const filtrees = [...parId.values()].filter(garder);
+  const cleCandidates = filtrees.map((n) => `${n.id}:${n.modifieLe}`).join("|");
+  // Clé stable : la recherche par le sens ne se relance que si les notes changent vraiment.
+  const candidates = useMemo(() => filtrees, [cleCandidates]);
+  const parSens = useRechercheSens(q, candidates, !!sens?.installe);
+  const parMots = q.trim() ? index.chercher(q, 200).filter((r) => { const n = parId.get(r.id); return n && garder(n); }) : null;
+  // Mots et sens fusionnés : un résultat trouvé seulement par le sens le dit, avec son passage.
+  const recherche = parMots && (parSens.length
+    ? fusionnerRecherche(parMots.map((r) => r.id), parSens.map((s) => s.noteId)).map(({ id, seulementSens }) => ({
+      id, mots: parMots.find((r) => r.id === id), sens: seulementSens ? parSens.find((s) => s.noteId === id) : undefined,
+    }))
+    : parMots.map((r) => ({ id: r.id, mots: r, sens: undefined })));
   const notes = recherche
-    ? recherche.map((r) => ({ n: parId.get(r.id)!, r }))
-    : [...parId.values()].filter(garder).sort((a, b) => b.modifieLe.localeCompare(a.modifieLe)).map((n) => ({ n, r: undefined }));
+    ? recherche.map((x) => ({ n: parId.get(x.id)!, r: x.mots, s: x.sens }))
+    : [...candidates].sort((a, b) => b.modifieLe.localeCompare(a.modifieLe)).map((n) => ({ n, r: undefined, s: undefined }));
 
   if (!parId.size) return <p className="vide">Aucune note pour l'instant. « Nouvelle note » (Ctrl N) en crée une.</p>;
-  if (!notes.length) return <p className="vide">{recherche ? `Aucune note ne contient « ${q.trim()} ».` : "Aucune note dans ce filtre."}</p>;
+  const invite = recherche && notes.length < 3 && sens && !sens.installe && !sens.telechargement
+    ? <InviteSens ouvrirReglages={() => window.dispatchEvent(new Event("grio:reglages"))} /> : null;
+  if (!notes.length) return <><p className="vide">{recherche ? `Aucune note ne contient « ${q.trim()} ».` : "Aucune note dans ce filtre."}</p>{invite}</>;
 
   let dernier = "";
   return (
     <div className="lignes liste-notes" role="list">
-      {recherche && <p className="t3 compte-resultats">{notes.length} note{notes.length > 1 ? "s" : ""}, les titres d'abord</p>}
-      {notes.map(({ n, r }) => {
+      {recherche && <p className="t3 compte-resultats">{notes.length} note{notes.length > 1 ? "s" : ""}, {parSens.length ? "par les mots puis par le sens" : "les titres d'abord"}</p>}
+      {notes.map(({ n, r, s }) => {
         const e = etat.espaces.find((x) => x.id === n.espaceId);
         const g = recherche ? "" : groupe(n.modifieLe, maintenant);
         const entete = g && g !== dernier ? (dernier = g) : null;
-        const apercu = r ? null : n.texte.replace(/\[\[[^\]|]*\|?([^\]]*)\]\]/g, "$1").replace(/[#>*`_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+        const passage = s ? s.passage.replace(`${titreDeNote(n)}. `, "") : "";
+        const apercu = r ? null : s ? `${passage.slice(0, 160)}${passage.length > 160 ? "…" : ""}` : n.texte.replace(/\[\[[^\]|]*\|?([^\]]*)\]\]/g, "$1").replace(/[#>*`_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
         return (
           <div key={n.id} role="listitem">
             {entete && <span className="etiquette groupe-date">{entete}</span>}
@@ -100,10 +116,12 @@ function Liste({ q, garder, parId, aller, index }: {
               <span className="haut"><span className="titre">{titreDeNote(n)}</span>
                 <span className="fin"><Pastille espace={e} />{e?.nom ?? "À ranger"} · {new Date(n.modifieLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span></span>
               <span className="extrait">{r ? <Extrait texte={r.extrait} debut={r.debut} longueur={r.longueur} /> : apercu}</span>
+              {s && <span className="t3 proche-sens">Proche par le sens</span>}
             </button>
           </div>
         );
       })}
+      {invite}
     </div>
   );
 }

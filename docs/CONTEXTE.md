@@ -39,6 +39,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `revue.ts` — Revue de la semaine (C3, J23, ADR 0020).
 - `saisie.ts` — Saisie rapide : une seule ligne, Grio comprend le reste.
 - `semaineType.ts` — Semaine type (R3, J24, ADR 0021) : enregistrer une semaine, l'appliquer sur plusieurs semaines, une sur deux ou en alternance A/B.
+- `sens.ts` — Recherche par le sens (J40, ADR 0037) : logique pure.
 - `sources.ts` — Sources (J20, ADR 0017) : adresses, mots-clés du lanceur et citations.
 - `surlignage.ts` — Surlignage → question (P6, J27, ADR 0024).
 - `taches.ts` — Tâches (J8) : sous-tâches en arbre, avancement, dépendances, groupes par échéance.
@@ -124,6 +125,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `rappels/useRappels.ts` — Programme les rappels (J21, ADR 0018).
 - `revue/Revue.tsx` — Revue de la semaine (C3, J23, ADR 0020) : d'abord ce qui est fait, puis ce qui est à replacer, puis la semaine suivante.
 - `revue/reglages.ts` — Réglages de la revue (propres à cet appareil) et semaines déjà revues.
+- `sens/sens.tsx` — Recherche par le sens (J40, ADR 0037).
 - `sources/ChoixMoteur.tsx` — Premier usage : choisir son moteur, sans option présélectionnée (Qwant, Ecosia, DuckDuckGo, Google).
 - `sources/DialogueCitation.tsx` — Citer un passage (S2) : aperçu modifiable, puis insertion dans la note.
 - `sources/PanneauSources.tsx` — Panneau Sources (J20, ADR 0017) : un site à côté de la note, sur ordinateur.
@@ -155,4 +157,5 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `lib.rs` — Point d'entrée de Grio, partagé par l'ordinateur et le mobile.
 - `main.rs` — Pas de console en plus de la fenêtre sous Windows, en version publiée.
 - `pieces.rs` — Pièces jointes du coffre (J26, ADR 0023) : photos du tableau dans `pieces/<id>.jpg`.
+- `sens.rs` — Recherche par le sens (J40, ADR 0037) : modèle d'embeddings statique Model2Vec (potion-multilingual-128M, MIT), en Rust pur.
 - `sources.rs` — Sources (J20, ADR 0017) — ordinateur seulement.

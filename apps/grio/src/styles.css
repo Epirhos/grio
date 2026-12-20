@@ -906,3 +906,10 @@ input.puce:focus-visible,.fiche-tache input.puce:focus-visible,input.puce.filtre
 }
 .accessibilite summary{cursor:pointer;margin:var(--sp-2) 0}.accessibilite p{margin:var(--sp-2) 0}
 .compteur-mots{display:block;font-size:var(--fs-12);margin-top:var(--sp-2);text-align:right}
+.reglages-sens{display:flex;flex-direction:column;gap:var(--sp-2)}
+.reglages-sens .btn{align-self:flex-start}
+.progression-sens,.ligne-sens{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.progression-sens progress{flex:1;min-width:160px;accent-color:var(--accent)}
+.proche-sens{display:block;font-size:var(--fs-12);margin-top:2px}
+.invite-sens{margin-top:var(--sp-3)}
+.invite-sens .lien{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer}
