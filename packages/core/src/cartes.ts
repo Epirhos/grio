@@ -6,6 +6,7 @@
  * L'état de mémoire (FSRS) est rangé ailleurs, sous un id stable : note + empreinte de la question.
  */
 import { normaliser } from "./liens.js";
+import { sansEncre } from "./encre.js";
 import { reviser, type Memoire, type NoteFsrs } from "./fsrs.js";
 
 export interface CarteTiree {
@@ -25,7 +26,7 @@ export function empreinte(texte: string): string {
 const nettoyer = (l: string) => l.replace(/^\\\?/, "?");
 
 export function cartesDe(note: { id: string; texte: string }): CarteTiree[] {
-  const lignes = note.texte.split("\n");
+  const lignes = sansEncre(note.texte).split("\n");
   const res: CarteTiree[] = [];
   for (let i = 0; i < lignes.length; i++) {
     const l = nettoyer(lignes[i]!.trim());

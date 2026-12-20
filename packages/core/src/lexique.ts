@@ -4,6 +4,7 @@
  * les cartes (« ? Q :: R ») et par les champs Dataview d'Obsidian (ADR 0010).
  */
 import { normaliser } from "./liens.js";
+import { sansEncre } from "./encre.js";
 
 export interface Definition { terme: string; definition: string; noteId: string; espaceId?: string }
 
@@ -11,7 +12,7 @@ const nettoyer = (s: string) => s.replace(/^[-*>\s]+/, "").replace(/^#+\s*/, "")
 
 export function definitionsDe(note: { id: string; texte: string; espaceId?: string }): Definition[] {
   const res: Definition[] = [];
-  for (const brute of note.texte.split("\n")) {
+  for (const brute of sansEncre(note.texte).split("\n")) {
     const l = brute.trim().replace(/^\\\?/, "?");
     if (l.startsWith("?")) continue;
     const i = l.indexOf(":=");
@@ -81,7 +82,7 @@ export function occurrences(texte: string, cles: Iterable<string>): Occurrence[]
 export function notionsDe(texte: string): string[] {
   const n = new Map<string, string>();
   const ajouter = (s: string) => { const t = nettoyer(s).replace(/[?:.!]+$/, "").trim(); if (t.length >= 2 && t.length <= 60) n.set(normaliser(t), t); };
-  for (const brute of texte.split("\n")) {
+  for (const brute of sansEncre(texte).split("\n")) {
     const l = brute.trim();
     if (/^#{1,6}\s/.test(l)) ajouter(l);
     const i = l.indexOf(":=");

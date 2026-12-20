@@ -13,6 +13,7 @@
  * Le reste (espaces, créneaux, tâches, vues) vit dans `grio.json`.
  */
 import type { Id, IsoDateTime } from "./model.js";
+import { sansEncre } from "./encre.js";
 
 export interface NoteCoffre {
   id: Id;
@@ -107,7 +108,7 @@ export function fichierVersNote(contenu: string, idParDefaut: Id, espaceParDefau
  * Tolère l'échappement Markdown (« \? »).
  */
 export function questionsDe(texte: string): string[] {
-  return texte
+  return sansEncre(texte)
     .split("\n")
     .map((l) => l.trim())
     .map((l) => l.replace(/^\\\?/, "?"))
@@ -122,7 +123,7 @@ export function questionsDe(texte: string): string[] {
  */
 export function titreDeNote(n: { titre: string; texte: string }): string {
   if (n.titre.trim()) return n.titre.trim();
-  const ligne = n.texte.split("\n").map((l) => l.trim()).find(Boolean) ?? "";
+  const ligne = sansEncre(n.texte).split("\n").map((l) => l.trim()).find(Boolean) ?? "";
   const brut = ligne
     .replace(/^(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+|\\?\?\s*)/, "")
     .replace(/(\*\*|__|\*|_|`|~~)/g, "")

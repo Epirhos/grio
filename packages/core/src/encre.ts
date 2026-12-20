@@ -139,6 +139,11 @@ export interface BlocEncre { version: 1; id: string; hauteur: number; papier: Pa
 interface TraitEcrit { id: string; o: "s" | "h"; c: string; e: number; d: string }
 
 const MAX_EFFACES = 5000;
+/** Plafonds (avis de l'expert sécurité) : un fichier piégé ne doit jamais geler l'app. */
+export const PLAFONDS = { nombresParBloc: 500_000, nombresParTrait: 60_000, caracteresParLigne: 400_000, traits: 20_000, coordonnee: 1_000_000, legende: 300 };
+
+/** Légende : texte brut d'une ligne, sans accent grave (il fermerait le bloc Markdown). */
+export const nettoyerLegende = (s: string) => s.replace(/[\u0000-\u001f\u007f`]/g, " ").replace(/\s+/g, " ").trim().slice(0, PLAFONDS.legende);
 
 export function encoderTrait(tr: Trait): string {
   let px = 0, py = 0, pp = 0;
@@ -153,7 +158,7 @@ export function encoderTrait(tr: Trait): string {
 
 /** Texte du bloc (sans les clôtures). */
 export function encoder(b: BlocEncre): string {
-  const entete = { v: 1, id: b.id, h: Math.round(b.hauteur), papier: b.papier, ...(b.legende ? { legende: b.legende.slice(0, 500) } : {}), ...(b.effaces.length ? { x: b.effaces.slice(-MAX_EFFACES) } : {}) };
+  const entete = { v: 1, id: b.id, h: Math.round(b.hauteur), papier: b.papier, ...(b.legende && nettoyerLegende(b.legende) ? { legende: nettoyerLegende(b.legende) } : {}), ...(b.effaces.length ? { x: b.effaces.slice(-MAX_EFFACES) } : {}) };
   return [JSON.stringify(entete), ...b.traits.map(encoderTrait)].join("\n");
 }
 
@@ -164,11 +169,17 @@ function lireTrait(t: unknown): Trait | null {
   if (!t || typeof t !== "object") return null;
   const x = t as Partial<TraitEcrit>;
   if (typeof x.d !== "string" || !ID.test(String(x.id)) || !COULEUR.test(String(x.c)) || typeof x.e !== "number" || !Number.isFinite(x.e)) return null;
+  if (x.d.length > PLAFONDS.caracteresParLigne) return null;
   const n = x.d.split(",").map(Number);
-  if (n.length % 3 || n.length > 300_000 || n.some((v) => !Number.isInteger(v))) return null;
+  if (n.length % 3 || n.length > PLAFONDS.nombresParTrait || n.some((v) => !Number.isSafeInteger(v))) return null;
   const points: PointEncre[] = [];
   let px = 0, py = 0, pp = 0;
-  for (let i = 0; i < n.length; i += 3) { px += n[i]!; py += n[i + 1]!; pp += n[i + 2]!; points.push({ x: px / 10, y: py / 10, p: Math.max(0, Math.min(1, pp / 15)) }); }
+  const C = PLAFONDS.coordonnee * 10;
+  for (let i = 0; i < n.length; i += 3) {
+    px += n[i]!; py += n[i + 1]!; pp += n[i + 2]!;
+    if (Math.abs(px) > C || Math.abs(py) > C) return null;
+    points.push({ x: px / 10, y: py / 10, p: Math.max(0, Math.min(1, pp / 15)) });
+  }
   return points.length ? { id: x.id!, outil: x.o === "h" ? "surligneur" : "stylo", couleur: x.c!, e: Math.max(0.5, Math.min(60, x.e)), points } : null;
 }
 
@@ -181,16 +192,21 @@ export function decoder(texte: string): BlocEncre | null {
   const h = Number(entete.h);
   const traits: Trait[] = [];
   const vus = new Set<string>();
-  for (const l of lignes.slice(1, 20_001)) {
+  let budget = PLAFONDS.nombresParBloc;
+  for (const l of lignes.slice(1, PLAFONDS.traits + 1)) {
+    if (l.length > PLAFONDS.caracteresParLigne) continue; // vérifié avant JSON.parse
     let t: Trait | null = null;
     try { t = lireTrait(JSON.parse(l)); } catch { /* ligne abîmée : ignorée */ }
-    if (t && !vus.has(t.id)) { vus.add(t.id); traits.push(t); }
+    if (!t || vus.has(t.id)) continue;
+    budget -= t.points.length * 3;
+    if (budget < 0) break;
+    vus.add(t.id); traits.push(t);
   }
   const effaces = Array.isArray(entete.x) ? entete.x.filter((i): i is string => typeof i === "string" && ID.test(i)).slice(-MAX_EFFACES) : [];
   return {
     version: 1, id: String(entete.id), hauteur: Number.isFinite(h) && h > 0 && h < 100_000 ? h : 420,
     papier: PAPIERS.includes(entete.papier as Papier) ? (entete.papier as Papier) : "blanc",
-    ...(typeof entete.legende === "string" && entete.legende.trim() ? { legende: entete.legende.slice(0, 500) } : {}),
+    ...(typeof entete.legende === "string" && nettoyerLegende(entete.legende) ? { legende: nettoyerLegende(entete.legende) } : {}),
     traits, effaces,
   };
 }
@@ -218,3 +234,41 @@ export function fusionnerBlocs(a: BlocEncre, b: BlocEncre): BlocEncre {
 }
 /** Id de trait croissant dans le temps (base 36, 9 caractères) + suffixe aléatoire : l'ordre par id = l'ordre de tracé. */
 export const idTrait = (maintenant: number, alea: string) => `${maintenant.toString(36).padStart(9, "0")}${alea.replace(/[^a-z0-9]/gi, "").slice(0, 6)}`;
+
+/* ---------- Blocs dans le texte d'une note ---------- */
+
+const BLOC = /^```grio-encre[^\n]*\n([\s\S]*?)^```[ \t]*$/gm;
+
+/** Blocs d'encre d'un texte Markdown, dans l'ordre. */
+export function blocsDe(texte: string): BlocEncre[] {
+  const res: BlocEncre[] = [];
+  for (const m of texte.matchAll(BLOC)) { const b = decoder(m[1] ?? ""); if (b) res.push(b); }
+  return res;
+}
+
+/**
+ * Le texte sans l'encre : pour la recherche, le lexique, les cartes et l'assistant IA.
+ * Chaque bloc devient « [écriture manuscrite : légende] ».
+ */
+export function sansEncre(texte: string): string {
+  return texte.replace(BLOC, (_t, corps: string) => {
+    const b = decoder(corps);
+    return b?.legende ? `[écriture manuscrite : ${b.legende}]` : "[écriture manuscrite]";
+  });
+}
+
+/**
+ * Fusion d'une note modifiée sur deux appareils, quand seule l'encre diffère :
+ * même texte hors encre, mêmes blocs (par id) → union des traits. Sinon `null` (vrai conflit).
+ */
+export function fusionnerTexteEncre(a: string, b: string): string | null {
+  const ids = (t: string) => blocsDe(t).map((x) => x.id).join("|");
+  const squelette = (t: string) => t.replace(BLOC, (_m, corps: string) => `\u0000${decoder(corps)?.id ?? "?"}\u0000`);
+  if (squelette(a) !== squelette(b) || ids(a) !== ids(b) || !ids(a)) return null;
+  const autres = new Map(blocsDe(b).map((x) => [x.id, x]));
+  return a.replace(BLOC, (m, corps: string) => {
+    const x = decoder(corps);
+    const y = x && autres.get(x.id);
+    return x && y ? "```grio-encre\n" + encoder(fusionnerBlocs(x, y)) + "\n```" : m;
+  });
+}

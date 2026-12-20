@@ -6,6 +6,7 @@
  *   mais sans titre ni cours.
  */
 import {
+  sansEncre,
   IndexNotes, avancement, cartesDe, enfantsTries, entrelacer, etatsDepuisJournal, fileDuJour, titreDeNote,
   JOURNEES_PAR_DEFAUT, type Alias, type Creneau, type EntreeJournal, type Espace, type NoteCoffre, type Tache,
 } from "@grio/core";
@@ -61,7 +62,8 @@ export class VueIA {
 
   /** Remplace les liens vers une note invisible (le texte affiché pourrait trahir son titre). */
   texteSur(n: NoteCoffre): string {
-    let texte = n.texte.replace(/\[\[([^\[\]|\n]{1,200})(?:\|([^\[\]\n]{1,200}))?\]\]/g, (tout, cible: string) => {
+    // Encre : jamais les traits, seulement « [écriture manuscrite : légende] » (donnée de l'élève, dans l'enveloppe).
+    let texte = sansEncre(n.texte).replace(/\[\[([^\[\]|\n]{1,200})(?:\|([^\[\]\n]{1,200}))?\]\]/g, (tout, cible: string) => {
       const id = this.index.resoudre(cible);
       return id ? `[[${this.index.titre(id)}]]` : `[[${NON_PARTAGEE}]]`;
     });

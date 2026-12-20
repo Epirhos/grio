@@ -4,6 +4,7 @@
  * recherche et carte des liens. Tout est calculé à la demande, sur l'appareil.
  */
 import { titreDeNote } from "./coffre.js";
+import { sansEncre } from "./encre.js";
 
 export interface NoteLiable {
   id: string;
@@ -236,7 +237,7 @@ export class IndexNotes {
       const e = this.entrees.get(n.id);
       if (e && e.note.texte === n.texte && e.note.titre === n.titre) { e.note = n; continue; }
       const titre = titreDeNote(n);
-      const corps = plat(n.texte);
+      const corps = plat(sansEncre(n.texte));
       this.entrees.set(n.id, { note: n, titre, titreN: normaliser(titre), corps, corpsN: normaliser(corps), liens: liensDe(n.texte) });
       change = true;
     }

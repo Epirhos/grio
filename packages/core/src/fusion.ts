@@ -8,6 +8,7 @@
  */
 import { empreinte, fusionnerJournaux, type Alias, type EntreeJournal } from "./cartes.js";
 import { formater, recevoir, tic, type Horloge } from "./horloge.js";
+import { fusionnerTexteEncre } from "./encre.js";
 
 export const COLLECTIONS = ["espaces", "taches", "creneaux", "notes", "vues"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
@@ -31,6 +32,9 @@ export interface Replique extends Collections {
   alias: Alias;
   tombes: Tombe[];
 }
+
+/** Tout sauf le texte, la date de modification et les versions. */
+const horsTexte = ({ texte: _t, hlc: _h, sync: _s, modifieLe: _m, ...r }: Versionne & { modifieLe?: string }) => JSON.stringify(r);
 
 const memeContenu = (a: Versionne, b: Versionne) => {
   const sans = ({ hlc: _h, sync: _s, ...r }: Versionne) => r;
@@ -134,6 +138,16 @@ export function fusionner(local: Replique, distant: Replique, horloge: Horloge, 
       if (r.hlc === l.sync || (commun !== undefined && r.hlc === commun)) { sortie.set(id, l); continue; } // seul le local a changé
       if (l.hlc === r.sync || (commun !== undefined && l.hlc === commun)) { sortie.set(id, { ...r, ...(r.hlc ? { sync: r.hlc } : {}) }); resume.modifies++; continue; } // seul le distant a changé
       if (memeContenu(l, r)) { const g = plusRecent(l.hlc, r.hlc) ? l : r; sortie.set(id, g.hlc ? { ...g, sync: g.hlc } : g); continue; }
+      // Note dont seule l'encre a changé des deux côtés : union des traits, sans copie (ADR 0011).
+      if (col === "notes" && typeof l.texte === "string" && typeof r.texte === "string" && horsTexte(l) === horsTexte(r)) {
+        const texte = fusionnerTexteEncre(l.texte, r.texte);
+        if (texte !== null) {
+          h = tic(h, maintenant);
+          sortie.set(id, { ...(plusRecent(l.hlc, r.hlc) ? l : r), texte, hlc: formater(h), ...(r.hlc ? { sync: r.hlc } : {}) });
+          resume.modifies++;
+          continue;
+        }
+      }
       // Les deux ont changé : la version la plus récente garde l'id, l'autre devient une copie.
       const [g, p] = plusRecent(l.hlc, r.hlc) ? [l, r] : [r, l];
       const c = copie(p);

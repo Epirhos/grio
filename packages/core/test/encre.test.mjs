@@ -63,3 +63,45 @@ test("largeur : la pression module le stylo, pas le surligneur", () => {
   assert.ok(largeurEn(t, 1) > largeurEn(t, 0));
   assert.equal(largeurEn({ ...t, outil: "surligneur" }, 0), largeurEn({ ...t, outil: "surligneur" }, 1));
 });
+
+import { sansEncre, blocsDe, fusionnerTexteEncre, PLAFONDS, titreDeNote, cartesDe, fusionner, versionnerTout, horlogeNeuve } from "../dist/index.js";
+
+const bloc = (id, traits, extra = {}) => "```grio-encre\n" + encoder({ version: 1, id, hauteur: 420, papier: "ligne", effaces: [], traits, ...extra }) + "\n```";
+
+test("texte sans encre : recherche, titre, cartes, IA", () => {
+  const t = bloc("b1", [ligne("t1", 0, 9)], { legende: "Schéma \u0060du handshake" }) + "\n\n? Question\nRéponse";
+  assert.equal(blocsDe(t).length, 1);
+  assert.equal(blocsDe(t)[0].legende, "Schéma du handshake"); // l'accent grave fermerait le bloc Markdown
+  assert.match(sansEncre(t), /^\[écriture manuscrite : Schéma/);
+  assert.ok(!sansEncre(t).includes("{"));
+  assert.equal(titreDeNote({ titre: "", texte: t }).startsWith("[écriture"), true);
+  assert.equal(cartesDe({ id: "n", texte: t }).length, 1);
+});
+
+test("plafonds : un bloc piégé est borné sans geler", () => {
+  const enorme = Array.from({ length: 20 }, (_, i) => `{"id":"t${i}","o":"s","c":"ink","e":2,"d":"${Array(PLAFONDS.nombresParTrait / 3).fill("1,1,0").join(",")}"}`).join("\n");
+  const t0 = performance.now();
+  const b = decoder(`{"v":1,"id":"b"}\n${enorme}\n{"id":"loin","o":"s","c":"ink","e":2,"d":"99999999999,0,0"}`);
+  assert.ok(performance.now() - t0 < 2000);
+  assert.ok(b.traits.reduce((s, t) => s + t.points.length * 3, 0) <= PLAFONDS.nombresParBloc);
+  assert.ok(!b.traits.some((t) => t.id === "loin"));
+});
+
+test("fusion de notes : seule l'encre diffère → union des traits, sans copie", () => {
+  const avant = `Intro\n\n${bloc("b1", [ligne("t1", 0, 9)])}\n\nFin`;
+  const pc = avant.replace(/```grio-encre\n[\s\S]*?\n```/, bloc("b1", [ligne("t1", 0, 9), ligne("t2", 0, 20)]));
+  const tel = avant.replace(/```grio-encre\n[\s\S]*?\n```/, bloc("b1", [ligne("t3", 0, 30)], { effaces: ["t1"] }));
+  const fusion = fusionnerTexteEncre(pc, tel);
+  assert.deepEqual(blocsDe(fusion)[0].traits.map((t) => t.id), ["t2", "t3"]);
+  assert.equal(fusionnerTexteEncre(pc, tel.replace("Fin", "Fin modifiée")), null);
+
+  const note = (texte, modifieLe) => ({ id: "n1", titre: "Schéma", texte, modifieLe });
+  const base = versionnerTout({ espaces: [], taches: [], creneaux: [], vues: [], notes: [note(avant, "a")], tombes: [], journal: [], alias: {} }, horlogeNeuve("A"), 1000);
+  const commun = base.etat.notes[0];
+  const A = { ...base.etat, notes: [{ ...note(pc, "b"), hlc: "00000001a-0000-A", sync: commun.hlc }] };
+  const B = { ...base.etat, notes: [{ ...note(tel, "c"), hlc: "00000001b-0000-B", sync: commun.hlc }] };
+  const { replique, resume } = fusionner(A, B, horlogeNeuve("A"), 5000);
+  assert.equal(resume.conflits.length, 0);
+  assert.equal(replique.notes.length, 1);
+  assert.deepEqual(blocsDe(replique.notes[0].texte)[0].traits.map((t) => t.id), ["t2", "t3"]);
+});
