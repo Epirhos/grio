@@ -1250,7 +1250,7 @@ html.fenetre-compagnon,html.fenetre-compagnon body,html.fenetre-compagnon #racin
 .proposition-compagnon .ligne-boutons{display:flex;gap:6px}
 
 /* Quand je commence (J46) */
-.si-alors{gap:6px;padding-top:var(--sp-3);border-top:1px solid var(--separator)}
+.si-alors{gap:6px}
 .ligne-si-alors-champ{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;font-size:var(--fs-13);color:var(--text-2)}
 .ligne-si-alors-champ input{height:36px;padding:0 10px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--bg);color:var(--text);font:inherit;font-size:var(--fs-15)}
 .ligne-si-alors-champ input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}

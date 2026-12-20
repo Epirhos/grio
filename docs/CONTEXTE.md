@@ -19,9 +19,11 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `echauffement.ts` — Échauffement avant un cours (P5, J28, ADR 0025) : 3 questions du cours, non notées, proposées autour du début du créneau.
 - `encre.ts` — Encre (J13, ADR 0011) : géométrie pure des traits, sans interface.
 - `export.ts` — Exporter (J22, ADR 0019) : Markdown portable, encre en SVG autonome, nom de fichier sûr, zip.
+- `formes.ts` — Formes parfaites (J46, ADR 0043) : on garde le trait appuyé 400 ms à la fin, Grio le redresse.
 - `formules.ts` — Formules LaTeX dans les notes (J18, ADR 0015) : repérage pur, sans rendu.
 - `fsrs.ts` — FSRS-5 (Free Spaced Repetition Scheduler), poids par défaut, calcul local.
 - `fusion.ts` — Transfert entre appareils sans serveur (J11, ADR 0009).
+- `graphique.ts` — Graphiques dans les notes (J46, ADR 0043).
 - `guide.ts` — Guide (J44, ADR 0041) : le catalogue des fonctionnalités, versionné avec l'app.
 - `horloge.ts` — Horloge logique hybride (HLC) : un horodatage par modification, comparable entre appareils même si leurs horloges sont décalées (ADR 0009).
 - `ics.ts` — Lecture d'un calendrier iCalendar (.ics, RFC 5545) : export d'emploi du temps (CESI, Moodle, Google, Outlook).
@@ -46,6 +48,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `sens.ts` — Recherche par le sens (J40, ADR 0037) : logique pure.
 - `sources.ts` — Sources (J20, ADR 0017) : adresses, mots-clés du lanceur et citations.
 - `surlignage.ts` — Surlignage → question (P6, J27, ADR 0024).
+- `tableur.ts` — Tableur léger (J46, ADR 0043) : une cellule qui commence par « = » est une formule.
 - `taches.ts` — Tâches (J8) : sous-tâches en arbre, avancement, dépendances, groupes par échéance.
 - `transfert.ts` — Archive de transfert « .grio » (J11, ADR 0009) : un fichier JSON (pas de zip, donc aucun chemin à extraire), versionné, chiffré par défaut (Argon2i…
 - `voix.ts` — Saisie vocale (J45, ADR 0042) : la voix ne fait que transcrire.
@@ -86,13 +89,14 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `composants/FicheTache.tsx` — Fiche d'une tâche : tout se modifie sur place, sans « Enregistrer ».
 - `composants/Focus.tsx` — Mode focus avec parking des idées (J12, X2).
 - `composants/ImportIcs.tsx` — Importer un emploi du temps (.ics).
+- `composants/Infobulles.tsx` — Infobulles (J46) : une seule bulle pour toute l'app, sur tout élément `data-tip`.
 - `composants/LienNote.ts` — Lien vers une note dans l'éditeur (ADR 0006).
 - `composants/RangerDans.tsx` — « Ranger dans » : tous les cours et activités en une rangée, les plus probables d'abord (en cours → prochain → dernier → utilisé cette semaine : rè…
 - `composants/Reformuler.tsx` — « Reformule d'abord » (J12, M2) : rappel libre avant de relire.
 - `composants/Reglages.tsx` — Réglages, volontairement courts : la journée de travail (utilisée par « Placer pour moi ») le thème et l'accès d'un assistant IA (lecture seule, dé…
 - `composants/ReglagesAgendas.tsx` — Réglages · Agendas (J34, ADR 0031) : renommer, recolorer, retirer.
 - `composants/SaisieRapide.tsx` — Ajouter : une seule ligne pour une tâche ou un créneau.
-- `composants/SiAlors.tsx` — « Si… alors » sur la fiche (C4, J31, ADR 0028).
+- `composants/SiAlors.tsx` — « Si… alors » (C4, J31, ADR 0028 ; refait en J46, ADR 0043) : intention de mise en œuvre.
 - `composants/SousTaches.tsx` — Sous-tâches en arbre (3 niveaux au plus).
 - `composants/SuiviAbonnements.tsx` — Emplois du temps suivis par lien (J15) : une ligne discrète par abonnement, sous l'en-tête du Planning.
 - `composants/TacheLigne.tsx` — (sans en-tête)
@@ -110,8 +114,13 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `durees/durees.tsx` — Durées personnelles (P4, J30, ADR 0027).
 - `echauffement/Echauffement.tsx` — Échauffement avant un cours (P5, J28, ADR 0025) : 3 questions du cours, non notées, 15 min avant à 5 min après le début du créneau.
 - `ecriture/ecriture.tsx` — Mots écrits pendant un focus (A4, J38, ADR 0035).
+- `editeur/Graphique.tsx` — Bloc graphique d'une note (J46, ADR 0043) : barres, courbe, camembert, nuage de points.
+- `editeur/Outils.tsx` — Outils de l'éditeur (J46, ADR 0043) : boutons-icônes groupés avec infobulle, et barre flottante du tableau posée juste au-dessus du tableau en cour…
+- `editeur/tableur.ts` — Formules dans les tableaux des notes (J46, ADR 0043).
 - `encre/VueBlocEncre.tsx` — Vue d'un bloc d'encre (J13).
+- `encre/couleurs.ts` — Couleurs d'encre : liste fermée de tokens (jamais de valeur libre dans le style).
 - `encre/extension.ts` — Bloc d'encre (J13, ADR 0011) : un bloc de code clôturé « grio-encre » rendu par une vue dédiée.
+- `encre/redressement.tsx` — Geste « garder appuyé pour redresser » (J46, ADR 0043), commun à la planche et aux blocs d'écriture.
 - `etat/abonnements.ts` — Abonnements iCal côté app (J15, ADR 0013) : récupération par la commande native, actualisation au lancement puis toutes les 6 h, état propre à l'ap…
 - `etat/apparence.ts` — Applique l'apparence (J14, ADR 0012) à la racine du document, uniquement par variables CSS : aucun composant ne contient de couleur.
 - `etat/fiche.tsx` — Ouvrir la fiche d'une tâche depuis n'importe quel écran.
@@ -174,6 +183,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `capture.rs` — Capture depuis n'importe où (J19, ADR 0016) — ordinateur seulement.
 - `coffre.rs` — Coffre local : `grio.json` (espaces, créneaux, tâches, vues) et `notes/<id>.md`.
 - `compagnon.rs` — Compagnon (J45, ADR 0042) — ordinateur seulement.
+- `dictee.rs` — Dictée du système (J46, ADR 0043) — Windows seulement.
 - `extension.rs` — Extension de bureau de l'assistant (J16, ADR 0014).
 - `ia.rs` — Assistant IA (ADR 0008) : l'app ne parle jamais à une IA.
 - `lib.rs` — Point d'entrée de Grio, partagé par l'ordinateur et le mobile.

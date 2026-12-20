@@ -96,6 +96,18 @@ export const FICHES: Fiche[] = [
     etapes: ["Dans une note, appuie sur « Écrire à la main ».", "Dessine au stylet ; la main posée ne trace rien.", "Change de papier ou efface avec la gomme ; tout est vectoriel."],
   },
   {
+    id: "formes", moment: "notes", titre: "Formes parfaites", vues: ["note"], essai: "notes",
+    resume: "Garde le trait appuyé une demi-seconde à la fin : Grio le redresse en trait, cercle, rectangle ou triangle.",
+    pourquoi: "Un schéma propre se lit mieux, et ça marche aussi à la souris et au doigt, pas seulement au stylet.",
+    etapes: ["Trace la forme à main levée, dans l'écriture à la main ou sur la planche.", "À la fin, ne lève pas : reste immobile un instant.", "La forme se redresse ; Ctrl Z rend le trait d'origine."],
+  },
+  {
+    id: "tableur", moment: "notes", titre: "Tableaux qui calculent et graphiques", vues: ["note"], essai: "notes",
+    resume: "Dans un tableau, « =SOMME(B2:B4) » calcule ; « Graphique » le dessine en barres, courbe, camembert ou nuage.",
+    pourquoi: "Moyenne du trimestre, temps de travail, résultats de TP : le calcul et le dessin restent dans la note, à jour.",
+    etapes: ["Insère un tableau ; la barre du tableau montre la cellule (B3).", "Tape = puis SOMME, MOYENNE, MIN, MAX, NB, SI ou ARRONDI.", "« Graphique » ajoute un graphique qui suit le tableau ; le crayon change son type."],
+  },
+  {
     id: "photo", moment: "notes", titre: "Photo d'un tableau ou d'une page", vues: ["note"], essai: "notes",
     resume: "Ajoute une photo ; son texte est reconnu sur l'appareil et devient cherchable.",
     pourquoi: "Garder la trace du tableau sans recopier laisse l'attention sur l'explication.",
@@ -155,7 +167,7 @@ export const FICHES: Fiche[] = [
   },
   {
     id: "planche", moment: "planche", titre: "Planche", vues: ["note"], essai: "notes",
-    resume: "Une surface libre attachée à une note : post-its, sources, renvois, flèches, stylet.",
+    resume: "Une surface libre attachée à une note : post-its, sources, renvois, flèches, stylet ; touche un élément pour changer sa couleur.",
     pourquoi: "Organiser les idées dans l'espace aide à voir les liens ; « Transformer en note » ramène l'essentiel au texte.",
     etapes: ["Dans une note, appuie sur « Planche ».", "Pose des post-its et relie-les avec la Flèche.", "« Transformer en note » ajoute tes idées à la note."],
   },
@@ -199,6 +211,7 @@ export const GESTES: Array<{ geste: string; action: string }> = [
   { geste: "Doigt", action: "Fait défiler ; deux doigts zooment sur la planche" },
   { geste: "Bouton du stylet ou gomme", action: "Efface (la gomme a aussi un bouton visible)" },
   { geste: "Lasso", action: "Sélectionne des traits pour les déplacer" },
+  { geste: "Garder appuyé en fin de trait", action: "Redresse la forme (trait, cercle, rectangle, triangle), à la souris, au doigt ou au stylet" },
 ];
 
 const normaliser = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

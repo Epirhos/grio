@@ -40,13 +40,15 @@ export function ChoixNote({ requete: initiale = "", exclure, creer, choisir, fer
   const avecWeb = web && sourcesDisponible();
   const qn = q.trim().toLowerCase();
   const sites = avecWeb && qn ? (etat.sites ?? []).filter((s) => s.titre.toLowerCase().includes(qn) || s.url.toLowerCase().includes(qn)).slice(0, 5) : [];
-  const r = avecWeb ? resoudre(q) : null;
+  // « ? » en tête (J46) : directement le web, sans les notes.
+  const versWeb = avecWeb && /^\?\s*\S/.test(q);
+  const r = avecWeb ? resoudre(versWeb ? q.replace(/^\?\s*/, "") : q) : null;
   const ouvrir = (url: string) => { ouvrirSources(url); fermer(); };
   const options: Array<{ cle: string; agir: () => void; libelle?: string; genre?: "site" | "web" }> = [
-    ...ids.map((id) => ({ cle: id, agir: () => choisir(id) })),
+    ...(versWeb ? [] : ids.map((id) => ({ cle: id, agir: () => choisir(id) }))),
     ...(creer && q.trim() && !exact ? [{ cle: "+", agir: () => creer(q.trim()) }] : []),
     ...sites.map((s) => ({ cle: `site:${s.id}`, agir: () => ouvrir(s.url), libelle: s.titre, genre: "site" as const })),
-    ...(r ? [{ cle: "web", genre: "web" as const, libelle: "url" in r ? r.libelle : `Chercher sur le web : ${q.trim()}`, agir: () => { if ("url" in r) ouvrir(r.url); else setMoteur(true); } }] : []),
+    ...(r ? [{ cle: "web", genre: "web" as const, libelle: "url" in r ? r.libelle : `Chercher sur le web : ${q.replace(/^\?\s*/, "").trim()}`, agir: () => { if ("url" in r) ouvrir(r.url); else setMoteur(true); } }] : []),
   ];
   useEffect(() => setI(0), [q]);
   useEffect(() => { liste.current?.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: "nearest" }); }, [i]);
@@ -55,7 +57,7 @@ export function ChoixNote({ requete: initiale = "", exclure, creer, choisir, fer
     <div className={`choix-note${position ? " flottant" : " dialogue"}`} role="dialog" aria-label={etiquette}
       style={position ? { left: Math.max(12, Math.min(position.x, window.innerWidth - 372)), top: Math.min(position.y, window.innerHeight - 330) } : undefined} onMouseDown={(e) => e.stopPropagation()}>
       <label className="recherche"><Search className="ico" />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={creer ? "Chercher ou créer une note…" : avecWeb ? "Chercher une note, un site, ou sur le web…" : "Chercher une note…"}
+        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={creer ? "Chercher ou créer une note…" : avecWeb ? "Chercher une note, ou « ? » puis ta question pour le web…" : "Chercher une note…"}
           aria-label={etiquette} role="combobox" aria-expanded="true" aria-controls="choix-note-liste" aria-activedescendant={`choix-${i}`}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(options.length - 1, x + 1)); }
