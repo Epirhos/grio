@@ -24,6 +24,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J14 | Identité et personnalisation · **fait le 20 déc. 2026** ([personnalisation.md](../02-design/personnalisation.md), ADR 0012) : trame, 8 encres testées, ambiances, thème auto, teinte, police des notes | P1 | Reconnaître son Grio d'un coup d'œil |
 | J15 | S'abonner à un emploi du temps par lien · **fait le 20 déc. 2026** (ADR 0013) : commande native anti-SSRF, identifiants stables, actualisation toutes les 6 h, jamais d'effacement silencieux, lien secret | P1 | Plus aucune saisie d'emploi du temps |
 | J16 | Brancher l'assistant en un clic · **fait le 20 déc. 2026** (ADR 0014) : extension MCPB figée, sans Node.js à installer, premier contact confirmé par le journal | P2 | L'IA utilisable sans terminal |
+| J17 | Version de test · **faite le 20 déc. 2026** ([guide-de-test.md](guide-de-test.md)) : installateur Windows (NSIS, MSI) et APK Android signé, avec abonnement iCal et extension IA | P1 | Tester sur de vrais appareils |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;
@@ -35,4 +36,4 @@ Ordre revu le 19 déc. 2026 après tes retours :
 
 ## Prochaine action
 
-Après J16 : navigateur de sources, version de test (APK et installateur).
+Après J17 : retours de test sur appareils réels, navigateur de sources.
