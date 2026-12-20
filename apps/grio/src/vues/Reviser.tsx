@@ -10,6 +10,8 @@ import {
 } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { useMemoire, type CarteApp } from "../etat/memoire";
+import { CeQueJeSais } from "../bilan/CeQueJeSais";
+import { seanceDemandee } from "../navigation";
 import { Pastille } from "../composants/communs";
 import type { Aller } from "../navigation";
 
@@ -45,7 +47,14 @@ export function Reviser({ aller }: { aller: Aller }) {
   const { etat, envoyer } = useEtat();
   const { cartes, etats } = useMemoire();
   const { file, retard, minutes } = useFileDuJour();
-  const [session, setSession] = useState<CarteApp[] | null>(null);
+  const [session, setSession] = useState<CarteApp[] | null>(() => {
+    const ids = seanceDemandee.cartes;
+    seanceDemandee.cartes = null;
+    if (!ids?.length) return null;
+    const voulues = new Set(ids);
+    const l = cartes.filter((c) => voulues.has(c.id));
+    return l.length ? l : null;
+  });
   const [bilan, setBilan] = useState<number | null>(null);
   const [filtre, setFiltre] = useState<string | null>(null);
 
@@ -78,6 +87,8 @@ export function Reviser({ aller }: { aller: Aller }) {
           </div>
         )}
       </section>
+
+      <CeQueJeSais aller={aller} reviser={(l) => { setBilan(null); setSession(l); }} />
 
       {cartes.length > 0 && (
         <section className="bloc">

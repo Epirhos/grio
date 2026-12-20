@@ -788,3 +788,26 @@ mark{background:var(--surligne);color:inherit;border-radius:2px;padding:0 1px}
 .reponse-echauffement p{margin:0}
 .dialogue-echauffement .actions{display:flex;gap:var(--sp-2);flex-wrap:wrap}
 .dialogue-echauffement .btn{min-height:44px}
+
+/* Ce que je sais (J29) : teintes neutres, jamais d'alerte */
+.ce-que-je-sais>summary{display:flex;align-items:baseline;gap:var(--sp-3);cursor:pointer;list-style:none;min-height:44px;align-items:center}
+.ce-que-je-sais>summary::-webkit-details-marker{display:none}
+.ce-que-je-sais>summary::after{content:"›";margin-left:auto;color:var(--text-3);transition:transform .15s}
+.ce-que-je-sais[open]>summary::after{transform:rotate(90deg)}
+.ce-que-je-sais[open]>*+*{margin-top:var(--sp-3)}
+.ce-que-je-sais[open]>.barre-maitrise{margin-top:var(--sp-2)}
+.ce-que-je-sais .regularite{font-size:var(--fs-13);margin-bottom:0}
+.barre-maitrise{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--surface);gap:2px;min-width:120px}
+.barre-maitrise .seg{display:block;flex-basis:0}
+.barre-maitrise .acquis{background:var(--text-2)}
+.barre-maitrise .fragile{background:color-mix(in srgb,var(--text-2) 45%,transparent)}
+.barre-maitrise .neuf{background:color-mix(in srgb,var(--text-2) 15%,transparent)}
+.cours-maitrise{display:grid;grid-template-columns:minmax(120px,1fr) 2fr auto;align-items:center;gap:var(--sp-3)}
+.notion-maitrise{display:flex;align-items:center;gap:var(--sp-3)}
+.notion-maitrise .titre{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etat-notion{font-size:var(--fs-13);padding:2px 8px;border-radius:999px;border:1px solid var(--separator);color:var(--text-2)}
+.etat-notion.fragile{border-style:dashed}
+.ce-que-je-sais .lien{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--separator);text-underline-offset:3px}
+.ce-que-je-sais .regularite .lien{color:var(--text-2)}
+.projection{margin:0;font-size:var(--fs-15,.9375rem)}
+@media (max-width:699px){.cours-maitrise{grid-template-columns:1fr 1fr}.cours-maitrise .fin{grid-column:1/-1}.notion-maitrise{flex-wrap:wrap}}

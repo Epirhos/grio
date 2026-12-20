@@ -6,6 +6,8 @@ import { avancementHebdo } from "./Classeur";
 import { EnteteEspace, ObjectifPhrase } from "../composants/EnteteEspace";
 import { TacheLigne } from "../composants/TacheLigne";
 import { titreDeNote } from "@grio/core";
+import { CeQueJeSais } from "../bilan/CeQueJeSais";
+import { seanceDemandee } from "../navigation";
 
 export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Aller; nouvelleNote: (espaceId: string) => void }) {
   const { etat } = useEtat();
@@ -28,6 +30,8 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
       <EnteteEspace e={e} nouvelleNote={() => nouvelleNote(id)} apresSuppression={() => aller({ nom: "classeur", onglet: activite ? "activites" : "cours" })} />
       {e.archive && <p className="t3" style={{ fontSize: "var(--fs-13)" }}>Archivé : masqué du Classeur et de la barre latérale. « ··· » puis « Restaurer » pour le retrouver.</p>}
       {activite && <ObjectifPhrase e={e} fait={a?.fait ?? null} />}
+
+      {!activite && <CeQueJeSais espaceId={id} aller={aller} ouvert reviser={(l) => { seanceDemandee.cartes = l.map((c) => c.id); aller({ nom: "reviser" }); }} />}
 
       <section className="bloc">
         <span className="etiquette">Cette semaine</span>

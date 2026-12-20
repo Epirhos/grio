@@ -36,6 +36,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J26 | Photo du tableau · **fait le 20 déc. 2026** (ADR 0023) : photo ré-encodée sans EXIF/GPS dans `pieces/`, texte lu sur l'appareil (Windows.Media.Ocr, ML Kit Android), bloc « à vérifier », gestes annulables, export zip/PDF, corbeille 30 j | C5 | Le tableau devient une note, sans rien envoyer en ligne |
 | J27 | Surlignage → question · **fait le 20 déc. 2026** (ADR 0024) : surligneur `==…==` une teinte, bulle au tap « Je formule » / « Texte à trous » (refusé au-delà de 60 %), un Ctrl Z, « Voir la question », liste des surlignages sans question | P6 | Le geste le plus courant devient une carte de révision |
 | J28 | Échauffement avant un cours · **fait le 20 déc. 2026** (ADR 0025) : carte 15 min avant à 5 min après, 3 questions du cours (dernière séance puis plus fragiles), non notées, rien enregistré ; amorces si aucune carte ; fin → note de cours | P5 | Arriver en cours la tête déjà dedans |
+| J29 | Ce que je sais · **fait le 20 déc. 2026** (ADR 0026) : maîtrise par notion (≥ 80 % des cartes, jamais une moyenne), barre neutre, « À consolider » + « Réviser ces cartes », projection en fourchette avant un contrôle, régularité facultative sans série | P7 | Le bilan montre ce que l'élève sait |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;
