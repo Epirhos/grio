@@ -20,6 +20,7 @@ serde_json = "1"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 # Abonnement iCal (J15) : client HTTP minimal, TLS rustls, sans cookies ni proxy implicite.
+tauri-plugin-notification = "2"
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 # Capture depuis n'importe où (J19, ADR 0016) : ordinateur seulement.

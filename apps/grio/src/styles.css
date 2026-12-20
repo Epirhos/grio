@@ -672,3 +672,11 @@ body.sources-ouvert .principal-zone{margin-right:var(--largeur-sources,33vw)}
 .apercu-citation p{margin:0}
 .dialogue-citation .segments{margin-top:0;align-self:flex-start}
 body.sources-ouvert .barre-editeur{flex-wrap:wrap;overflow-x:visible}
+/* J21 — rappels */
+.choix-rappels{display:flex;flex-direction:column;gap:6px}
+.choix-rappels .heure,.reglages-capture .heure{height:32px;margin-left:8px;padding:0 8px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface);color:var(--text);font:inherit}
+.dialogue-rappels{width:min(520px,94vw);display:flex;flex-direction:column;gap:12px}
+.apercu-notif{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow-float);font-size:var(--fs-13)}
+.apercu-notif span{color:var(--text-2)}
+.journal-rappels summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.journal-rappels p{margin:2px 0}

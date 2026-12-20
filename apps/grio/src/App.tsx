@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useActualisation } from "./etat/abonnements";
 import { useCaptures } from "./capture/useCaptures";
 import { PanneauSources } from "./sources/PanneauSources";
+import { useRappels } from "./rappels/useRappels";
+import { PropositionRappels } from "./rappels/Rappels";
 import { useFermeture } from "./capture/Fermeture";
 import { Annonce } from "./composants/Annonce";
 import { SaisieRapide } from "./composants/SaisieRapide";
@@ -29,6 +31,7 @@ export function App() {
   const { etat, envoyer } = useEtat();
   useActualisation(true);
   useCaptures();
+  useRappels();
   const fermeture = useFermeture();
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);
@@ -128,6 +131,7 @@ export function App() {
       {ficheId && <FicheTache key={ficheId} id={ficheId} fermer={() => setFicheId(null)} aller={aller} />}
       {reglages && <Reglages fermer={() => setReglages(false)} />}
       {fermeture}
+      <PropositionRappels />
       <PanneauSources noteId={route.nom === "note" ? route.id : undefined} />
       </FicheContexte.Provider>
       {recherche && <ChoixNote web etiquette="Retrouver une note" choisir={(id) => { setRecherche(false); aller({ nom: "note", id }); }} fermer={() => setRecherche(false)} />}

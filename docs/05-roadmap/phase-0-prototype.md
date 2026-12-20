@@ -28,6 +28,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J18 | Formules et tableaux · **fait le 20 déc. 2026** (ADR 0015) : KaTeX embarqué, `$` d'argent jamais converti, aides pour lycéens, tableaux GFM, cartes rendues | N2 | Un cours de maths pris en note sans quitter Grio |
 | J19 | Capturer depuis n'importe où · **fait le 20 déc. 2026** (ADR 0016) : raccourci global, fenêtre de capture sans accès aux données, file avec accusé de réception, note « Idées du jour », arrière-plan sur demande | P3 (ordinateur) | Une idée notée en 2 s pendant un TP, sans quitter l'outil |
 | J20 | Sources · **fait le 20 déc. 2026** (ADR 0017) : site à côté de la note (vue web sans accès à Grio), citation avec source et retour au passage (Simple ou APA), sites épinglés, Ctrl K vers le web, moteur au choix | S1, S2, S3 (ordinateur) | Un exposé documenté sans quitter la note, sources citées proprement |
+| J21 | Rappels bienveillants · **fait le 20 déc. 2026** (ADR 0018) : veille d'un rendu non planifié, questions 15 min avant un cours, matin ; 2 par jour, rien en séance ni la nuit ; proposés une fois, journal visible | C6 | Plus aucun rendu oublié, sans se sentir harcelé |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

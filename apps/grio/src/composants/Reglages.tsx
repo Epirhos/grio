@@ -4,6 +4,7 @@
  */
 import { ReglagesCapture } from "../capture/ReglagesCapture";
 import { ReglagesSources } from "../sources/ReglagesSources";
+import { ReglagesRappels } from "../rappels/Rappels";
 import { Apparence } from "./Apparence";
 import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
@@ -67,6 +68,8 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <p className="t3 a-propos">Grio · tes données restent sur tes appareils. Polices : Inter, Literata, Lexend et polices KaTeX, sous licence SIL Open Font License 1.1. Formules : KaTeX (licence MIT). Icônes : Lucide (licence ISC). Détail : licences-tierces.txt.</p>
 
         {/* Pas de serveur MCP sur téléphone ni tablette (ADR 0001, 0008). */}
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Rappels</span>
+        <ReglagesRappels />
         {!mobile && <>
           <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Capture rapide</span>
           <ReglagesCapture />

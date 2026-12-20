@@ -79,6 +79,8 @@ pub fn run() {
 
     builder
         // Fichiers : seulement celui que l'élève choisit dans la boîte de dialogue (archive .grio, ADR 0009).
+        // Rappels bienveillants (J21, ADR 0018) : programmés par l'appli, jamais plus de 2 par jour.
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .run(tauri::generate_context!())
