@@ -779,3 +779,12 @@ body.sources-ouvert .barre-editeur{flex-wrap:wrap;overflow-x:visible}
 .liste-surlignages .actions{display:flex;gap:var(--sp-1);flex-shrink:0}
 @media print{.tiptap mark,.impression mark{background:var(--surligne)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 mark{background:var(--surligne);color:inherit;border-radius:2px;padding:0 1px}
+
+/* Échauffement avant un cours (J28) */
+.dialogue-echauffement{width:min(560px,94vw)}
+.question-echauffement{font-size:var(--fs-17,1.0625rem);font-weight:600;margin:0}
+.dialogue-echauffement textarea{width:100%;resize:vertical;min-height:84px;padding:var(--sp-2) var(--sp-3);font:inherit;border-radius:var(--r-control)}
+.reponse-echauffement{padding:var(--sp-3);border-radius:var(--r-control);background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.reponse-echauffement p{margin:0}
+.dialogue-echauffement .actions{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+.dialogue-echauffement .btn{min-height:44px}

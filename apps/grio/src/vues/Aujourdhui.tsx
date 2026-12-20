@@ -13,6 +13,7 @@ import { Trame } from "../composants/Trame";
 import { useApparence } from "../composants/Apparence";
 import { nouvelId } from "../etat/magasin";
 import { CarteRevue, ouvrirRevue, useSemaineARevoir } from "../revue/Revue";
+import { BlocEchauffement } from "../echauffement/Echauffement";
 
 export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => void }) {
   const apparence = useApparence();
@@ -44,6 +45,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
       <div className="entete-simple"><h1>Aujourd'hui</h1><button className="btn icone discret reglages-mobile" onClick={() => window.dispatchEvent(new Event("grio:reglages"))} aria-label="Réglages"><Settings className="ico" /></button></div>
       <p className="sous-titre">{jourLong(aujourdhui)}</p>
 
+      <BlocEchauffement aller={aller} />
       {semaineRevue && <CarteRevue lundi={semaineRevue} ouvrir={() => ouvrirRevue(semaineRevue)} />}
 
       <section className="bloc">
