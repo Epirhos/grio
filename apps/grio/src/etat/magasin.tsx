@@ -55,6 +55,10 @@ function reduire(etat: Etat, action: Action): Etat {
       const existe = liste.some((p) => p.id === action.publication.id);
       return { ...etat, publications: existe ? liste.map((p) => (p.id === action.publication.id ? action.publication : p)) : [...liste, action.publication] };
     }
+    case "planche_maj": {
+      const liste = etat.planches ?? [];
+      return { ...etat, planches: liste.some((p) => p.id === action.planche.id) ? liste.map((p) => (p.id === action.planche.id ? action.planche : p)) : [...liste, action.planche] };
+    }
     case "publication_supprimer":
       return { ...etat, publications: (etat.publications ?? []).filter((p) => p.id !== action.id) };
     case "ecriture_ajouter":

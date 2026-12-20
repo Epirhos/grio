@@ -44,7 +44,7 @@ export async function enregistrerExport(nom: string, contenu: string | Uint8Arra
     if (typeof contenu === "string") await writeTextFile(chemin, contenu); else await writeFile(chemin, contenu);
     return true;
   }
-  const type = typeof contenu === "string" ? "text/markdown" : "application/zip";
+  const type = typeof contenu === "string" ? "text/markdown" : nom.endsWith(".png") ? "image/png" : "application/zip";
   const url = URL.createObjectURL(new Blob([contenu as BlobPart], { type }));
   const a = Object.assign(document.createElement("a"), { href: url, download: nom });
   a.click();

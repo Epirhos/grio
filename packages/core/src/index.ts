@@ -39,3 +39,4 @@ export * from "./mots.js";
 export * from "./budget.js";
 export * from "./sens.js";
 export * from "./publications.js";
+export * from "./planche.js";

@@ -1,4 +1,4 @@
-import type { Agenda, Publication, SeanceEcriture, ModeleSemaine, SiteEpingle, Abonnement, Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
+import type { Agenda, Planche, Publication, SeanceEcriture, ModeleSemaine, SiteEpingle, Abonnement, Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -69,6 +69,8 @@ export interface Etat {
   ecritures?: SeanceEcriture[];
   /** Publications des activités qui en suivent (J41). */
   publications?: Publication[];
+  /** Planches des notes (J42) : une par note, id = id de la note. */
+  planches?: Planche[];
   /** Dernier modèle appliqué (alternance A/B devinée). */
   dernierModele?: { id: Id; lundi: string };
   /** Suppressions datées, transférées pour qu'un autre appareil les applique. */
@@ -172,6 +174,7 @@ export type Action =
   | { type: "ecriture_ajouter"; seance: SeanceEcriture }
   | { type: "publication_maj"; publication: Publication }
   | { type: "publication_supprimer"; id: string }
+  | { type: "planche_maj"; planche: Planche }
   | { type: "retirer_agenda"; id: Id }
   | { type: "epingler_site"; site: SiteEpingle }
   | { type: "retirer_site"; id: Id }

@@ -12,7 +12,7 @@ import { fusionnerTexteEncre } from "./encre.js";
 import { fusionnerIdentite, type Identite } from "./apparence.js";
 
 /** `abonnements` : liens d'emploi du temps (ADR 0013), transférés seulement dans une archive chiffrée. */
-export const COLLECTIONS = ["espaces", "taches", "creneaux", "notes", "vues", "abonnements", "sites", "modeles", "agendas", "ecritures", "publications"] as const;
+export const COLLECTIONS = ["espaces", "taches", "creneaux", "notes", "vues", "abonnements", "sites", "modeles", "agendas", "ecritures", "publications", "planches"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 
 export interface Versionne { id: string; hlc?: string; sync?: string; titre?: string; nom?: string; texte?: string }
@@ -27,7 +27,7 @@ export interface Tombe {
   sync?: string;
 }
 
-export type Collections = { [K in Exclude<Collection, "abonnements" | "sites" | "modeles" | "agendas" | "ecritures" | "publications">]: Versionne[] } & { ecritures?: Versionne[]; publications?: Versionne[]; abonnements?: Versionne[]; sites?: Versionne[]; modeles?: Versionne[]; agendas?: Versionne[] };
+export type Collections = { [K in Exclude<Collection, "abonnements" | "sites" | "modeles" | "agendas" | "ecritures" | "publications" | "planches">]: Versionne[] } & { ecritures?: Versionne[]; publications?: Versionne[]; planches?: Versionne[]; abonnements?: Versionne[]; sites?: Versionne[]; modeles?: Versionne[]; agendas?: Versionne[] };
 
 export interface Replique extends Collections {
   journal: EntreeJournal[];

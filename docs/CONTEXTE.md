@@ -33,6 +33,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `partage.ts` — « Partager vers Grio » (J36, ADR 0033) : texte reçu d'une autre appli (lien, passage, message) → Markdown neutre.
 - `pauses.ts` — Sites en pause pendant un focus (S4, J33, ADR 0030) : liste personnelle, seulement dans Sources, contournable.
 - `placement.ts` — Planificateur honnête : place le travail d'une tâche dans le temps libre avant son échéance.
+- `planche.ts` — Planche (A5, J42, ADR 0039) : surface libre attachée à une note, pour relier les idées.
 - `planning.ts` — (sans en-tête)
 - `publications.ts` — Publications (A3, J41, ADR 0038) : calendrier de contenu d'une activité, de l'idée à la publication, un rang par compte.
 - `rangement.ts` — Où ranger une note ? Grio ne devine qu'à coup sûr, et propose sinon.
@@ -121,6 +122,8 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `pieces/ReglagesPhotos.tsx` — (sans en-tête)
 - `pieces/extension.ts` — Image Markdown standard (`![alt](pieces/<id>.jpg)`) affichée depuis le coffre : le chemin reste portable dans le fichier ; à l'écran, une URL `blob…
 - `pieces/pieces.ts` — Photos du tableau (J26, ADR 0023).
+- `planche/Planche.tsx` — Planche (A5, J42, ADR 0039) : surface libre d'une note pour relier les idées.
+- `planche/png.ts` — Export PNG d'une planche (J42) : dessin direct sur un canvas, sans capture du DOM.
 - `publications/Publications.tsx` — Publications d'une activité (A3, J41, ADR 0038) : de l'idée à la publication, un rang par compte.
 - `rappels/Rappels.tsx` — Rappels (J21) : proposition unique après la première tâche datée, et section Réglages.
 - `rappels/reglages.ts` — Réglages des rappels (J21) : propres à l'appareil (la permission système l'est aussi).

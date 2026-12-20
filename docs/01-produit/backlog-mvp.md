@@ -80,7 +80,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | A2 | Je protège un créneau d'activité | Le planificateur place le travail autour | P1 — fait (le placement évite tout créneau occupé, activités comprises) |
 | A3 | Je planifie les publications de mes comptes | Calendrier de contenu idée → publié, un rang par compte | V2 · fait en J41 |
 | A4 | Je suis mes mots écrits | Compteur par séance et objectif hebdo | V2 · fait en J38 |
-| A5 | Une planche libre pour schémas et moodboards | 6 types d'objets, stylet natif, export PNG/PDF/Markdown ([évaluation](evaluation-planche.md)) | V2 |
+| A5 | Une planche libre pour schémas et moodboards | 6 types d'objets, stylet natif, export PNG et Markdown, PDF plus tard ([évaluation](evaluation-planche.md), ADR 0039) | V2 · fait en J42 |
 
 ## Conception (décembre 2026)
 

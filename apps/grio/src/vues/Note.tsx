@@ -3,7 +3,8 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, BookOpen, Camera, CircleHelp, Highlighter, Download, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { BookA, BookOpen, Camera, CircleHelp, Highlighter, Download, Globe, LayoutDashboard, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { ApercuPlanche, Planche } from "../planche/Planche";
 import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
 import { EditeurFormule } from "../formules/EditeurFormule";
 import { ouvrirSources, sourcesDisponible } from "../sources/etat";
@@ -435,6 +436,7 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
   const n = etat.notes.find((x) => x.id === id);
   const [reformule, setReformule] = useState(false);
   const [exporter, setExport] = useState(false);
+  const [planche, setPlanche] = useState(false);
   const [lecture, setLecture] = useState(false);
   useEffect(() => {
     if (!lecture) return;
@@ -464,7 +466,9 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
         </button>
         <button className="privee" onClick={() => setLecture(true)} title="Lire sans les outils (Échap pour revenir)"><BookOpen className="ico" />Lire</button>
         <button className="privee" onClick={() => setExport(true)} title="PDF ou Markdown"><Download className="ico" />Exporter</button>
+        <button className="privee" onClick={() => setPlanche(true)} title="Surface libre pour relier tes idées"><LayoutDashboard className="ico" />Planche</button>
       </p>
+      {planche && <Planche noteId={id} aller={aller} fermer={() => setPlanche(false)} />}
       {n.sourceWeb && (
         <p className="contenu-tiers">
           <span className="badge">Contenu tiers</span> Copie pour ton usage personnel, à citer si tu la reprends.
@@ -481,6 +485,7 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
         // Écrire = accepter le cours proposé.
         if (n.propose && n.espaceId) envoyer({ type: "ranger_note", id, espaceId: n.espaceId });
       }} />
+      <ApercuPlanche noteId={id} ouvrir={() => setPlanche(true)} />
       <Liens id={id} aller={aller} />
       {questions.length > 0 && (
         <section className="bloc">

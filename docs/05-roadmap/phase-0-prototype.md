@@ -49,6 +49,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J39 | IA sobre · **fait le 20 déc. 2026** (ADR 0036) : réponses MCP compactes et élaguées, passages ciblés par question dans un budget de tokens, secrets masqués à la sortie, tokens estimés au journal, carte du code `docs/CONTEXTE.md` pour le développement | IA | Moins de données qui sortent, moins de coût, mêmes réponses |
 | J40 | Recherche par le sens · **fait le 20 déc. 2026** (ADR 0037) : modèle Model2Vec téléchargé à la demande (empreintes vérifiées, int8, 150 Mo), Rust pur, 0,2 ms par texte sans GPU ; fusion mots + sens dans Notes, « Proche par le sens » avec le passage | IA locale | « énergie de la cellule » retrouve la note sur la mitochondrie, sans rien envoyer |
 | J41 | Publications · **fait le 20 déc. 2026** (ADR 0038) : suivi activable par activité, 4 étapes, un rang par compte, glisser-déposer et « étape suivante », repères dans le Planning, objectif en publications, lien inerte, rien de connecté | activités | L'asso et la chaîne s'organisent sans quitter Grio, sans prendre le pas sur les cours |
+| J42 | Planche · **fait le 20 déc. 2026** (ADR 0039) : surface libre d'une note, six objets et flèches, stylet, gomme visible, clavier et liste accessible, sources inertes, transformer en note, export PNG et Markdown, lecture et annotation au téléphone | notes | Penser en grand, réviser en note, sans outil de plus à apprendre |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;
