@@ -12,6 +12,7 @@ import { Markdown } from "@tiptap/markdown";
 import { titreDeNote } from "@grio/core";
 import { extensionsFormules } from "../formules/extension";
 import { CodeEtEncre } from "../encre/extension";
+import { ImagePiece } from "../pieces/extension";
 import { LienNote } from "../composants/LienNote";
 import type { NoteBrouillon } from "../etat/types";
 import { jourLong } from "../donnees/temps";
@@ -23,6 +24,19 @@ const abonnes = new Set<() => void>();
 const changer = (t: Travail | null) => { travail = t; abonnes.forEach((f) => f()); };
 
 /** Lance l'impression (la boîte du système propose « Enregistrer en PDF »). */
+/** Attendre les photos du coffre (5 s au plus) : elles se chargent en différé. */
+function photosChargees(): Promise<void> {
+  const fin = Date.now() + 5000;
+  return new Promise((r) => {
+    const voir = () => {
+      const enCours = document.querySelectorAll(".impression .image-piece[aria-busy='true'], .impression .image-piece img:not([src])");
+      const pas = Array.from(document.querySelectorAll<HTMLImageElement>(".impression .image-piece img[src]")).some((i) => !i.complete);
+      if ((!enCours.length && !pas) || Date.now() > fin) r(); else window.setTimeout(voir, 100);
+    };
+    voir();
+  });
+}
+
 export function imprimer(t: Travail) { changer(t); }
 
 function NoteImprimee({ note, toutes, options }: { note: NoteBrouillon; toutes: NoteBrouillon[]; options: OptionsExport }) {
@@ -31,6 +45,7 @@ function NoteImprimee({ note, toutes, options }: { note: NoteBrouillon; toutes: 
     extensions: [
       StarterKit.configure({ link: { openOnClick: false }, codeBlock: false }),
       CodeEtEncre,
+      ImagePiece,
       ...extensionsFormules(() => {}),
       Markdown,
       LienNote.configure({
@@ -75,7 +90,7 @@ export function Impression() {
     if (android) document.addEventListener("visibilitychange", visibilite);
     // Laisser KaTeX et l'encre se rendre, puis imprimer.
     const id = window.setTimeout(() => {
-      void document.fonts.ready.then(() => {
+      void Promise.all([document.fonts.ready, photosChargees()]).then(() => {
         if (android) {
           invoke("plugin:impression|imprimer", { titre }).catch(() => { annoncer("L'impression n'est pas disponible sur cet appareil."); fin(); });
           window.setTimeout(() => { if (!parti) fin(); }, 15_000);

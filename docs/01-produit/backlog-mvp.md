@@ -92,7 +92,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | C2 | Je distingue une matière (●) d'une activité (○) partout, et j'ai une page *Activités* avec mes objectifs de la semaine. | MVP |
 | C3 | Le dimanche, une **revue de semaine** de 10 min me montre ce qui est fait et ce qui glisse, puis me propose de répéter la semaine. | MVP — fait en J23 |
 | C4 | À la création d'une tâche, Grio me propose une ligne « si… alors » (optionnelle). | MVP — en partie (J23 : dans la revue de semaine) |
-| C5 | Je photographie le tableau et Grio crée une note avec le texte reconnu. | MVP |
+| C5 | Je photographie le tableau et Grio crée une note avec le texte reconnu. | MVP — fait en J26 (Windows, Android ; macOS/Linux plus tard) |
 | C6 | Grio ne m'envoie jamais plus de 2 notifications par jour, et aucune pendant une séance. | MVP — fait en J21 |
 | C7 | J'exporte une note ou un cours en Markdown ou en PDF. | MVP — fait en J22 |
 | C8 | J'ajoute une tâche ou un créneau en une ligne (`Ctrl N`, « + ») ; Grio montre ce qu'il a compris et je corrige d'un geste ([ajouter-et-planifier.md](../02-design/ajouter-et-planifier.md)). | MVP · fait |

@@ -9,6 +9,7 @@ import { appliquer as appliquerApparence } from "./apparence";
 import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { etatVide } from "../donnees/demo";
 import { charger, enregistrer } from "./stockage";
+import { rangerPieces } from "../pieces/pieces";
 import type { Action, Etat } from "./types";
 
 /** Toute action locale horodate ce qu'elle change (transfert entre appareils, ADR 0009). */
@@ -181,7 +182,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
   const [erreur, setErreur] = useState("");
   useEffect(() => {
     charger()
-      .then((e) => setInitial(e ?? etatVide()))
+      .then((e) => { setInitial(e ?? etatVide()); if (e) rangerPieces(e.notes.map((n) => n.texte)); })
       .catch((err: unknown) => { setErreur(String(err)); setInitial(etatVide()); });
   }, []);
   if (!initial) return null;

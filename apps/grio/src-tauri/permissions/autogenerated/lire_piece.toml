@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lire-piece"
+description = "Enables the lire_piece command without any pre-configured scope."
+commands.allow = ["lire_piece"]
+
+[[permission]]
+identifier = "deny-lire-piece"
+description = "Denies the lire_piece command without any pre-configured scope."
+commands.deny = ["lire_piece"]

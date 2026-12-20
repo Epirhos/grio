@@ -22,11 +22,17 @@ tauri-plugin-fs = "2"
 # Abonnement iCal (J15) : client HTTP minimal, TLS rustls, sans cookies ni proxy implicite.
 tauri-plugin-notification = "2"
 ureq = { version = "3", default-features = false, features = ["rustls"] }
+# Délai de la reconnaissance du texte (J26) : déjà présent via Tauri.
+tokio = { version = "1", features = ["time"] }
 
 # Capture depuis n'importe où (J19, ADR 0016) : ordinateur seulement.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-single-instance = "2"
+
+# Reconnaissance du texte sur l'appareil (J26, ADR 0023) : Windows.Media.Ocr, intégré au système.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Foundation", "Foundation_Collections", "Graphics_Imaging", "Media_Ocr", "Storage", "Storage_Streams", "Win32_System_WinRT"] }
 
 [profile.release]
 codegen-units = 1

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-ranger-pieces"
+description = "Enables the ranger_pieces command without any pre-configured scope."
+commands.allow = ["ranger_pieces"]
+
+[[permission]]
+identifier = "deny-ranger-pieces"
+description = "Denies the ranger_pieces command without any pre-configured scope."
+commands.deny = ["ranger_pieces"]

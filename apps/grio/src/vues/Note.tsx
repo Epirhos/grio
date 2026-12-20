@@ -3,7 +3,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, CircleHelp, Download, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { BookA, Camera, CircleHelp, Download, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
 import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
 import { EditeurFormule } from "../formules/EditeurFormule";
 import { ouvrirSources, sourcesDisponible } from "../sources/etat";
@@ -11,6 +11,9 @@ import { TexteFormules } from "../formules/TexteFormules";
 import { DialogueExport } from "../export/DialogueExport";
 import { blocVide, encoder, idTrait, questionsDe, titreDeNote, type Papier } from "@grio/core";
 import { CodeEtEncre, LANGUE_ENCRE } from "../encre/extension";
+import { ImagePiece } from "../pieces/extension";
+import { altPhoto, blocTexteReconnu, cheminPiece, enregistrerPiece, ErreurImage, ocrAuto, preparerImage, reconnaitreTexte } from "../pieces/pieces";
+import { annoncer } from "../composants/Annonce";
 import { closeHistory } from "@tiptap/pm/history";
 import { TermesLexique, cleTermes } from "../composants/TermesLexique";
 import { BulleDefinition, type Bulle } from "../composants/BulleDefinition";
@@ -56,6 +59,38 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     return nid;
   };
 
+  /** Photo du tableau (J26) : enregistrée, insérée, puis texte reconnu sur l'appareil, en trois gestes annulables. */
+  const [lecture, setLecture] = useState(false);
+  const champPhoto = useRef<HTMLInputElement>(null);
+  const photoRef = useRef<(f: Blob) => Promise<void>>(async () => {});
+  photoRef.current = async (f: Blob) => {
+    const ed = editeurRef.current;
+    if (!ed) return;
+    let id: string;
+    try { id = await enregistrerPiece(await preparerImage(f)); }
+    catch (e) { annoncer(e instanceof ErreurImage ? e.message : "La photo n'a pas pu être enregistrée."); return; }
+    const src = cheminPiece(id);
+    ed.chain().focus().insertContent([{ type: "image", attrs: { src, alt: altPhoto() } }, { type: "paragraph" }]).run();
+    if (!ocrAuto()) return;
+    setLecture(true);
+    try {
+      const texte = await reconnaitreTexte(id);
+      if (texte === null) { annoncer("Photo gardée. La lecture du texte n'est pas disponible sur cet appareil."); return; }
+      const md = blocTexteReconnu(texte);
+      if (!md) { annoncer("Photo gardée. Aucun texte lisible trouvé."); return; }
+      const e2 = editeurRef.current;
+      if (!e2 || e2.isDestroyed) return;
+      // Juste sous la photo, en un geste séparé (Ctrl Z retire le texte, pas la photo).
+      let apres = -1;
+      e2.state.doc.descendants((n, pos) => { if (n.type.name === "image" && n.attrs.src === src) apres = pos + n.nodeSize; });
+      if (apres < 0) return;
+      e2.view.dispatch(closeHistory(e2.state.tr));
+      const doc = e2.markdown?.parse(md);
+      if (doc?.content) e2.chain().insertContentAt(apres, doc.content).run();
+    } catch { annoncer("Photo gardée. La lecture du texte a échoué."); }
+    finally { setLecture(false); }
+  };
+
   const [formule, setFormule] = useState<Parameters<OuvrirFormule>[0] | null>(null);
   const ouvrirFormule = useRef<OuvrirFormule>(() => {});
   ouvrirFormule.current = setFormule;
@@ -65,6 +100,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true }, codeBlock: false }),
       CodeEtEncre,
+      ImagePiece,
       ...extensionsFormules((f) => ouvrirFormule.current(f)),
       Markdown,
       TermesLexique.configure({ cles: () => clesRef.current() }),
@@ -96,7 +132,16 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     contentType: "markdown",
     // Nouvelle note : on écrit tout de suite, sans clic de plus.
     autofocus: texte ? false : "end",
-    editorProps: { attributes: { class: "editeur riche", "aria-label": "Contenu de la note" } },
+    editorProps: {
+      attributes: { class: "editeur riche", "aria-label": "Contenu de la note" },
+      // Coller une image (capture d'écran, photo) : elle devient une photo du coffre.
+      handlePaste: (_vue, ev) => {
+        const f = Array.from(ev.clipboardData?.files ?? []).find((x) => x.type.startsWith("image/"));
+        if (!f) return false;
+        void photoRef.current(f);
+        return true;
+      },
+    },
     onCreate: ({ editor }) => proteger(editor),
     onSelectionUpdate: ({ editor }) => setDansTableau(editor.isActive("table")),
     onUpdate: ({ editor }) => {
@@ -270,6 +315,11 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => editeur?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Tableau (Tab pour passer d'une cellule à l'autre)">
           <Table2 className="ico" />Tableau
         </button>
+        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => champPhoto.current?.click()} title="Photographier le tableau : la photo reste dans la note, le texte est lu sur l'appareil" disabled={lecture}>
+          <Camera className="ico" />{lecture ? "Lecture du texte…" : "Photo"}
+        </button>
+        <input ref={champPhoto} type="file" accept="image/*" capture="environment" hidden aria-hidden="true"
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void photoRef.current(f); }} />
         {sourcesDisponible() && <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => ouvrirSources()} title="Ouvrir un site à côté de la note et citer un passage avec sa source">
           <Globe className="ico" />Sources
         </button>}

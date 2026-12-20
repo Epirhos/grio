@@ -758,3 +758,13 @@ body.sources-ouvert .barre-editeur{flex-wrap:wrap;overflow-x:visible}
 .apercu-phrase{font-size:var(--fs-13);margin:var(--sp-2) 0}
 .creneau b .ico.serie{width:11px;height:11px;margin-right:3px;vertical-align:-1px;color:var(--text-3);display:inline-block}
 .retour-action .btn.fort{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* Photos du tableau (J26) */
+.image-piece{display:block;margin:var(--sp-3) 0;max-width:100%}
+.image-piece img{display:block;max-width:100%;max-height:70vh;height:auto;border-radius:var(--r-control);border:1px solid var(--separator);background:var(--surface)}
+.image-piece[aria-busy="true"]{min-height:120px;border-radius:var(--r-control);background:var(--surface)}
+.image-piece.absente{padding:var(--sp-4);border:1px dashed var(--separator);border-radius:var(--r-control);color:var(--text-3);font-size:var(--fs-13)}
+.image-piece.absente::before{content:attr(data-message)}
+.image-piece.absente img{display:none}
+.ProseMirror-selectednode.image-piece img,.ProseMirror-selectednode .image-piece img{outline:2px solid var(--accent,var(--text-2));outline-offset:2px}
+@media print{.image-piece img{max-height:none;border:0;break-inside:avoid}}

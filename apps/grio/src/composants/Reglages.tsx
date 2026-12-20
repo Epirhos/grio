@@ -6,6 +6,7 @@ import { ReglagesCapture } from "../capture/ReglagesCapture";
 import { ReglagesSources } from "../sources/ReglagesSources";
 import { ReglagesRappels } from "../rappels/Rappels";
 import { ReglagesRevue } from "../revue/Revue";
+import { ReglagesPhotos } from "../pieces/ReglagesPhotos";
 import { Apparence } from "./Apparence";
 import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
@@ -72,6 +73,8 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Rappels</span>
         <ReglagesRappels />
         <ReglagesRevue />
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Photos du tableau</span>
+        <ReglagesPhotos />
         {!mobile && <>
           <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Capture rapide</span>
           <ReglagesCapture />

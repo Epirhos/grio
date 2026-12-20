@@ -12,6 +12,7 @@ mod sources;
 mod coffre;
 mod extension;
 mod ia;
+mod pieces;
 
 macro_rules! commandes {
     ($($extra:path),*) => {
@@ -26,7 +27,11 @@ macro_rules! commandes {
             ia::infos_mcp,
             agenda::recuperer_ics,
             extension::installer_extension_ia,
-            extension::montrer_extension_ia
+            extension::montrer_extension_ia,
+            pieces::enregistrer_piece,
+            pieces::lire_piece,
+            pieces::ranger_pieces,
+            pieces::reconnaitre_texte
             $(, $extra)*
         ]
     };
@@ -83,6 +88,16 @@ pub fn run() {
         tauri::plugin::Builder::<tauri::Wry, ()>::new("impression")
             .setup(|_app, api| {
                 api.register_android_plugin("app.grio", "ImpressionPlugin")?;
+                Ok(())
+            })
+            .build(),
+    );
+    // Android : lecture du texte des photos par ML Kit, sur le téléphone (ADR 0023).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(
+        tauri::plugin::Builder::<tauri::Wry, ()>::new("ocr")
+            .setup(|_app, api| {
+                api.register_android_plugin("app.grio", "OcrPlugin")?;
                 Ok(())
             })
             .build(),

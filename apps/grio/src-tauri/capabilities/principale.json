@@ -44,6 +44,11 @@
     "fs:allow-read-text-file",
     "fs:allow-write-text-file",
     "fs:allow-write-file",
-    "impression:allow-imprimer"
+    "impression:allow-imprimer",
+    "ocr:allow-reconnaitre",
+    "allow-enregistrer-piece",
+    "allow-lire-piece",
+    "allow-ranger-pieces",
+    "allow-reconnaitre-texte"
   ]
 }
