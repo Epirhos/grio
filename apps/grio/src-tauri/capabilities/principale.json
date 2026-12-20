@@ -49,6 +49,7 @@
     "fs:allow-write-file",
     "impression:allow-imprimer",
     "ocr:allow-reconnaitre",
+    "partage:allow-lire",
     "allow-enregistrer-piece",
     "allow-lire-piece",
     "allow-ranger-pieces",

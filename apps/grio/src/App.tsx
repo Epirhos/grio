@@ -1,5 +1,6 @@
 import { HoteTempsPasse } from "./durees/durees";
 import { useSyncPauses } from "./sources/pauses";
+import { FeuillePartage, usePartage } from "./partage/Partage";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useActualisation } from "./etat/abonnements";
 import { useCaptures } from "./capture/useCaptures";
@@ -40,6 +41,8 @@ export function App() {
   const fermeture = useFermeture();
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);
+  const [saisieInitiale, setSaisieInitiale] = useState<string | undefined>(undefined);
+  const [partage, finPartage] = usePartage();
   const [recherche, setRecherche] = useState(false);
   const [ficheId, setFicheId] = useState<string | null>(null);
   const [reglages, setReglages] = useState(false);
@@ -132,7 +135,8 @@ export function App() {
     <>
       <FicheContexte.Provider value={setFicheId}>
       <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>
-      {saisie && <SaisieRapide fermer={() => setSaisie(false)} nouvelleNote={() => nouvelleNote()} />}
+      {saisie && <SaisieRapide fermer={() => { setSaisie(false); setSaisieInitiale(undefined); }} nouvelleNote={() => nouvelleNote()} {...(saisieInitiale ? { initial: saisieInitiale } : {})} />}
+      {partage && <FeuillePartage lu={partage} fermer={finPartage} ouvrirNote={(id) => aller({ nom: "note", id })} saisir={(t) => { setSaisieInitiale(t); setSaisie(true); }} />}
       {ficheId && <FicheTache key={ficheId} id={ficheId} fermer={() => setFicheId(null)} aller={aller} />}
       {reglages && <Reglages fermer={() => setReglages(false)} />}
       {fermeture}

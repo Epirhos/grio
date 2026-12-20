@@ -868,3 +868,19 @@ mark{background:var(--surligne);color:inherit;border-radius:2px;padding:0 1px}
 @media (pointer:coarse){.reglages-agendas .nuance{width:28px;height:28px}}
 .puces.agendas .puce[aria-pressed="true"]{background:var(--surface);color:var(--text);border-color:var(--separator)}
 .puces.agendas .puce[aria-pressed="false"]{background:none;color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--separator)}
+
+/* Partager vers Grio (J36) */
+.feuille-partage{display:flex;flex-direction:column;gap:var(--sp-3)}
+.feuille-partage .etiquette .ico{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.apercu-partage{display:flex;flex-direction:column;gap:4px;padding:var(--sp-3);border:1px solid var(--separator);border-radius:var(--r-control);background:var(--bg)}
+.apercu-partage b{font-size:var(--fs-15,15px);overflow-wrap:anywhere}
+.apercu-partage .t3 .ico{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
+.apercu-partage .t2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.feuille-partage .lignes .ligne[aria-checked="true"]{background:var(--hover);font-weight:600}
+.feuille-partage .puce[aria-checked="true"]{background:var(--selected);border-color:transparent;font-weight:500;color:var(--text)}
+.feuille-partage .segments{margin-top:0;display:grid}
+.feuille-partage .segments>button{white-space:nowrap;padding:8px var(--sp-2)}
+@media (max-width:699px){
+  .voile:has(.feuille-partage){align-items:flex-end;padding:0}
+  .feuille-partage{width:100%;max-width:none;border-radius:16px 16px 0 0;padding-bottom:max(var(--sp-5),env(safe-area-inset-bottom))}
+}

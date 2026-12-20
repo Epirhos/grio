@@ -14,9 +14,9 @@ import { annoncer } from "./Annonce";
 
 const EXEMPLES = ["Rendre CER cyber jeudi 18h 2h", "Basket mardi 19h-20h30 chaque semaine", "Exercices maths demain 45 min"];
 
-export function SaisieRapide({ fermer, nouvelleNote }: { fermer: () => void; nouvelleNote: () => void }) {
+export function SaisieRapide({ fermer, nouvelleNote, initial }: { fermer: () => void; nouvelleNote: () => void; initial?: string }) {
   const { etat, envoyer } = useEtat();
-  const [texte, setTexte] = useState("");
+  const [texte, setTexte] = useState(initial ?? "");
   // Corrections de l'élève, prioritaires sur l'interprétation automatique.
   const [corr, setCorr] = useState<Partial<SaisieAnalysee>>({});
   /** undefined = choix automatique, "" = sans espace. */

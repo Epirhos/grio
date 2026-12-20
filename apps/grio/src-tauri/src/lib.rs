@@ -95,6 +95,16 @@ pub fn run() {
             })
             .build(),
     );
+    // Android : « Partager vers Grio », texte reçu d'une autre appli (ADR 0033).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(
+        tauri::plugin::Builder::<tauri::Wry, ()>::new("partage")
+            .setup(|_app, api| {
+                api.register_android_plugin("app.grio", "PartagePlugin")?;
+                Ok(())
+            })
+            .build(),
+    );
     // Android : lecture du texte des photos par ML Kit, sur le téléphone (ADR 0023).
     #[cfg(target_os = "android")]
     let builder = builder.plugin(
