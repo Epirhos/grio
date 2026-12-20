@@ -35,6 +35,8 @@ export function useCaptures() {
     const traiter = async () => {
       let liste: unknown[] = [];
       try { liste = await invoke<unknown[]>("captures_en_attente"); } catch { return; }
+      // Note d'idées suivie dans la boucle : l'état React ne bouge qu'au rendu suivant.
+      let idees: { id: string; titre: string; texte: string } | undefined;
       for (const c of liste) {
         if (!captureValide(c)) continue;
         const e = courant.current;
@@ -50,11 +52,16 @@ export function useCaptures() {
           annoncer("Tâche capturée.");
         } else {
           const titre = titreIdees(aujourdhui);
-          const note = e.notes.find((n) => !n.espaceId && n.titre === titre);
+          const note = idees?.titre === titre ? idees : e.notes.find((n) => !n.espaceId && n.titre === titre);
           const heure = new Date().toTimeString().slice(0, 5);
           const maintenant = new Date().toISOString();
-          if (note) envoyer({ type: "maj_note", id: note.id, texte: ajouterIdee(note.texte, c.texte, heure) });
-          else envoyer({ type: "creer_note", note: { id: nouvelId(), titre, texte: ajouterIdee(`# ${titre}\n`, c.texte, heure), modifieLe: maintenant, creeLe: maintenant } });
+          if (note) {
+            idees = { id: note.id, titre, texte: ajouterIdee(note.texte, c.texte, heure) };
+            envoyer({ type: "maj_note", id: note.id, texte: idees.texte });
+          } else {
+            idees = { id: nouvelId(), titre, texte: ajouterIdee(`# ${titre}\n`, c.texte, heure) };
+            envoyer({ type: "creer_note", note: { ...idees, modifieLe: maintenant, creeLe: maintenant } });
+          }
           annoncer(`Idée ajoutée à « ${titre} ».`);
         }
         const rc = lireReglagesCapture();
