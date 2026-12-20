@@ -4,6 +4,8 @@
  * Aucun blocage, aucun reproche : arrêter avant la fin compte le temps passé.
  */
 import { LigneSiAlors } from "./SiAlors";
+import { enMots } from "@grio/core";
+import { motsDuFocus } from "../ecriture/ecriture";
 import { useEffect, useRef, useState } from "react";
 import { useEtat, nouvelId } from "../etat/magasin";
 import type { SessionFocus } from "../etat/types";
@@ -83,6 +85,13 @@ export function Focus() {
           <span className="etiquette">{ecoule >= total ? "Bloc terminé" : "Bloc arrêté"}</span>
           <h1>{m} min sur « {f.titre} »</h1>
           {f.tacheId && <p className="sous-titre">Ajoutées au temps passé sur la tâche.</p>}
+          {(() => {
+            const ecrit = motsDuFocus(etat);
+            if (!ecrit) return null;
+            const nom = etat.espaces.find((x) => x.id === ecrit.espaceId)?.nom ?? "";
+            // Zéro mot ajouté : une relecture, pas un échec.
+            return <p className="sous-titre mots-focus">{ecrit.mots ? `${enMots(ecrit.mots)} dans ${nom}` : "Séance de relecture"}</p>;
+          })()}
           {idees.length > 0 && (
             <div className="bloc">
               <span className="etiquette">Mises de côté pendant le bloc · {idees.length}</span>

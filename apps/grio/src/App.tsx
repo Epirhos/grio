@@ -1,5 +1,6 @@
 import { HoteTempsPasse } from "./durees/durees";
 import { useSyncPauses } from "./sources/pauses";
+import { useSuiviEcriture } from "./ecriture/ecriture";
 import { FeuillePartage, usePartage } from "./partage/Partage";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useActualisation } from "./etat/abonnements";
@@ -38,6 +39,7 @@ export function App() {
   useCaptures();
   useRappels();
   useSyncPauses();
+  useSuiviEcriture();
   const fermeture = useFermeture();
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);

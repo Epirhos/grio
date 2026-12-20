@@ -50,6 +50,8 @@ function reduire(etat: Etat, action: Action): Etat {
       return { ...etat, sites: [...(etat.sites ?? []).filter((s) => s.id !== action.site.id), action.site] };
     case "retirer_site":
       return { ...etat, sites: (etat.sites ?? []).filter((s) => s.id !== action.id) };
+    case "ecriture_ajouter":
+      return { ...etat, ecritures: [...(etat.ecritures ?? []), action.seance] };
     case "regler_agenda":
       return { ...etat, agendas: [...(etat.agendas ?? []).filter((a) => a.id !== action.agenda.id), action.agenda] };
     case "retirer_agenda":

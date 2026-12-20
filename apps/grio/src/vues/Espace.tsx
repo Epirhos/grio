@@ -19,7 +19,7 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
     .filter((c) => c.espaceId === id && jours.has(dateLocaleDe(c.debut)))
     .sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
   const notes = etat.notes.filter((n) => n.espaceId === id);
-  const a = avancementHebdo(e, etat.creneaux);
+  const a = avancementHebdo(e, etat.creneaux, etat.ecritures ?? []);
   const activite = estActivite(e);
 
   return (
@@ -29,7 +29,7 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
       </p>
       <EnteteEspace e={e} nouvelleNote={() => nouvelleNote(id)} apresSuppression={() => aller({ nom: "classeur", onglet: activite ? "activites" : "cours" })} />
       {e.archive && <p className="t3" style={{ fontSize: "var(--fs-13)" }}>Archivé : masqué du Classeur et de la barre latérale. « ··· » puis « Restaurer » pour le retrouver.</p>}
-      {activite && <ObjectifPhrase e={e} fait={a?.fait ?? null} />}
+      <ObjectifPhrase e={e} fait={a?.fait ?? null} cours={!activite} />
 
       {!activite && <CeQueJeSais espaceId={id} aller={aller} ouvert reviser={(l) => { seanceDemandee.cartes = l.map((c) => c.id); aller({ nom: "reviser" }); }} />}
 

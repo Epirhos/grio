@@ -103,31 +103,36 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
 }
 
 /** Objectif d'une activité, sous forme de phrase. Rien n'est affiché tant qu'on n'en veut pas. */
-export function ObjectifPhrase({ e, fait }: { e: Espace; fait: number | null }) {
+export function ObjectifPhrase({ e, fait, cours = false }: { e: Espace; fait: number | null; cours?: boolean }) {
   const { envoyer } = useEtat();
   const [ouvert, setOuvert] = useState(false);
   const o = e.objectif;
   const heures = o?.unite === "minutes";
+  const mots = o?.unite === "mots";
   const valeur = o ? (heures ? o.valeur / 60 : o.valeur) : 0;
 
-  const fixer = (v: number, enHeures: boolean) => {
+  const fixer = (v: number, unite: "seances" | "minutes" | "mots") => {
     if (!(v > 0)) return;
-    envoyer({ type: "maj_espace", id: e.id, modif: { objectif: enHeures ? { unite: "minutes", valeur: Math.round(v * 60) } : { unite: "seances", valeur: Math.round(v) } } });
+    const valeurStockee = unite === "minutes" ? Math.round(v * 60) : Math.round(v);
+    envoyer({ type: "maj_espace", id: e.id, modif: { objectif: { unite, valeur: valeurStockee } } });
   };
+  const uniteActuelle = mots ? "mots" : heures ? "minutes" : "seances";
 
   if (!o && !ouvert) {
-    return <button className="btn discret objectif-ajout" onClick={() => { setOuvert(true); fixer(3, false); }}>Fixer un objectif par semaine</button>;
+    // Pour un cours (mémoire, dissertation), seul l'objectif en mots a du sens.
+    return <button className="btn discret objectif-ajout" onClick={() => { setOuvert(true); if (cours) fixer(2000, "mots"); else fixer(3, "seances"); }}>{cours ? "Fixer un objectif d'écriture par semaine" : "Fixer un objectif par semaine"}</button>;
   }
   if (!o) return null;
-  const progres = fait === null ? "" : heures ? `${String(Math.round((fait / 60) * 10) / 10).replace(".", ",")} h sur ${String(valeur).replace(".", ",")} h cette semaine` : `${fait} sur ${valeur} cette semaine`;
+  const progres = fait === null ? "" : mots ? `${fait.toLocaleString("fr-FR")} sur ${valeur.toLocaleString("fr-FR")} écrits en focus cette semaine` : heures ? `${String(Math.round((fait / 60) * 10) / 10).replace(".", ",")} h sur ${String(valeur).replace(".", ",")} h cette semaine` : `${fait} sur ${valeur} cette semaine`;
   return (
     <div className="objectif-phrase">
-      <span>{heures ? "Je veux y passer" : "Je veux en faire"}</span>
-      <input type="number" min={heures ? 0.5 : 1} step={heures ? 0.5 : 1} inputMode="decimal" value={valeur} aria-label="Valeur de l'objectif"
-        onChange={(ev) => fixer(Number(ev.target.value), heures)} />
+      <span>{mots ? "Je veux écrire" : heures ? "Je veux y passer" : "Je veux en faire"}</span>
+      <input type="number" min={mots ? 100 : heures ? 0.5 : 1} step={mots ? 100 : heures ? 0.5 : 1} inputMode="decimal" value={valeur} aria-label="Valeur de l'objectif"
+        onChange={(ev) => fixer(Number(ev.target.value), uniteActuelle)} />
       <span className="choix" role="group" aria-label="Unité">
-        <button type="button" aria-pressed={!heures} onClick={() => fixer(Math.max(1, Math.round(valeur)), false)}>fois</button>
-        <button type="button" aria-pressed={heures} onClick={() => fixer(Math.max(1, valeur), true)}>heures</button>
+        {!cours && <button type="button" aria-pressed={uniteActuelle === "seances"} onClick={() => fixer(3, "seances")}>fois</button>}
+        {!cours && <button type="button" aria-pressed={heures} onClick={() => fixer(2, "minutes")}>heures</button>}
+        <button type="button" aria-pressed={mots} onClick={() => fixer(mots ? valeur : 2000, "mots")}>mots</button>
       </span>
       <span>par semaine.</span>
       {progres && <span className="t3">{progres}</span>}

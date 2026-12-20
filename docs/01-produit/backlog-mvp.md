@@ -79,7 +79,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | A1 | Je crée des espaces activités (sport, réseaux, écriture, projet, création) | Mêmes notes, tâches, créneaux ; groupe « Activités » dans la barre latérale | P1 — fait (J4) |
 | A2 | Je protège un créneau d'activité | Le planificateur place le travail autour | P1 — fait (le placement évite tout créneau occupé, activités comprises) |
 | A3 | Je planifie les publications de mes comptes | Calendrier de contenu idée → publié, un rang par compte | V2 |
-| A4 | Je suis mes mots écrits | Compteur par séance et objectif hebdo | V2 |
+| A4 | Je suis mes mots écrits | Compteur par séance et objectif hebdo | V2 · fait en J38 |
 | A5 | Une planche libre pour schémas et moodboards | 6 types d'objets, stylet natif, export PNG/PDF/Markdown ([évaluation](evaluation-planche.md)) | V2 |
 
 ## Conception (décembre 2026)

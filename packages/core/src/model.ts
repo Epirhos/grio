@@ -193,7 +193,10 @@ export interface AccesIA {
 export type TypeEspace = "matiere" | "activite";
 
 /** Ce que Grio sait mesurer à partir du Planning : nombre de créneaux ou temps passé. */
-export type UniteObjectif = "seances" | "minutes";
+export type UniteObjectif = "seances" | "minutes" | "mots";
+
+/** Séance d'écriture (J38) : mots ajoutés pendant un focus, sans aucun extrait de texte. */
+export interface SeanceEcriture { id: Id; espaceId: Id; date: IsoDateTime; mots: number; hlc?: string; sync?: string }
 
 /** Objectif hebdomadaire facultatif, jamais punitif. */
 export interface ObjectifHebdo {

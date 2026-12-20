@@ -47,6 +47,8 @@ export interface ContexteRevue {
   notes: readonly NoteBilan[];
   /** Dates des révisions de cartes (journal). */
   revisions: readonly IsoDateTime[];
+  /** Séances d'écriture (objectif en mots, J38). */
+  ecritures?: readonly { espaceId: Id; date: IsoDateTime; mots: number }[];
   /** Date locale « AAAA-MM-JJ » d'un instant (fuseau de l'élève). */
   jourLocal: (iso: IsoDateTime) => string;
   nouvelId: () => Id;
@@ -95,7 +97,9 @@ export function bilanSemaine(x: ContexteRevue): BilanSemaine {
   // Objectifs : ce qui a réellement eu lieu (créneau terminé), jamais ce qui était seulement prévu.
   const objectifs: ObjectifBilan[] = x.espaces.filter((e) => e.objectif && !e.archive).map((e) => {
     const passes = x.creneaux.filter((c) => c.espaceId === e.id && cetteSemaine(c.debut) && Date.parse(c.fin) <= now);
-    const fait = e.objectif!.unite === "minutes" ? passes.reduce((s, c) => s + duree(c), 0) : passes.length;
+    const u = e.objectif!.unite;
+    const fait = u === "mots" ? (x.ecritures ?? []).filter((w) => w.espaceId === e.id && cetteSemaine(w.date)).reduce((s, w) => s + w.mots, 0)
+      : u === "minutes" ? passes.reduce((s, c) => s + duree(c), 0) : passes.length;
     return { espace: e, fait, objectif: e.objectif!.valeur, unite: e.objectif!.unite };
   });
 

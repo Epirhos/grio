@@ -29,6 +29,7 @@ import { nouvelId, useEtat } from "../etat/magasin";
 import { useIndex } from "../etat/index";
 import { estActivite } from "../etat/types";
 import type { Aller } from "../navigation";
+import { CompteurMots, signalerCollage } from "../ecriture/ecriture";
 
 /** Où ouvrir le choix de note : « Lier » (sélection) ou raccourci « [[ » (plage à remplacer). */
 type Liaison = { de: number; a: number; requete: string; position?: { x: number; y: number } };
@@ -150,7 +151,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
       // Coller une image (capture d'écran, photo) : elle devient une photo du coffre.
       handlePaste: (_vue, ev) => {
         const f = Array.from(ev.clipboardData?.files ?? []).find((x) => x.type.startsWith("image/"));
-        if (!f) return false;
+        if (!f) { signalerCollage(id, ev.clipboardData?.getData("text/plain") ?? ""); return false; }
         void photoRef.current(f);
         return true;
       },
@@ -473,6 +474,7 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
       <RangerDans note={n} />
       {exporter && <DialogueExport notes={[n]} fermer={() => setExport(false)} />}
       {coursNote && aProposer(etat, n) && <BandeauReformuler note={n} commencer={() => setReformule(true)} />}
+      {e?.objectif?.unite === "mots" && <CompteurMots texte={n.texte} />}
       <input className="titre-note" value={n.titre} placeholder="Titre (facultatif)" aria-label="Titre de la note" onChange={(ev) => envoyer({ type: "maj_note", id, titre: ev.target.value })} />
       <Editeur key={id} id={id} texte={n.texte} aller={aller} reformuler={coursNote && n.texte.trim().length >= 120 ? () => setReformule(true) : undefined} changer={(texte) => {
         envoyer({ type: "maj_note", id, texte });

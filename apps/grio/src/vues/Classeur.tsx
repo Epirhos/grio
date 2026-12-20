@@ -1,4 +1,4 @@
-import type { Espace } from "@grio/core";
+import { motsDeLaSemaine, type Espace } from "@grio/core";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
@@ -12,9 +12,14 @@ import { ARanger } from "../composants/ARanger";
 
 
 /** Avancement de l'objectif de la semaine, calculé sur les créneaux (jamais punitif). */
-export function avancementHebdo(espace: Espace, creneaux: ReturnType<typeof useEtat>["etat"]["creneaux"]) {
+export function avancementHebdo(espace: Espace, creneaux: ReturnType<typeof useEtat>["etat"]["creneaux"], ecritures: readonly { espaceId: string; date: string; mots: number }[] = []) {
   if (!espace.objectif) return null;
   const jours = new Set(joursDeLaSemaine(lundiCourant()));
+  if (espace.objectif.unite === "mots") {
+    const fait = motsDeLaSemaine(ecritures, espace.id, (d) => jours.has(dateLocaleDe(d)));
+    // Au-delà de l'objectif, on dit le nombre, sans barre qui déborde ni félicitations bruyantes.
+    return { fait, total: espace.objectif.valeur, libelle: fait >= espace.objectif.valeur ? `${fait.toLocaleString("fr-FR")} mots` : `${fait.toLocaleString("fr-FR")} / ${espace.objectif.valeur.toLocaleString("fr-FR")} mots` };
+  }
   const cette = creneaux.filter((c) => c.espaceId === espace.id && jours.has(dateLocaleDe(c.debut)));
   const heures = espace.objectif.unite === "minutes";
   const fait = heures ? cette.reduce((s, c) => s + dureeMinutes(c), 0) : cette.length;
@@ -64,7 +69,7 @@ export function Classeur({ onglet, aller }: { onglet: "cours" | "activites" | "n
           <>
             <span className="etiquette">Cette semaine</span>
             {liste.map((e) => {
-              const a = avancementHebdo(e, etat.creneaux);
+              const a = avancementHebdo(e, etat.creneaux, etat.ecritures ?? []);
               return (
                 <button key={e.id} className="carte" style={{ display: "block", width: "100%", ...varCouleur(e.couleur) }} onClick={() => aller({ nom: "espace", id: e.id })}>
                   <span style={{ display: "flex", alignItems: "center", gap: 9, fontWeight: 600 }}>

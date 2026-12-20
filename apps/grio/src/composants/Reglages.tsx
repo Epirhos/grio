@@ -4,6 +4,7 @@
  */
 import { ReglagesPauses } from "../sources/pauses";
 import { ReglagesAgendas } from "./ReglagesAgendas";
+import { ReglagesEcriture } from "../ecriture/ecriture";
 import { ReglagesCapture } from "../capture/ReglagesCapture";
 import { ReglagesSources } from "../sources/ReglagesSources";
 import { ReglagesRappels } from "../rappels/Rappels";
@@ -86,6 +87,7 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <ReglagesRappels />
         <ReglagesRevue />
         <ReglagesEchauffement />
+        <ReglagesEcriture />
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Mes durées</span>
         <ReglagesDurees />
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Photos du tableau</span>

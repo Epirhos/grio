@@ -33,12 +33,13 @@ export function normaliser(e: Etat): Etat {
 
 /**
  * Avant J4 bis : genres d'activité (sport, écriture…) et unités non mesurables
- * (mots, publications). Tout genre devient « activite » ; ces objectifs sont retirés.
+ * (publications). Tout genre devient « activite » ; ces objectifs sont retirés. Les mots sont
+ * mesurables depuis J38 (mots écrits pendant un focus) et sont gardés.
  */
 function migrerEspace(e: Espace): Espace {
   const type = (e.type as string) === "matiere" ? "matiere" : "activite";
   const unite = e.objectif?.unite as string | undefined;
-  if (e.objectif && unite !== "seances" && unite !== "minutes") {
+  if (e.objectif && unite !== "seances" && unite !== "minutes" && unite !== "mots") {
     const { objectif: _retire, ...reste } = e;
     return { ...reste, type };
   }

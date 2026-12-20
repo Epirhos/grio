@@ -42,8 +42,8 @@ export function useBilan(lundi: string): BilanSemaine {
   const { etat } = useEtat();
   return useMemo(() => bilanSemaine({
     lundi, maintenant: new Date().toISOString(), taches: etat.taches, creneaux: etat.creneaux, espaces: etat.espaces,
-    notes: etat.notes, revisions: (etat.journal ?? []).map((e) => e.date), jourLocal: dateLocaleDe, nouvelId, decalage: decalageLocal,
-  }), [lundi, etat.taches, etat.creneaux, etat.espaces, etat.notes, etat.journal]);
+    notes: etat.notes, revisions: (etat.journal ?? []).map((e) => e.date), jourLocal: dateLocaleDe, nouvelId, decalage: decalageLocal, ecritures: etat.ecritures ?? [],
+  }), [lundi, etat.taches, etat.creneaux, etat.espaces, etat.notes, etat.journal, etat.ecritures]);
 }
 
 /** Carte calme en tête d'Aujourd'hui. */
@@ -161,7 +161,7 @@ export function Revue({ lundi, fermer, aller }: { lundi: string; fermer: () => v
         {b.objectifs.length > 0 && (
           <div className="objectifs-revue">
             {b.objectifs.map((o) => {
-              const libelle = o.unite === "minutes" ? `${heures(o.fait)} sur ${heures(o.objectif)}` : `${o.fait} sur ${o.objectif}`;
+              const libelle = o.unite === "minutes" ? `${heures(o.fait)} sur ${heures(o.objectif)}` : o.unite === "mots" ? `${o.fait.toLocaleString("fr-FR")} mots sur ${o.objectif.toLocaleString("fr-FR")}` : `${o.fait} sur ${o.objectif}`;
               return (
                 <div key={o.espace.id} className="objectif-ligne">
                   <span><Pastille espace={o.espace} />{o.espace.nom}</span>
