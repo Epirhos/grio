@@ -2,6 +2,8 @@
  * Ajouter : une seule ligne pour une tâche ou un créneau.
  * Grio montre ce qu'il a compris (puces modifiables) ; Entrée valide.
  */
+import { viserSiAlors } from "./SiAlors";
+import { useOuvrirTache } from "../etat/fiche";
 import { useMemo, useState } from "react";
 import { analyserSaisie, repeterCreneaux, type SaisieAnalysee } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
@@ -32,16 +34,18 @@ export function SaisieRapide({ fermer, nouvelleNote }: { fermer: () => void; nou
   const espace = etat.espaces.find((e) => e.id === r.espaceId);
   const actifs = etat.espaces.filter((e) => !e.archive);
 
+  const ouvrirTache = useOuvrirTache();
   const valider = () => {
     if (!texte.trim()) return;
     if (r.genre === "tache") {
+      const idTache = nouvelId();
       envoyer({ type: "creer_tache", tache: {
-        id: nouvelId(), titre: r.titre, etat: "a_faire", dependances: [], notionIds: [], assignees: [],
+        id: idTache, titre: r.titre, etat: "a_faire", dependances: [], notionIds: [], assignees: [],
         ...(r.espaceId ? { espaceId: r.espaceId } : {}),
         ...(r.echeance ? { echeance: isoLocal(r.echeance.date, r.echeance.heure) } : {}),
         ...(r.dureeMinutes ? { dureeEstimee: r.dureeMinutes } : {}),
       } });
-      annoncer("Tâche ajoutée. Place-la dans le Planning, rubrique « À planifier ».");
+      annoncer("Tâche ajoutée, à placer dans le Planning.", { libelle: "Ajouter un si… alors", faire: () => { viserSiAlors.id = idTache; ouvrirTache(idTache); } });
     } else {
       const date = r.date ?? dateLocale();
       const c = {

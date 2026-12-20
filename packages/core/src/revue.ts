@@ -149,3 +149,16 @@ export function siAlorsValide(s: string): boolean {
   const t = s.trim();
   return t.length > 0 && t.length <= LONGUEUR_MAX_SI_ALORS && !/[\r\n]/.test(t);
 }
+
+/**
+ * Ébauche de « si… alors » (C4, J31, ADR 0028) : un indice précis relié à une première action.
+ * Créneau prévu → « Si c'est mardi 17 h » ; sinon une situation, jamais une heure inventée.
+ * L'élève l'utilise ou la modifie ; jamais enregistrée par défaut.
+ */
+export function suggestionSiAlors(c: { creneau?: { jour: string; heure: string }; echeance?: string; etape?: string }): string {
+  const indice = c.creneau
+    ? `Si c'est ${c.creneau.jour} ${c.creneau.heure.replace(/^0/, "").replace(":00", " h").replace(":", " h ")}`
+    : c.echeance ? `Si je rentre de cours avant ${c.echeance}` : "Si je rentre de cours";
+  const action = c.etape?.trim() ? `je commence par « ${c.etape.trim().slice(0, 60)} »` : "je fais les 10 premières minutes";
+  return `${indice}, alors ${action}`.slice(0, LONGUEUR_MAX_SI_ALORS);
+}

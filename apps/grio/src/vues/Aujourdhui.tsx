@@ -14,6 +14,7 @@ import { useApparence } from "../composants/Apparence";
 import { nouvelId } from "../etat/magasin";
 import { CarteRevue, ouvrirRevue, useSemaineARevoir } from "../revue/Revue";
 import { BlocEchauffement } from "../echauffement/Echauffement";
+import { LigneSiAlors } from "../composants/SiAlors";
 
 export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => void }) {
   const apparence = useApparence();
@@ -58,6 +59,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
             </div>
             <h3>{prochain.titre}</h3>
             {tacheDuProchain && <p className="t3" style={{ fontSize: "var(--fs-13)", marginTop: 4 }}>{echeanceLisible(tacheDuProchain)}</p>}
+            <LigneSiAlors texte={tacheDuProchain?.siAlors} />
             {etat.reprise && (
               <div className="reprise"><span className="etiquette" style={{ display: "block" }}>Où tu en étais</span>« {etat.reprise} »</div>
             )}

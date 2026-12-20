@@ -2,6 +2,7 @@
  * Fiche d'une tâche : tout se modifie sur place, sans « Enregistrer ».
  * Titre, cours, échéance, durée, étapes, « à faire après », puis laisser tomber ou supprimer.
  */
+import { ChampSiAlors } from "./SiAlors";
 import { ChoixType, demanderTempsPasse, PropositionDuree } from "../durees/durees";
 import { useState } from "react";
 import { Check, Timer, X } from "lucide-react";
@@ -132,6 +133,8 @@ export function FicheTache({ id, fermer, aller }: { id: string; fermer: () => vo
           </div>
         )}
       </div>
+
+      <ChampSiAlors tache={t} enregistrer={(s) => maj({ siAlors: s })} />
 
       <div className="champ"><span className="etiquette">Étapes{av ? ` · ${av.faites}/${av.total}` : ""}</span>
         {av && <div className="avancement" role="progressbar" aria-valuemin={0} aria-valuemax={av.total} aria-valuenow={av.faites} aria-label="Avancement"><i style={{ width: `${(av.faites / av.total) * 100}%` }} /></div>}

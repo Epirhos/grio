@@ -96,3 +96,11 @@ test("si… alors : une ligne courte", () => {
   assert.ok(!siAlorsValide("a\nb"));
   assert.ok(!siAlorsValide("x".repeat(161)));
 });
+
+import { suggestionSiAlors as sug } from "../dist/index.js";
+test("ébauche si… alors : créneau, échéance, ou situation ; jamais d'heure inventée", () => {
+  assert.equal(sug({ creneau: { jour: "mardi", heure: "17:00" }, etape: "Exercice 1" }), "Si c'est mardi 17 h, alors je commence par « Exercice 1 »");
+  assert.equal(sug({ creneau: { jour: "jeudi", heure: "09:30" } }), "Si c'est jeudi 9 h 30, alors je fais les 10 premières minutes");
+  assert.equal(sug({ echeance: "jeudi" }), "Si je rentre de cours avant jeudi, alors je fais les 10 premières minutes");
+  assert.ok(!/\d+ h/.test(sug({})));
+});

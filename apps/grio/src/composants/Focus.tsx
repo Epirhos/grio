@@ -3,6 +3,7 @@
  * enregistrée : il reste juste après une mise en arrière-plan (Android) ou un redémarrage.
  * Aucun blocage, aucun reproche : arrêter avant la fin compte le temps passé.
  */
+import { LigneSiAlors } from "./SiAlors";
 import { useEffect, useRef, useState } from "react";
 import { useEtat, nouvelId } from "../etat/magasin";
 import type { SessionFocus } from "../etat/types";
@@ -104,6 +105,7 @@ export function Focus() {
       <div className="focus-centre">
         <span className="etiquette">Focus</span>
         <h1>{f.titre}</h1>
+        {ecoule < 120_000 && <LigneSiAlors texte={f.tacheId ? etat.taches.find((x) => x.id === f.tacheId)?.siAlors : undefined} />}
         <div className="minuteur" role="timer" aria-label={`Il reste environ ${reste} minute${reste > 1 ? "s" : ""}`}>
           <Arc part={ecoule / total} />
           <span className="reste">{reste} min</span>

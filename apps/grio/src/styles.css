@@ -820,3 +820,12 @@ mark{background:var(--surligne);color:inherit;border-radius:2px;padding:0 1px}
 .reglages-durees{display:flex;flex-direction:column;gap:var(--sp-2)}
 .reglages-durees .ligne{display:flex;align-items:center;gap:var(--sp-3)}
 .reglages-durees .ligne .titre{flex:1}
+
+/* Si… alors (J31) */
+.si-alors .champ-texte{width:100%;resize:none;line-height:1.4;padding:var(--sp-2) var(--sp-3);border:1px solid var(--separator);border-radius:var(--r-control);background:var(--bg);font:inherit;color:inherit}
+.si-alors .champ-texte::placeholder{color:var(--text-3);font-style:italic}
+.si-alors .actions{display:flex;gap:var(--sp-1);margin-top:4px}
+.aide-si-alors{font-size:var(--fs-13);margin:4px 0 0}
+.si-alors-ouvrir{align-self:flex-start;margin:var(--sp-2) 0}
+.ligne-si-alors{margin:6px 0 0;font-size:var(--fs-13);color:var(--text-2);border-left:2px solid var(--separator);padding-left:var(--sp-2)}
+.focus .ligne-si-alors{border:0;padding:0;text-align:center;font-size:var(--fs-15,.9375rem)}
