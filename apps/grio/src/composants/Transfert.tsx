@@ -18,6 +18,7 @@ const replique = (e: Etat, avecLiens = true): Replique => ({
   ...(e.identite ? { identite: e.identite } : {}),
   ...(e.modeles?.length ? { modeles: e.modeles } : {}),
   ...(e.sites?.length ? { sites: e.sites } : {}),
+  ...(e.agendas?.length ? { agendas: e.agendas } : {}),
   ...(avecLiens && e.abonnements?.length ? { abonnements: e.abonnements } : {}),
 } as unknown as Replique);
 

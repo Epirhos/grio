@@ -3,6 +3,7 @@
  * le thème et l'accès d'un assistant IA (lecture seule, désactivé par défaut). Chaque jour a ses heures ; un jour peut être sans travail.
  */
 import { ReglagesPauses } from "../sources/pauses";
+import { ReglagesAgendas } from "./ReglagesAgendas";
 import { ReglagesCapture } from "../capture/ReglagesCapture";
 import { ReglagesSources } from "../sources/ReglagesSources";
 import { ReglagesRappels } from "../rappels/Rappels";
@@ -62,6 +63,9 @@ export function Reglages({ fermer }: { fermer: () => void }) {
             <input type="time" step={900} value={versHeure(p.pause.fin)} aria-label="Pause, fin" onChange={(e) => e.target.value && poser({ ...p, pause: { ...p.pause!, fin: versMin(e.target.value) } })} />
           </>}
         </div>
+
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Agendas</span>
+        <ReglagesAgendas />
 
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Apparence</span>
         <Apparence />

@@ -50,6 +50,16 @@ function reduire(etat: Etat, action: Action): Etat {
       return { ...etat, sites: [...(etat.sites ?? []).filter((s) => s.id !== action.site.id), action.site] };
     case "retirer_site":
       return { ...etat, sites: (etat.sites ?? []).filter((s) => s.id !== action.id) };
+    case "regler_agenda":
+      return { ...etat, agendas: [...(etat.agendas ?? []).filter((a) => a.id !== action.agenda.id), action.agenda] };
+    case "retirer_agenda":
+      // Efface les créneaux de l'agenda (et son lien) ; l'interface propose « Annuler ».
+      return {
+        ...etat,
+        creneaux: etat.creneaux.filter((c) => (c.sourceId || "manuel") !== action.id),
+        abonnements: (etat.abonnements ?? []).filter((a) => a.id !== action.id),
+        agendas: (etat.agendas ?? []).filter((a) => a.id !== action.id),
+      };
     case "oublier_abonnement":
       // Le lien est effacé ; les cours déjà importés restent (ils deviennent un import figé).
       return { ...etat, abonnements: (etat.abonnements ?? []).filter((a) => a.id !== action.id) };

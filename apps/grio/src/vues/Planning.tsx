@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, LayoutTemplate, Repeat, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
   ajouterJours, appliquer as appliquerChangement, changement, etendreAuxSuivantes, suivantesDeSerie, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
+  agendasDe, chevauchementsSignales, filtrerParAgendas, plusieursAgendas, AGENDA_MANUEL,
   filtrerParVue, lundiDe, pasAvant, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
   type Changement, type Creneau, type PressePapier, type Vue,
 } from "@grio/core";
@@ -11,7 +12,7 @@ import { nouvelId, useEtat } from "../etat/magasin";
 import { ouvrirRevue } from "../revue/Revue";
 import { PanneauSemaineType } from "./SemaineType";
 import { demandePlacement } from "../navigation";
-import { estActivite, PREFERENCES_PAR_DEFAUT } from "../etat/types";
+import { couleurCss, estActivite, PREFERENCES_PAR_DEFAUT } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import { BoutonImport } from "../composants/ImportIcs";
 import { SuiviAbonnements } from "../composants/SuiviAbonnements";
@@ -82,7 +83,13 @@ export function Planning() {
   const espace = (id?: string) => etat.espaces.find((e) => e.id === id);
 
   const semaine = etat.creneaux.filter((c) => jours.includes(dateLocaleDe(c.debut)));
-  const visibles = filtrerParVue(semaine, vue);
+  // Agendas (J34) : seulement s'il y en a plusieurs ; masquer n'agit que sur le Planning.
+  const agendas = useMemo(() => agendasDe(etat.creneaux, etat.abonnements ?? [], etat.agendas ?? []), [etat.creneaux, etat.abonnements, etat.agendas]);
+  const multi = plusieursAgendas(agendas);
+  const [masques, setMasques] = useState<Set<string>>(() => { try { return new Set(JSON.parse(localStorage.getItem("grio.agendasMasques") ?? "[]") as string[]); } catch { return new Set(); } });
+  const basculerAgenda = (id: string) => setMasques((m) => { const n = new Set(m); if (n.has(id)) n.delete(id); else n.add(id); localStorage.setItem("grio.agendasMasques", JSON.stringify([...n])); return n; });
+  const agendaDe = (c: Creneau) => agendas.find((a) => a.id === (c.sourceId || AGENDA_MANUEL));
+  const visibles = filtrerParAgendas(filtrerParVue(semaine, vue), multi ? masques : new Set());
   const enVacances = etat.vacances.includes(lundi);
 
   // Mise à jour fonctionnelle : deux touches rapides (ou un lasso au stylet) ne s'écrasent pas.
@@ -180,7 +187,7 @@ export function Planning() {
   });
 
   // Chevauchements de la semaine affichée : signalés, jamais bloquants ni rouges.
-  const chevauches = new Set(conflits(visibles, visibles).flatMap((x) => [x.nouveau.id, x.existant.id]));
+  const chevauches = chevauchementsSignales(visibles);
 
   const besoinAjuste = useBesoin();
   const besoin = (t: Parameters<typeof besoinAjuste>[0]) => besoinAjuste(t).minutes;
@@ -274,6 +281,16 @@ export function Planning() {
         ))}
         <button className="puce ajout" onClick={() => setPanneau("vue")}><Plus className="ico" style={{ width: 14, height: 14 }} />Vue</button>
       </div>
+      {multi && (
+        <div className="puces agendas" role="group" aria-label="Agendas affichés">
+          <span className="etiquette">Agendas</span>
+          {agendas.filter((a) => a.nb > 0 || a.abonnement).map((a) => (
+            <button key={a.id} className="puce" aria-pressed={!masques.has(a.id)} onClick={() => basculerAgenda(a.id)} title={masques.has(a.id) ? `Afficher ${a.nom}` : `Masquer ${a.nom} dans le Planning`}>
+              <i className="point-agenda" style={{ "--a": couleurCss(a.couleur) } as CSSProperties} aria-hidden="true" />{a.nom}
+            </button>
+          ))}
+        </div>
+      )}
 
       {aPlanifier.length > 0 && (
         <section className="a-planifier" aria-label="À planifier">
@@ -348,18 +365,20 @@ export function Planning() {
             {Array.from({ length: (FIN - DEBUT) / 2 }, (_, i) => <div key={i} className="trait" style={{ top: (1 + i * 2) * PX_HEURE }} />)}
             {(() => { const duJour = visibles.filter((c) => dateLocaleDe(c.debut) === j); const v = voies(duJour); return duJour.map((c) => {
               const e = espace(c.espaceId);
+              const ag = multi ? agendaDe(c) : undefined;
               const { i, n } = v.get(c.id) ?? { i: 0, n: 1 };
               const voie = n > 1 ? { left: `calc(3px + (100% - 7px) * ${i / n})`, width: `calc((100% - 7px) / ${n} - 2px)`, right: "auto" } : {};
               const haut = Math.max(0, heureDecimale(c.debut) - DEBUT) * PX_HEURE;
               const hauteur = Math.max(18, (heureDecimale(c.fin) - Math.max(DEBUT, heureDecimale(c.debut))) * PX_HEURE - 2);
               return (
                 <button key={c.id} {...glisser.proprietes(c.id, "deplacer", j)}
-                  className={`creneau${e && estActivite(e) ? " activite" : ""}${chevauches.has(c.id) ? " chevauche" : ""}${glisser.saisiId === c.id ? " saisi" : ""}`}
+                  className={`creneau${e && estActivite(e) ? " activite" : ""}${ag && ag.id !== AGENDA_MANUEL ? " avec-agenda" : ""}${chevauches.has(c.id) ? " chevauche" : ""}${glisser.saisiId === c.id ? " saisi" : ""}`}
                   aria-pressed={selection.has(c.id)}
-                  style={{ ...varCouleur(e?.couleur), top: haut + 1, height: hauteur, ...voie }}
+                  // La couleur du cours prime ; un événement non rangé prend celle de son agenda.
+                  style={{ ...varCouleur(e?.couleur ?? ag?.couleur), ...(ag ? { "--a": couleurCss(ag.couleur) } : {}), top: haut + 1, height: hauteur, ...voie } as CSSProperties}
                   onClick={(ev) => { ev.stopPropagation(); if (!glisser.vientDeGlisser.current) basculer(c.id); }}
                   onContextMenu={(ev) => ev.preventDefault()}
-                  title={`${c.titre} · ${heureCourte(c.debut)} – ${heureCourte(c.fin)}${c.serieId ? ` · série, chaque ${jourLongSemaine(c.debut)}` : ""}${chevauches.has(c.id) ? " · chevauche un autre créneau" : ""}`}>
+                  title={`${c.titre} · ${heureCourte(c.debut)} – ${heureCourte(c.fin)}${c.serieId ? ` · série, chaque ${jourLongSemaine(c.debut)}` : ""}${ag ? ` · agenda ${ag.nom}` : ""}${chevauches.has(c.id) ? " · chevauche un autre créneau" : ""}`}>
                   <b>{c.serieId && <Repeat className="ico serie" aria-label="Série" />}{c.titre}</b><span>{heureCourte(c.debut)} – {heureCourte(c.fin)}</span>
                   {selection.has(c.id) && <span className="poignee" aria-hidden="true" {...glisser.proprietes(c.id, "taille", j)} />}
                 </button>

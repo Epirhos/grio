@@ -4,6 +4,7 @@
  * Contient : cours, tâches, créneaux, notes, vues, journal de révision, alias, pierres tombales.
  * Ne contient JAMAIS : réglages de l'appareil, accès IA, thème.
  */
+import { agendaValide } from "./agendas.js";
 import { modeleValide } from "./semaineType.js";
 import { siteValide } from "./sources.js";
 import { identiteValide } from "./apparence.js";
@@ -95,6 +96,7 @@ export function valider(x: unknown): Replique {
         if (!ID_FICHIER.test(o.id as string) || typeof o.texte !== "string" || o.texte.length > 5 * 1024 * 1024 || typeof o.titre !== "string") throw new ErreurTransfert("contenu", "Archive abîmée (note invalide).");
       }
       if (col === "modeles" && !modeleValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (semaine type invalide).");
+      if (col === "agendas" && !agendaValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (agenda invalide).");
       if (col === "sites" && !siteValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (site invalide).");
       if (col === "abonnements" && !abonnementValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (abonnement invalide).");
       for (const k of ["hlc", "sync"]) if (o[k] !== undefined && typeof o[k] !== "string") throw new ErreurTransfert("contenu", "Archive abîmée.");
