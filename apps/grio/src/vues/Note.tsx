@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EditorContent, useEditor, type Editor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, BookOpen, Camera, CircleHelp, Highlighter, Download, Globe, LayoutDashboard, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { BookA, BookOpen, Camera, CircleHelp, Highlighter, Download, Globe, Heading2, Italic, LayoutDashboard, Link2, List, Lock, LockOpen, NotebookPen, Signature, Sigma, Strikethrough, Table2, Underline } from "lucide-react";
+import { Outil, BarreTableau } from "../editeur/Outils";
 import { ApercuPlanche, Planche } from "../planche/Planche";
 import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
 import { EditeurFormule } from "../formules/EditeurFormule";
@@ -307,67 +308,64 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     setLiaison(null);
   };
 
+  // État des boutons (gras, souligné…) : recalculé à chaque changement de sélection.
+  const marques = useEditorState({
+    editor: editeur,
+    selector: ({ editor: e }) => ({
+      gras: !!e?.isActive("bold"), italique: !!e?.isActive("italic"), souligne: !!e?.isActive("underline"), barre: !!e?.isActive("strike"),
+      surligne: !!e?.isActive("highlight"), intertitre: !!e?.isActive("heading", { level: 2 }), liste: !!e?.isActive("bulletList"),
+    }),
+  }) ?? { gras: false, italique: false, souligne: false, barre: false, surligne: false, intertitre: false, liste: false };
+
   return (
     <>
       <div className="barre-editeur" role="toolbar" aria-label="Outils de la note">
-        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={lier} title="Sélectionne un mot puis « Lier », ou tape [[">
-          <Link2 className="ico" />Lier
-        </button>
-        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={question} title="Sélectionne la réponse puis « Question » : écris la question au-dessus">
-          <CircleHelp className="ico" />Question
-        </button>
-        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => editeur?.chain().focus().toggleHighlight().run()} aria-pressed={!!editeur?.isActive("highlight")} title="Surligner la sélection (Ctrl Maj H). Touche un surlignage pour en faire une question">
-          <Highlighter className="ico" />Surligner
-        </button>
-        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={ecrireALaMain} title="Ajouter un espace pour écrire ou dessiner au stylet (ou au doigt, à la souris)">
-          <Signature className="ico" />Écrire à la main
-        </button>
-        <BoutonMicro multiligne libelle="Dicter" avant={() => { if (!editeur) return ""; const { from } = editeur.state.selection; return editeur.state.doc.textBetween(Math.max(0, from - 200), from, "\n"); }}
-          champ={() => editeur?.view.dom ?? null}
-          inserer={(t) => {
+        <div className="groupe-outils" role="group" aria-label="Texte">
+          <Outil tip="Gras" touches="Ctrl B" actif={marques.gras} faire={() => editeur?.chain().focus().toggleBold().run()}><b className="glyphe">G</b></Outil>
+          <Outil tip="Italique" touches="Ctrl I" actif={marques.italique} faire={() => editeur?.chain().focus().toggleItalic().run()}><Italic className="ico" /></Outil>
+          <Outil tip="Souligné" touches="Ctrl U" actif={marques.souligne} faire={() => editeur?.chain().focus().toggleUnderline().run()}><Underline className="ico" /></Outil>
+          <Outil tip="Barré" touches="Ctrl Maj S" actif={marques.barre} faire={() => editeur?.chain().focus().toggleStrike().run()}><Strikethrough className="ico" /></Outil>
+          <Outil tip="Surligner (touche un surlignage pour en faire une question)" touches="Ctrl Maj H" actif={marques.surligne} faire={() => editeur?.chain().focus().toggleHighlight().run()}><Highlighter className="ico" /></Outil>
+          <Outil tip="Intertitre" touches="Ctrl Alt 2" actif={marques.intertitre} faire={() => editeur?.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 className="ico" /></Outil>
+          <Outil tip="Liste" actif={marques.liste} faire={() => editeur?.chain().focus().toggleBulletList().run()}><List className="ico" /></Outil>
+        </div>
+        <div className="groupe-outils" role="group" aria-label="Apprendre">
+          <Outil tip="Question : sélectionne la réponse, écris la question au-dessus" libelle="Question" faire={question}><CircleHelp className="ico" /></Outil>
+          <Outil tip="Lier à une note : sélectionne un mot, ou tape [[" libelle="Lier" faire={lier}><Link2 className="ico" /></Outil>
+          <Outil tip="Définir un terme : sa définition apparaîtra partout où il est écrit" faire={definir}><BookA className="ico" /></Outil>
+        </div>
+        <div className="groupe-outils" role="group" aria-label="Insérer">
+          <Outil tip="Écrire à la main (stylet, doigt ou souris)" faire={ecrireALaMain}><Signature className="ico" /></Outil>
+          <Outil tip={lecture ? "Lecture du texte…" : "Photo du tableau : le texte est lu sur l'appareil"} faire={() => champPhoto.current?.click()} desactive={lecture}><Camera className="ico" /></Outil>
+          <Outil tip="Tableau (Tab pour changer de cellule)" faire={() => editeur?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Table2 className="ico" /></Outil>
+          <Outil tip="Formule mathématique, ou tape $x^2$" touches="Ctrl M" faire={() => {
             if (!editeur) return;
-            const { from } = editeur.state.selection;
-            const avant = editeur.state.doc.textBetween(Math.max(0, from - 1), from, "\n");
-            const morceaux = t.split("\n");
-            const contenu: Array<{ type: string; text?: string }> = [];
-            morceaux.forEach((m, i) => { if (i) contenu.push({ type: "hardBreak" }); if (m) contenu.push({ type: "text", text: m }); });
-            if (avant && !/\s$/.test(avant) && !/^[,.…)]/.test(t)) contenu.unshift({ type: "text", text: " " });
-            editeur.chain().focus().insertContent(contenu).run();
-          }} />
-        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={definir} title="Sélectionne un terme puis « Définir » : sa définition apparaîtra partout où il est écrit">
-          <BookA className="ico" />Définir
-        </button>
-        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => {
-          if (!editeur) return;
-          const { from, to } = editeur.state.selection;
-          setFormule({ latex: editeur.state.doc.textBetween(from, to, " "), bloc: false, pos: null });
-        }} title="Formule mathématique (Ctrl M), ou tape $x^2$">
-          <Sigma className="ico" />Formule
-        </button>
-        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => editeur?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Tableau (Tab pour passer d'une cellule à l'autre)">
-          <Table2 className="ico" />Tableau
-        </button>
-        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => champPhoto.current?.click()} title="Photographier le tableau : la photo reste dans la note, le texte est lu sur l'appareil" disabled={lecture}>
-          <Camera className="ico" />{lecture ? "Lecture du texte…" : "Photo"}
-        </button>
-        <input ref={champPhoto} type="file" accept="image/*" capture="environment" hidden aria-hidden="true"
-          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void photoRef.current(f); }} />
-        {sourcesDisponible() && <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => ouvrirSources()} title="Ouvrir un site à côté de la note et citer un passage avec sa source">
-          <Globe className="ico" />Sources
-        </button>}
-        {reformuler && <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={reformuler} title="Résumer ce cours de mémoire, puis comparer avec la note">
+            const { from, to } = editeur.state.selection;
+            setFormule({ latex: editeur.state.doc.textBetween(from, to, " "), bloc: false, pos: null });
+          }}><Sigma className="ico" /></Outil>
+          {sourcesDisponible() && <Outil tip="Sources : lire un site à côté et citer un passage" faire={() => ouvrirSources()}><Globe className="ico" /></Outil>}
+          <input ref={champPhoto} type="file" accept="image/*" capture="environment" hidden aria-hidden="true"
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void photoRef.current(f); }} />
+        </div>
+        <div className="groupe-outils" role="group" aria-label="Voix">
+          <BoutonMicro multiligne avant={() => { if (!editeur) return ""; const { from } = editeur.state.selection; return editeur.state.doc.textBetween(Math.max(0, from - 200), from, "\n"); }}
+            champ={() => editeur?.view.dom ?? null}
+            inserer={(t) => {
+              if (!editeur) return;
+              const { from } = editeur.state.selection;
+              const avant = editeur.state.doc.textBetween(Math.max(0, from - 1), from, "\n");
+              const morceaux = t.split("\n");
+              const contenu: Array<{ type: string; text?: string }> = [];
+              morceaux.forEach((m, i) => { if (i) contenu.push({ type: "hardBreak" }); if (m) contenu.push({ type: "text", text: m }); });
+              if (avant && !/\s$/.test(avant) && !/^[,.…)]/.test(t)) contenu.unshift({ type: "text", text: " " });
+              editeur.chain().focus().insertContent(contenu).run();
+            }} />
+        </div>
+        {reformuler && <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={reformuler} data-tip="Résumer ce cours de mémoire, puis comparer avec la note">
           <NotebookPen className="ico" />Reformuler
         </button>}
       </div>
-      {dansTableau && editeur && (
-        <div className="barre-tableau" role="toolbar" aria-label="Tableau">
-          {([["+ Ligne", () => editeur.chain().focus().addRowAfter().run()], ["+ Colonne", () => editeur.chain().focus().addColumnAfter().run()],
-            ["− Ligne", () => editeur.chain().focus().deleteRow().run()], ["− Colonne", () => editeur.chain().focus().deleteColumn().run()],
-            ["Supprimer le tableau", () => editeur.chain().focus().deleteTable().run()]] as const).map(([t, f]) => (
-            <button key={t} className="btn discret petit" onMouseDown={(e) => e.preventDefault()} onClick={f}>{t}</button>
-          ))}
-        </div>
-      )}
+      {dansTableau && editeur && <BarreTableau ed={editeur} />}
       <div {...evenements}><EditorContent editor={editeur} /></div>
       {formule && editeur && (
         <EditeurFormule initiale={formule.latex} bloc={formule.bloc} fermer={() => { setFormule(null); editeur.commands.focus(); }}
@@ -492,7 +490,7 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
       {exporter && <DialogueExport notes={[n]} fermer={() => setExport(false)} />}
       {coursNote && aProposer(etat, n) && <BandeauReformuler note={n} commencer={() => setReformule(true)} />}
       {e?.objectif?.unite === "mots" && <CompteurMots texte={n.texte} />}
-      <input className="titre-note" value={n.titre} placeholder="Titre (facultatif)" aria-label="Titre de la note" onChange={(ev) => envoyer({ type: "maj_note", id, titre: ev.target.value })} />
+      <input className="titre-note" value={n.titre} placeholder="Titre (facultatif : Grio le remplit en quittant la note)" aria-label="Titre de la note" onChange={(ev) => envoyer({ type: "maj_note", id, titre: ev.target.value })} />
       <Editeur key={id} id={id} texte={n.texte} aller={aller} reformuler={coursNote && n.texte.trim().length >= 120 ? () => setReformule(true) : undefined} changer={(texte) => {
         envoyer({ type: "maj_note", id, texte });
         // Écrire = accepter le cours proposé.

@@ -135,10 +135,17 @@ function reduire(etat: Etat, action: Action): Etat {
           return action.espaceId ? { ...reste, espaceId: action.espaceId } : reste;
         }),
       };
+    case "titre_auto":
+      return { ...etat, notes: etat.notes.map((n) => (n.id === action.id ? { ...n, titre: action.titre.slice(0, 120), titreAuto: true, modifieLe: new Date().toISOString() } : n)) };
     case "maj_note": {
       const notes = etat.notes.map((n) =>
         n.id === action.id
-          ? { ...n, titre: action.titre ?? n.titre, texte: action.texte ?? n.texte, modifieLe: new Date().toISOString() }
+          ? (() => {
+            const m = { ...n, titre: action.titre ?? n.titre, texte: action.texte ?? n.texte, modifieLe: new Date().toISOString() };
+            // L'élève écrit son titre : Grio ne le recalculera plus.
+            if (action.titre !== undefined) delete m.titreAuto;
+            return m;
+          })()
           : n,
       );
       // Question retouchée : son historique de révision la suit (alias).

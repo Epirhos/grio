@@ -34,8 +34,13 @@ const RecoWeb = (): (new () => Reco) | undefined =>
   (window as unknown as { SpeechRecognition?: new () => Reco; webkitSpeechRecognition?: new () => Reco }).SpeechRecognition
   ?? (window as unknown as { webkitSpeechRecognition?: new () => Reco }).webkitSpeechRecognition;
 
-/** Le service en ligne existe-t-il dans cette vue ? (absent de la vue Android ; dans la démo : coupé). */
-export const enLigneDisponible = () => !estBacASable() && plateforme !== "android" && plateforme !== "ios" && !!RecoWeb();
+/** Le service en ligne existe-t-il ? Seulement dans un vrai navigateur : les vues de l'app (WebView2,
+ *  WKWebView, WebKitGTK, Android) déclarent l'API sans la faire fonctionner. Dans la démo : coupé. */
+export const enLigneDisponible = () => !estBacASable() && !dansTauri() && plateforme !== "android" && plateforme !== "ios" && !!RecoWeb();
+
+/** Windows, dans l'app : Grio ouvre lui-même la dictée de Windows (Windows + H) dans le champ actif. */
+export const dicteeSystemePossible = () => plateforme === "windows" && dansTauri() && !estBacASable();
+export const ouvrirDicteeSysteme = () => invoke("dicter_systeme");
 
 let appareilCache: boolean | null = null;
 export async function appareilDisponible(): Promise<boolean> {

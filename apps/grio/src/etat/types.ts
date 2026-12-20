@@ -29,6 +29,8 @@ export interface NoteBrouillon {
   privee?: boolean;
   /** Page web gardée (J32) : adresse d'origine. Contenu tiers, privée par défaut. */
   sourceWeb?: string;
+  /** Titre rempli par Grio à la fermeture (J46), tant que l'élève ne l'a pas écrit. */
+  titreAuto?: boolean;
   /** Cours seulement proposé par Grio (créneau en cours), pas encore choisi par l'élève. Non écrit sur le disque. */
   propose?: boolean;
 }
@@ -149,6 +151,8 @@ export type Action =
   | { type: "creer_note"; note: NoteBrouillon }
   | { type: "supprimer_note"; id: Id }
   | { type: "maj_note"; id: Id; titre?: string; texte?: string }
+  /** Titre automatique (J46) : posé par Grio, remplacé dès que l'élève écrit le sien. */
+  | { type: "titre_auto"; id: Id; titre: string }
   | { type: "note_privee"; id: Id; privee: boolean }
   | { type: "reglages_ia"; ia: ReglagesIA }
   /** Après un import (ou pour l'annuler) : l'état entier est remplacé, sans nouvel horodatage. */

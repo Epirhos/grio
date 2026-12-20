@@ -8,6 +8,7 @@
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "allow-capture-soumettre",
-    "allow-cacher-capture"
+    "allow-cacher-capture",
+    "allow-dicter-systeme"
   ]
 }

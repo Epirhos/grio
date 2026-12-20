@@ -57,8 +57,9 @@ fn position_initiale<R: Runtime>(app: &AppHandle<R>) -> Option<PhysicalPosition<
 }
 
 /// Montrer ou retirer le compagnon (Réglages, ou raccourci depuis la fenêtre principale).
+/// Commande asynchrone : sous Windows, créer une fenêtre depuis une commande synchrone bloque WebView2.
 #[tauri::command]
-pub fn compagnon_regler<R: Runtime>(app: AppHandle<R>, actif: bool) -> Result<(), String> {
+pub async fn compagnon_regler<R: Runtime>(app: AppHandle<R>, actif: bool) -> Result<(), String> {
     if !actif {
         garder_position(&app);
         if let Some(f) = app.get_webview_window(ETIQUETTE) { let _ = f.destroy(); }

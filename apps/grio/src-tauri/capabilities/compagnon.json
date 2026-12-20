@@ -10,6 +10,7 @@
     "core:window:allow-start-dragging",
     "allow-capture-soumettre",
     "allow-compagnon-taille",
-    "allow-compagnon-action"
+    "allow-compagnon-action",
+    "allow-dicter-systeme"
   ]
 }

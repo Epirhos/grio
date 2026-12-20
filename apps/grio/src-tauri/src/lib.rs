@@ -10,6 +10,8 @@ mod capture;
 #[cfg(desktop)]
 mod compagnon;
 #[cfg(desktop)]
+mod dictee;
+#[cfg(desktop)]
 mod sources;
 mod coffre;
 mod extension;
@@ -87,6 +89,7 @@ pub fn run() {
             compagnon::compagnon_regler,
             compagnon::compagnon_taille,
             compagnon::compagnon_action,
+            dictee::dicter_systeme,
             sources::sources_ouvrir,
             sources::sources_placer,
             sources::sources_visible,

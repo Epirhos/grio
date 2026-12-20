@@ -13,7 +13,11 @@ const lisible = (l: string) => l.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace
 export function DialogueCitation({ extrait, peutInserer, inserer, fermer }: {
   extrait: Extrait; peutInserer: boolean; inserer: (markdown: string) => void; fermer: () => void;
 }) {
-  const [e, setE] = useState(extrait);
+  // Site absent de la page : son nom de domaine, sans « www. » (l'élève peut le corriger).
+  const [e, setE] = useState<Extrait>(() => {
+    if (extrait.site) return extrait;
+    try { const h = new URL(extrait.url).hostname.replace(/^www\./, ""); return h ? { ...extrait, site: h } : extrait; } catch { return extrait; }
+  });
   const [format, setFormat] = useState(formatCitation);
   const md = citation({ ...e, texte: e.texte.trim() || "…" }, dateLocale(), format);
   const poser = (k: "titre" | "auteur" | "site" | "date", v: string) => {

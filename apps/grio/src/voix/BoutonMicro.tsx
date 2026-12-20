@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Mic, Square } from "lucide-react";
 import { aideClavier, debutDePhrase, insererDictee, nettoyerDictee, type MoteurVoix } from "@grio/core";
-import { accordEnLigne, bip, ecouter, enLigneDisponible, moteurActuel, plateforme, reglerAccordEnLigne, type Ecoute } from "./moteurs";
+import { accordEnLigne, bip, dicteeSystemePossible, ecouter, enLigneDisponible, moteurActuel, ouvrirDicteeSysteme, plateforme, reglerAccordEnLigne, type Ecoute } from "./moteurs";
 
 export interface PropsMicro {
   /** Reçoit le texte nettoyé, à insérer au curseur. */
@@ -26,7 +26,7 @@ export interface PropsMicro {
 const NOM_MOTEUR: Record<MoteurVoix, string> = { appareil: "sur l'appareil", "en-ligne": "en ligne", clavier: "clavier" };
 
 export function BoutonMicro({ inserer, avant, champ, multiligne = false, ancre = "bas", className = "", libelle }: PropsMicro) {
-  const [etat, setEtat] = useState<"repos" | "ecoute" | "aide">("repos");
+  const [etat, setEtat] = useState<"repos" | "ecoute" | "aide" | "systeme">("repos");
   const [moteur, setMoteur] = useState<MoteurVoix>("clavier");
   const [partiel, setPartiel] = useState("");
   const [message, setMessage] = useState("");
@@ -47,7 +47,7 @@ export function BoutonMicro({ inserer, avant, champ, multiligne = false, ancre =
 
   useEffect(() => () => ecoute.current?.arreter(), []);
   useEffect(() => {
-    if (etat !== "aide") return;
+    if (etat !== "aide" && etat !== "systeme") return;
     const dehors = (e: PointerEvent) => { if (!racine.current?.contains(e.target as Node)) { setEtat("repos"); setConsentir(false); } };
     const touche = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setEtat("repos"); setConsentir(false); champ?.()?.focus(); } };
     document.addEventListener("pointerdown", dehors, true);
@@ -59,7 +59,21 @@ export function BoutonMicro({ inserer, avant, champ, multiligne = false, ancre =
     setMessage("");
     const m = await moteurActuel();
     setMoteur(m);
-    if (m === "clavier") { setEtat("aide"); champ?.()?.focus(); return; }
+    if (m === "clavier") {
+      champ?.()?.focus();
+      // Windows : on ouvre directement la dictée du système dans le champ (rien ne passe par Grio).
+      if (dicteeSystemePossible()) {
+        try {
+          await new Promise((r) => setTimeout(r, 60)); // le champ reprend le focus avant le raccourci
+          await ouvrirDicteeSysteme();
+          setEtat("systeme");
+          window.setTimeout(() => setEtat((e) => (e === "systeme" ? "repos" : e)), 4000);
+          return;
+        } catch (e) { setMessage(typeof e === "string" ? e : ""); }
+      }
+      setEtat("aide");
+      return;
+    }
     setEtat("ecoute");
     bip(true);
     ecoute.current = ecouter(m, {
@@ -79,7 +93,7 @@ export function BoutonMicro({ inserer, avant, champ, multiligne = false, ancre =
 
   const basculer = () => {
     if (etat === "ecoute") { ecoute.current?.arreter(); return; }
-    if (etat === "aide") { setEtat("repos"); setConsentir(false); return; }
+    if (etat === "aide" || etat === "systeme") { setEtat("repos"); setConsentir(false); return; }
     void demarrer();
   };
 
@@ -98,6 +112,11 @@ export function BoutonMicro({ inserer, avant, champ, multiligne = false, ancre =
         <span className={`bulle-micro ${ancre}`} style={place} aria-hidden="true">
           <span className="onde" /><b>J'écoute</b><span className="t3">· {NOM_MOTEUR[moteur]}</span>
           {partiel && <span className="partiel">{partiel}</span>}
+        </span>
+      )}
+      {etat === "systeme" && (
+        <span className={`bulle-micro ${ancre}`} style={place} role="status">
+          <span className="onde" /><b>Dictée de Windows</b><span className="t3">· parle, elle écrit ici. Windows + H pour l'arrêter.</span>
         </span>
       )}
       {etat === "aide" && (

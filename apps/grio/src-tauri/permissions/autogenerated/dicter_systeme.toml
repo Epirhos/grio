@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-dicter-systeme"
+description = "Enables the dicter_systeme command without any pre-configured scope."
+commands.allow = ["dicter_systeme"]
+
+[[permission]]
+identifier = "deny-dicter-systeme"
+description = "Denies the dicter_systeme command without any pre-configured scope."
+commands.deny = ["dicter_systeme"]

@@ -134,7 +134,7 @@ function Pastille({ progres, restant, deplier, resume, apparence }: { progres: n
       onPointerUp={() => { if (depart.current) deplier(); depart.current = null; }}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); deplier(); } }}>
       <span className="fond-pastille" aria-hidden="true"><Trame identite={apparence.identite} affichage={apparence.affichage} cellule={2} /></span>
-      <svg className="anneau" viewBox="0 0 68 68" aria-hidden="true">
+      <svg className="anneau-pastille" viewBox="0 0 68 68" aria-hidden="true">
         <circle cx="34" cy="34" r={r} className="anneau-fond" />
         {restant !== null && <circle cx="34" cy="34" r={r} className="anneau-progres" strokeDasharray={c} strokeDashoffset={c * (1 - progres)} transform="rotate(-90 34 34)" />}
       </svg>

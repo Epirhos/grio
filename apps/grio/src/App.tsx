@@ -15,12 +15,13 @@ import { Annonce } from "./composants/Annonce";
 import { SaisieRapide } from "./composants/SaisieRapide";
 import { PremiersPas } from "./vues/PremiersPas";
 import { Coquille } from "./composants/Coquille";
-import { noteVide, suggererRangement } from "@grio/core";
+import { noteVide, suggererRangement, titreAutomatique } from "@grio/core";
 import { nouvelId, useEtat } from "./etat/magasin";
 import { ChoixNote } from "./composants/ChoixNote";
 import { FicheTache } from "./composants/FicheTache";
 import { Reglages } from "./composants/Reglages";
 import { Atelier } from "./composants/Atelier";
+import { Infobulles } from "./composants/Infobulles";
 import { AideContextuelle, Guide, type DemandeGuide } from "./guide/Guide";
 import { Focus } from "./composants/Focus";
 import { FicheContexte } from "./etat/fiche";
@@ -96,6 +97,11 @@ export function App() {
     if (route.nom === "note" && !(r.nom === "note" && r.id === route.id)) {
       const quittee = etat.notes.find((n) => n.id === route.id);
       if (quittee && noteVide(quittee)) envoyer({ type: "supprimer_note", id: quittee.id });
+      // Titre vide (ou encore automatique) : Grio le remplit à la fermeture (J46).
+      else if (quittee && (!quittee.titre.trim() || quittee.titreAuto)) {
+        const t = titreAutomatique(quittee.texte, quittee.creeLe);
+        if (t !== quittee.titre) envoyer({ type: "titre_auto", id: quittee.id, titre: t });
+      }
     }
     setRoute(r);
     // Historique du navigateur = bouton Retour d'Android (et de la souris) : il revient dans Grio.
@@ -156,6 +162,7 @@ export function App() {
       <FicheContexte.Provider value={setFicheId}>
       <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>
       {saisie && <SaisieRapide fermer={() => { setSaisie(false); setSaisieInitiale(undefined); }} nouvelleNote={() => nouvelleNote()} {...(saisieInitiale ? { initial: saisieInitiale } : {})} />}
+      <Infobulles />
       {atelier && <Atelier section={atelier.section} fermer={() => setAtelier(null)} />}
       {guide && (guide.panneau && guide.vue ? <AideContextuelle vue={guide.vue} fermer={() => setGuide(null)} /> : <Guide fiche={guide.fiche} fermer={() => setGuide(null)} />)}
       {partage && <FeuillePartage lu={partage} fermer={finPartage} ouvrirNote={(id) => aller({ nom: "note", id })} saisir={(t) => { setSaisieInitiale(t); setSaisie(true); }} />}

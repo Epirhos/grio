@@ -31,6 +31,8 @@ export interface NoteCoffre {
   privee?: boolean;
   /** Page web gardée hors ligne (J32) : son adresse d'origine, http(s) seulement. Contenu tiers. */
   sourceWeb?: string;
+  /** Titre rempli par Grio à la fermeture (J46) : recalculé tant que l'élève ne l'a pas écrit lui-même. */
+  titreAuto?: boolean;
   /** Version (horloge logique) et dernière version commune, pour le transfert entre appareils (ADR 0009). */
   hlc?: string;
   sync?: string;
@@ -51,6 +53,7 @@ export function noteVersFichier(n: NoteCoffre): string {
     "---",
     `id: ${n.id}`,
     `titre: ${JSON.stringify(n.titre)}`,
+    ...(n.titreAuto ? ["titre_auto: true"] : []),
     ...(n.espaceId ? [`espace: ${JSON.stringify(n.espaceId)}`] : []),
     `modifie: ${n.modifieLe}`,
     ...(n.creeLe ? [`cree: ${n.creeLe}`] : []),
@@ -100,6 +103,7 @@ export function fichierVersNote(contenu: string, idParDefaut: Id, espaceParDefau
   return {
     id: id && ID_FICHIER.test(id) ? id : idParDefaut,
     titre: lire("titre") ?? "",
+    ...(lire("titre_auto") === "true" ? { titreAuto: true } : {}),
     ...(espaceId ? { espaceId } : {}),
     texte: m[2] ?? "",
     modifieLe: lire("modifie") ?? new Date(0).toISOString(),
@@ -140,6 +144,38 @@ export function titreDeNote(n: { titre: string; texte: string }): string {
     .trim();
   if (!brut) return "Sans titre";
   return brut.length > 60 ? `${brut.slice(0, 59).trimEnd()}…` : brut;
+}
+
+/**
+ * Titre proposé à la fermeture d'une note sans titre (J46) : le premier intertitre (# ou ##),
+ * sinon la première phrase coupée à 6 mots, sinon « Note du 20/12 ». Règle locale, sans IA ni réseau.
+ */
+export function titreAutomatique(texte: string, creeLe?: string): string {
+  const propre = (l: string) => l
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_t, a: string, b?: string) => b ?? a)
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\$\$[^$]*\$\$|\$[^$\n]*\$/g, " ")
+    .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+|\\?\?\s*)/, "")
+    .replace(/(\*\*|__|\*|_|`|~~|==|<\/?[a-z][^>]*>)/gi, "")
+    .replace(/\[écriture manuscrite[^\]]*\]/g, " ")
+    .replace(/\s+/g, " ").trim();
+  const lignes = sansEncre(texte).split("\n");
+  const inter = lignes.find((l) => /^#{1,2}\s+\S/.test(l));
+  if (inter) {
+    const t = propre(inter);
+    if (t) return t.length > 80 ? `${t.slice(0, 79).trimEnd()}…` : t;
+  }
+  for (const l of lignes) {
+    const t = propre(l);
+    if (!t || !/[\p{L}\p{N}]/u.test(t)) continue;
+    const phrase = (t.split(/(?<=[.?!…:;])\s/)[0] ?? t).replace(/\s*[.:;,]+$/, "").trim();
+    const mots = phrase.split(" ");
+    const court = mots.slice(0, 6).join(" ");
+    return mots.length > 6 ? `${court}…` : court;
+  }
+  const d = creeLe ? new Date(creeLe) : new Date();
+  return `Note du ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
 /** Une note sans titre ni contenu n'est jamais écrite sur le disque. */

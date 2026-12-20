@@ -70,8 +70,9 @@ export function FicheTache({ id, fermer, aller }: { id: string; fermer: () => vo
           onClick={() => { envoyer({ type: "etat_tache", id, etat: t.etat === "fait" ? "a_faire" : "fait" }); if (t.etat !== "fait") demanderTempsPasse(t); }}>
           {t.etat === "fait" && <Check className="ico" style={{ width: 13, height: 13, strokeWidth: 2.5 }} />}
         </button>
-        <input className="titre-tache" value={titre} aria-label="Titre de la tâche"
-          onChange={(e) => { setTitre(e.target.value); if (e.target.value.trim()) maj({ titre: e.target.value }); }}
+        <textarea className="titre-tache" rows={1} value={titre} aria-label="Titre de la tâche"
+          onChange={(e) => { const v = e.target.value.replace(/[\r\n]+/g, " "); setTitre(v); if (v.trim()) maj({ titre: v }); }}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }}
           onBlur={() => { if (!titre.trim()) setTitre(t.titre); }} />
         {t.etat !== "fait" && <button className="btn discret" onClick={() => { envoyer({ type: "focus_demarrer", focus: focusPour(t.titre, { tacheId: t.id, ...(t.espaceId ? { espaceId: t.espaceId } : {}) }) }); fermer(); }} title="Un bloc de travail sans distraction, minuteur et idées mises de côté"><Timer className="ico" />Focus</button>}
         <button className="btn icone discret" onClick={fermer} aria-label="Fermer"><X className="ico" /></button>
@@ -134,8 +135,6 @@ export function FicheTache({ id, fermer, aller }: { id: string; fermer: () => vo
         )}
       </div>
 
-      <ChampSiAlors tache={t} enregistrer={(s) => maj({ siAlors: s })} />
-
       <div className="champ"><span className="etiquette">Étapes{av ? ` · ${av.faites}/${av.total}` : ""}</span>
         {av && <div className="avancement" role="progressbar" aria-valuemin={0} aria-valuemax={av.total} aria-valuenow={av.faites} aria-label="Avancement"><i style={{ width: `${(av.faites / av.total) * 100}%` }} /></div>}
         <SousTaches racine={t} />
@@ -169,6 +168,8 @@ export function FicheTache({ id, fermer, aller }: { id: string; fermer: () => vo
           ) : candidatsDep.length > 0 && <button className="puce ajout" onClick={() => setAjoutDep(true)}>+ Une tâche à finir avant</button>}
         </div>
       </div>
+
+      <ChampSiAlors tache={t} enregistrer={(s) => maj({ siAlors: s })} />
 
       <div className="pied-fiche">
         <button className="btn discret" onClick={() => retirer("laisser")} title="Elle sort des listes, son historique reste.">Laisser tomber</button>

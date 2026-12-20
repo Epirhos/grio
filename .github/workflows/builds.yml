@@ -8,33 +8,7 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      # Android (J45) : compile le Rust et les plugins Kotlin (impression, partage, OCR, voix, tuile) ; APK de débogage, non signé.
-  android:
-    needs: verifier
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: dtolnay/rust-toolchain@stable
-        with: { targets: aarch64-linux-android }
-      - uses: swatinem/rust-cache@v2
-        with: { workspaces: apps/grio/src-tauri }
-      - run: npm ci
-      - name: APK
-        working-directory: apps/grio
-        env:
-          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
-        run: npx tauri android build --apk --debug --target aarch64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: grio-android
-          retention-days: 14
-          path: apps/grio/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
-
-  ios:
+      ios:
         description: "Construire aussi pour le simulateur iOS"
         type: boolean
         default: false
@@ -115,6 +89,32 @@ jobs:
             apps/grio/src-tauri/target/**/release/bundle/**/*.dmg
             apps/grio/src-tauri/target/**/release/bundle/**/*.exe
             apps/grio/src-tauri/target/**/release/bundle/**/*.msi
+
+  # Android (J45) : compile le Rust et les plugins Kotlin (impression, partage, OCR, voix, tuile) ; APK de débogage, non signé.
+  android:
+    needs: verifier
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-linux-android }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: apps/grio/src-tauri }
+      - run: npm ci
+      - name: APK
+        working-directory: apps/grio
+        env:
+          NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: npx tauri android build --apk --debug --target aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grio-android
+          retention-days: 14
+          path: apps/grio/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
 
   ios:
     needs: verifier

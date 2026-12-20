@@ -22,6 +22,7 @@
     "allow-regler-arriere-plan",
     "allow-fermer-principale",
     "allow-compagnon-regler",
+    "allow-dicter-systeme",
     "notification:allow-is-permission-granted",
     "notification:allow-request-permission",
     "notification:allow-notify",

@@ -67,3 +67,15 @@ test("saisie dictée : la virgule restée avant la date est retirée du titre", 
   const a = analyserSaisie("Rendre le dm de physique, vendredi", { aujourdhui: "2026-12-20", heureActuelle: "10:00", espaces: [] });
   assert.equal(a.titre, "Rendre le dm de physique");
 });
+
+test("titre automatique : intertitre, sinon 6 mots de la première phrase, sinon date", async () => {
+  const { titreAutomatique, noteVersFichier, fichierVersNote } = await import("../dist/index.js");
+  assert.equal(titreAutomatique("intro\n## Le modèle **OSI**\ntexte"), "Le modèle OSI");
+  assert.equal(titreAutomatique("- [ ] Le protocole TCP garantit l'ordre des paquets. Ensuite UDP"), "Le protocole TCP garantit l'ordre des…");
+  assert.equal(titreAutomatique("Voir [[Réseaux|le cours]] demain."), "Voir le cours demain");
+  assert.equal(titreAutomatique("Chiffrement : bases"), "Chiffrement");
+  assert.equal(titreAutomatique("", "2026-12-20T10:00:00"), "Note du 20/12");
+  const f = noteVersFichier({ id: "n1", titre: "X", titreAuto: true, texte: "a", modifieLe: "2026-12-20T10:00:00Z" });
+  assert.match(f, /titre_auto: true/);
+  assert.equal(fichierVersNote(f, "n1").titreAuto, true);
+});
