@@ -12,11 +12,13 @@ import { focusPour } from "../composants/Focus";
 import { Trame } from "../composants/Trame";
 import { useApparence } from "../composants/Apparence";
 import { nouvelId } from "../etat/magasin";
+import { CarteRevue, ouvrirRevue, useSemaineARevoir } from "../revue/Revue";
 
 export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => void }) {
   const apparence = useApparence();
   const { etat, envoyer } = useEtat();
   const revision = useFileDuJour();
+  const semaineRevue = useSemaineARevoir();
   const aujourdhui = dateLocale();
   const maintenant = Date.now();
   const espace = (id?: string) => etat.espaces.find((e) => e.id === id);
@@ -41,6 +43,8 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
       <div className="bandeau-trame mobile" aria-hidden="true"><Trame identite={apparence.identite} affichage={apparence.affichage} /></div>
       <div className="entete-simple"><h1>Aujourd'hui</h1><button className="btn icone discret reglages-mobile" onClick={() => window.dispatchEvent(new Event("grio:reglages"))} aria-label="Réglages"><Settings className="ico" /></button></div>
       <p className="sous-titre">{jourLong(aujourdhui)}</p>
+
+      {semaineRevue && <CarteRevue lundi={semaineRevue} ouvrir={() => ouvrirRevue(semaineRevue)} />}
 
       <section className="bloc">
         <span className="etiquette">Prochain pas</span>

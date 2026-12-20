@@ -90,6 +90,10 @@ export interface Tache {
   assignees: string[];
   /** Ordre parmi les sœurs (sous-tâches), croissant. */
   ordre?: number;
+  /** Moment où la tâche est passée à « fait » (revue de la semaine). */
+  faiteLe?: IsoDateTime;
+  /** Intention « si… alors » écrite par l'élève (C4), facultative. */
+  siAlors?: string;
 }
 
 export type TypeCreneau =

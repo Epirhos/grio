@@ -26,3 +26,4 @@ export * from "./capture.js";
 export * from "./sources.js";
 export * from "./rappels.js";
 export * from "./export.js";
+export * from "./revue.js";

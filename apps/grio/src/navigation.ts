@@ -10,3 +10,6 @@ export type Route =
   | { nom: "note"; id: Id };
 
 export type Aller = (r: Route) => void;
+
+/** « Placer pour moi » demandé depuis un autre écran (revue de la semaine) : lancé à l'ouverture du Planning. */
+export const demandePlacement: { id: string | null } = { id: null };

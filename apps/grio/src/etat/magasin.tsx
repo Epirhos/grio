@@ -68,7 +68,12 @@ function reduire(etat: Etat, action: Action): Etat {
     case "creer_tache":
       return { ...etat, taches: [action.tache, ...etat.taches] };
     case "etat_tache":
-      return { ...etat, taches: etat.taches.map((t) => (t.id === action.id ? { ...t, etat: action.etat } : t)) };
+      // « Fait » est daté pour la revue de la semaine ; décocher efface la date.
+      return { ...etat, taches: etat.taches.map((t) => {
+        if (t.id !== action.id) return t;
+        const { faiteLe: _f, ...reste } = t;
+        return action.etat === "fait" ? { ...reste, etat: action.etat, faiteLe: new Date().toISOString() } : { ...reste, etat: action.etat };
+      }) };
     case "maj_tache":
       return {
         ...etat,

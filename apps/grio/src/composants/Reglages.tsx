@@ -5,6 +5,7 @@
 import { ReglagesCapture } from "../capture/ReglagesCapture";
 import { ReglagesSources } from "../sources/ReglagesSources";
 import { ReglagesRappels } from "../rappels/Rappels";
+import { ReglagesRevue } from "../revue/Revue";
 import { Apparence } from "./Apparence";
 import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
@@ -70,6 +71,7 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         {/* Pas de serveur MCP sur téléphone ni tablette (ADR 0001, 0008). */}
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Rappels</span>
         <ReglagesRappels />
+        <ReglagesRevue />
         {!mobile && <>
           <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Capture rapide</span>
           <ReglagesCapture />

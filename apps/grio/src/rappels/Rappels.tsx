@@ -2,6 +2,7 @@
  * Rappels (J21) : proposition unique après la première tâche datée, et section Réglages.
  * La permission système n'est demandée qu'après un « oui ».
  */
+import { revueOuverte } from "../revue/Revue";
 import { useEffect, useState } from "react";
 import { isPermissionGranted, requestPermission } from "@tauri-apps/plugin-notification";
 import { BUDGET_JOUR, RAPPEL_MASQUE } from "@grio/core";
@@ -54,7 +55,9 @@ export function PropositionRappels() {
   const datee = etat.taches.find((t) => t.echeance && t.etat !== "fait");
   const [ouvert, setOuvert] = useState(false);
   useEffect(() => { if (dansApp() && datee && !r.propose && !r.actif) setOuvert(true); }, [!!datee]);
-  if (!ouvert || !datee) return null;
+  const [, maj] = useState(0);
+  useEffect(() => { const f = () => maj((n) => n + 1); window.addEventListener("grio:revue-ouverte", f); return () => window.removeEventListener("grio:revue-ouverte", f); }, []);
+  if (!ouvert || !datee || revueOuverte) return null;
   const fermer = (rr: R) => { ecrireReglagesRappels({ ...rr, propose: true }); setOuvert(false); };
   return (
     <div className="voile">

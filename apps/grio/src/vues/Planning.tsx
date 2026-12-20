@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Copy, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
   ajouterJours, changement, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
   filtrerParVue, lundiDe, pasAvant, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
@@ -7,6 +7,8 @@ import {
 } from "@grio/core";
 import { useGlisser, useHistorique, type Depot } from "./editionPlanning";
 import { nouvelId, useEtat } from "../etat/magasin";
+import { ouvrirRevue } from "../revue/Revue";
+import { demandePlacement } from "../navigation";
 import { estActivite, PREFERENCES_PAR_DEFAUT } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import { BoutonImport } from "../composants/ImportIcs";
@@ -171,6 +173,14 @@ export function Planning() {
     if (premiere) setLundi(lundiDe(dateLocaleDe(premiere.debut)));
   };
 
+  useEffect(() => {
+    const id = demandePlacement.id;
+    demandePlacement.id = null;
+    if (id) proposer(id);
+    // Une seule fois, à l'ouverture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /** Placement à la main : l'heure touchée, arrondie à la demi-heure. */
   const placerIci = (jour: string, y: number) => {
     const t = etat.taches.find((x) => x.id === tacheChoisie);
@@ -201,6 +211,7 @@ export function Planning() {
           <button className="btn icone discret" onClick={() => changerSemaine(-1)} aria-label="Semaine précédente"><ChevronLeft className="ico" /></button>
           <button className="btn discret" onClick={() => { setLundi(lundiCourant()); setSelection(new Set()); }}>Aujourd'hui</button>
           <button className="btn icone discret" onClick={() => changerSemaine(1)} aria-label="Semaine suivante"><ChevronRight className="ico" /></button>
+          <button className="btn discret" onClick={() => ouvrirRevue(lundi)} title="Revue de cette semaine"><CalendarCheck className="ico" />Revue</button>
           <button className="btn" onClick={() => setPanneau("creneau")}><Plus className="ico" />Créneau</button>
           <BoutonImport importe={(d) => { if (d) setLundi(lundiDe(d)); }} />
           <button className="btn" onClick={() => setSelection(new Set(visibles.map((c) => c.id)))} disabled={!visibles.length}>Toute la semaine</button>

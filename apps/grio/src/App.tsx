@@ -5,6 +5,7 @@ import { PanneauSources } from "./sources/PanneauSources";
 import { useRappels } from "./rappels/useRappels";
 import { PropositionRappels } from "./rappels/Rappels";
 import { Impression } from "./export/Impression";
+import { HoteRevue } from "./revue/Revue";
 import { useFermeture } from "./capture/Fermeture";
 import { Annonce } from "./composants/Annonce";
 import { SaisieRapide } from "./composants/SaisieRapide";
@@ -134,6 +135,7 @@ export function App() {
       {fermeture}
       <PropositionRappels />
       <Impression />
+      <HoteRevue aller={aller} />
       <PanneauSources noteId={route.nom === "note" ? route.id : undefined} />
       </FicheContexte.Provider>
       {recherche && <ChoixNote web etiquette="Retrouver une note" choisir={(id) => { setRecherche(false); aller({ nom: "note", id }); }} fermer={() => setRecherche(false)} />}
