@@ -20,13 +20,15 @@ import { annoncer } from "../composants/Annonce";
 import { enregistrerExport } from "../etat/fichiers";
 import { enregistrerPiece, ErreurImage, preparerImage, urlPiece } from "../pieces/pieces";
 import { plancheEnPng } from "./png";
+import { useRedressement } from "../encre/redressement";
+import { COULEURS, varCouleur } from "../encre/couleurs";
 
 type Outil = "selection" | "texte" | "postit" | "stylo" | "gomme" | "fleche";
 type Camera = { x: number; y: number; z: number };
 type Geste =
   | { type: "pan"; sx: number; sy: number; cam: Camera }
   | { type: "pinch"; d0: number; m0: { x: number; y: number }; cam: Camera }
-  | { type: "trait"; points: PointEncre[] }
+  | { type: "trait"; points: PointEncre[]; forme?: boolean }
   | { type: "deplacer"; id: Id; x: number; y: number }
   | { type: "fleche"; de: Id; x: number; y: number }
   | { type: "gomme" };
@@ -67,7 +69,9 @@ const VueObjet = memo(function VueObjet({ o, choisi, edition, titre, lecture, ed
   if ((o.type === "texte" || o.type === "postit") && edition && !lecture) {
     return (
       <div {...commun}>
-        <textarea autoFocus defaultValue={o.texte} maxLength={o.type === "postit" ? 1000 : 5000} aria-label={o.type === "postit" ? "Texte du post-it" : "Texte"}
+        <textarea autoFocus defaultValue={o.texte}
+          // Le focus est repris à l'image suivante : l'appui qui a créé l'objet ne doit pas le lui voler.
+          ref={(t) => { if (t) requestAnimationFrame(() => { if (document.activeElement !== t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }); }} maxLength={o.type === "postit" ? 1000 : 5000} aria-label={o.type === "postit" ? "Texte du post-it" : "Texte"}
           onBlur={(e) => finEdition(o.id, e.currentTarget.value)}
           onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); e.currentTarget.blur(); } }} />
       </div>
@@ -104,6 +108,14 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
   const [lecture] = useState(estCompact);
   const surface = useRef<HTMLDivElement>(null);
   const geste = useRef<Geste | null>(null);
+  const redresse = useRedressement();
+  const [encre, setEncre] = useState(() => localStorage.getItem("grio.planche.encre") ?? "ink");
+  useEffect(() => { localStorage.setItem("grio.planche.encre", encre); }, [encre]);
+  const essayerForme = () => {
+    const g = geste.current;
+    if (g?.type !== "trait" || g.forme) return null;
+    return { points: g.points, poser: (r: { points: PointEncre[] }) => { g.points = r.points; g.forme = true; setEnCours([...r.points]); } };
+  };
   const pointeurs = useRef(new Map<number, { x: number; y: number }>());
   const historique = useRef<DonneesPlanche[]>([]);
   const espace = useRef(false);
@@ -261,11 +273,13 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
       const pr = crayon && e.pressure > 0 ? e.pressure : 0.5;
       geste.current = { type: "trait", points: [{ x: m.x, y: m.y, p: pr }] };
       setEnCours([{ x: m.x, y: m.y, p: pr }]);
+      redresse.suivre(e.clientX, e.clientY, essayerForme);
       return;
     }
     if (lecture) return pan();
     if (outil === "texte" || outil === "postit") {
       if (cible) { setChoisi(cible); return; }
+      e.preventDefault(); // pas de mousedown : la surface ne reprend pas le focus au champ qui s'ouvre
       const id = nouvelId();
       poser(outil === "texte" ? { id, type: "texte", x: m.x, y: m.y - 12, l: 240, texte: "" } : { id, type: "postit", x: m.x - 90, y: m.y - 30, texte: "", teinte });
       setEdition(id); setOutil("selection");
@@ -302,6 +316,8 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
     }
     const evs = (e.nativeEvent.getCoalescedEvents?.() ?? []).length ? e.nativeEvent.getCoalescedEvents() : [e.nativeEvent];
     if (g.type === "trait") {
+      if (g.forme) return; // forme posée : elle ne bouge plus jusqu'au lâcher
+      redresse.suivre(e.clientX, e.clientY, essayerForme);
       for (const ev of evs) { const m = versMonde(ev.clientX, ev.clientY); g.points.push({ x: m.x, y: m.y, p: e.pointerType === "pen" && ev.pressure > 0 ? ev.pressure : 0.5 }); }
       setEnCours([...g.points]);
       return;
@@ -322,10 +338,11 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
     geste.current = null;
     if (!g) return;
     if (g.type === "trait") {
+      redresse.finir();
       setEnCours(null);
       if (e.type === "pointercancel") return;
       const id = idTrait(Date.now(), nouvelId());
-      poser({ id, type: "trace", x: 0, y: 0, trait: { id, outil: "stylo", couleur: "ink", e: EPAISSEUR, points: g.points } });
+      poser({ id, type: "trace", x: 0, y: 0, trait: { id, outil: "stylo", couleur: encre, e: EPAISSEUR, points: g.points } });
       setChoisi(null);
     } else if (g.type === "fleche") {
       setFlecheEnCours(null);
@@ -360,6 +377,7 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
     else annoncer("La planche est vide.");
   };
 
+  const objetChoisi = choisi ? p.objets.find((o) => o.id === choisi) : undefined;
   const traces = p.objets.filter((o): o is Extract<ObjetPlanche, { type: "trace" }> => o.type === "trace");
   const segments = p.fleches.map((f) => ({ f, s: segmentFleche(p, f) })).filter((x) => x.s);
   const origine = flecheEnCours ? p.objets.find((o) => o.id === flecheEnCours.de) : undefined;
@@ -383,6 +401,11 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
           {outil === "postit" && (
             <span className="teintes" role="radiogroup" aria-label="Teinte du post-it">
               {NOM_TEINTE.map((n, i) => <button key={n} role="radio" aria-checked={teinte === i} aria-label={n} className={`teinte teinte-${i}`} onClick={() => setTeinte(i)} />)}
+            </span>
+          )}
+          {outil === "stylo" && (
+            <span className="nuancier-planche" role="radiogroup" aria-label="Couleur du stylo">
+              {COULEURS.slice(0, 5).map((c) => <button key={c.cle} role="radio" aria-checked={encre === c.cle} aria-label={c.nom} data-tip={c.nom} style={{ "--pastille": varCouleur(c.cle) } as CSSProperties} onClick={() => setEncre(c.cle)} />)}
             </span>
           )}
           {!lecture && (
@@ -427,8 +450,8 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
             <defs><marker id="pointe-planche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" /></marker></defs>
             {segments.map(({ f, s }) => <line key={f.id} x1={s!.x1} y1={s!.y1} x2={s!.x2} y2={s!.y2} markerEnd="url(#pointe-planche)" />)}
             {boiteOrigine && flecheEnCours && <line className="provisoire" x1={boiteOrigine.x + boiteOrigine.l / 2} y1={boiteOrigine.y + boiteOrigine.h / 2} x2={flecheEnCours.x} y2={flecheEnCours.y} markerEnd="url(#pointe-planche)" />}
-            {traces.map((o) => <path key={o.id} className="trace" d={cheminTrace(o)} />)}
-            {enCours && <path className="trace" d={cheminTrace({ id: "_", type: "trace", x: 0, y: 0, trait: { id: "_", outil: "stylo", couleur: "ink", e: EPAISSEUR, points: enCours } })} />}
+            {traces.map((o) => <path key={o.id} className={`trace${choisi === o.id ? " choisie" : ""}`} data-objet={o.id} d={cheminTrace(o)} style={{ fill: varCouleur(o.trait.couleur) }} />)}
+            {enCours && <path className="trace" d={cheminTrace({ id: "_", type: "trace", x: 0, y: 0, trait: { id: "_", outil: "stylo", couleur: encre, e: EPAISSEUR, points: enCours } })} style={{ fill: varCouleur(encre) }} />}
           </svg>
         </div>
         {!p.objets.length && (
@@ -444,11 +467,25 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
         <button className="pourcent" onClick={cadrer} title="Tout voir">{Math.round(cam.z * 100)} %</button>
         <button className="btn icone discret" onClick={() => zoomer(1.25)} aria-label="Zoomer"><Plus className="ico" /></button>
       </div>
-      {choisi && !lecture && !edition && (
-        <div className="choix-planche">
-          <button className="btn" onClick={supprimerChoisi}>Supprimer</button>
+      {objetChoisi && !lecture && !edition && (
+        <div className="choix-planche" role="toolbar" aria-label="Élément choisi">
+          {objetChoisi.type === "trace" && (
+            <span className="nuancier-planche" role="radiogroup" aria-label="Couleur du trait">
+              {COULEURS.map((c) => <button key={c.cle} role="radio" aria-checked={objetChoisi.trait.couleur === c.cle} aria-label={c.nom} data-tip={c.nom} style={{ "--pastille": varCouleur(c.cle) } as CSSProperties}
+                onClick={() => { setEncre(c.cle); faire(majObjet(pRef.current, objetChoisi.id, (o) => (o.type === "trace" ? { ...o, trait: { ...o.trait, couleur: c.cle } } : o), maintenant())); }} />)}
+            </span>
+          )}
+          {objetChoisi.type === "postit" && (
+            <span className="teintes" role="radiogroup" aria-label="Teinte du post-it">
+              {NOM_TEINTE.map((n, i) => <button key={n} role="radio" aria-checked={objetChoisi.teinte === i} aria-label={n} data-tip={n} className={`teinte teinte-${i}`}
+                onClick={() => { setTeinte(i); faire(majObjet(pRef.current, objetChoisi.id, (o) => (o.type === "postit" ? { ...o, teinte: i } : o), maintenant())); }} />)}
+            </span>
+          )}
+          {(objetChoisi.type === "texte" || objetChoisi.type === "postit") && <button className="btn discret" onClick={() => setEdition(objetChoisi.id)}>Écrire</button>}
+          <button className="btn discret" onClick={supprimerChoisi}>Supprimer</button>
         </div>
       )}
+      {redresse.vue}
 
       {liste && (
         <aside className="liste-planche" aria-label="Éléments de la planche">

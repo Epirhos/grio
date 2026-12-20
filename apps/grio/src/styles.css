@@ -972,7 +972,10 @@ input.puce:focus-visible,.fiche-tache input.puce:focus-visible,input.puce.filtre
 .calque-planche line{stroke:var(--text-2);stroke-width:1.5;fill:none}
 .calque-planche line.provisoire{stroke-dasharray:6 4;stroke:var(--accent)}
 .calque-planche marker path{fill:var(--text-2)}
-.calque-planche .trace{fill:var(--ink)}
+.calque-planche .trace{fill:var(--ink);pointer-events:visiblePainted}
+.outil-selection .calque-planche .trace{cursor:move}
+.outil-stylo .calque-planche .trace,.outil-gomme .calque-planche .trace{pointer-events:none}
+.calque-planche .trace.choisie{stroke:var(--accent);stroke-width:3;stroke-opacity:.35;paint-order:stroke}
 .objet-planche{position:absolute;box-sizing:border-box;font-size:var(--fs-15);line-height:22px;color:var(--text);user-select:none;margin:0}
 .objet-planche:focus-visible,.objet-planche.choisi{outline:2px solid var(--accent);outline-offset:3px}
 .objet-planche p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1299,3 +1302,13 @@ html.fenetre-compagnon,html.fenetre-compagnon body,html.fenetre-compagnon #racin
 .barre-image .place-droite::before{--px:100%}
 .barre-image .place-centre::before{background:linear-gradient(currentColor,currentColor) 50% 0/8px 100% no-repeat!important}
 .image-piece.en-cours{user-select:none}
+
+/* Planche : couleur de la sélection, forme reconnue (J46) */
+.choix-planche{display:flex;align-items:center;gap:4px;padding:4px 6px;background:var(--surface-raised);border:1px solid var(--separator);border-radius:var(--r-card);box-shadow:var(--shadow-float)}
+.nuancier-planche{display:flex;gap:4px;padding:0 6px}
+.nuancier-planche button{width:22px;height:22px;border-radius:50%;border:2px solid var(--bg);background:var(--pastille);box-shadow:0 0 0 1px var(--separator);padding:0;cursor:pointer}
+.nuancier-planche button[aria-checked="true"]{box-shadow:0 0 0 2px var(--accent)}
+@media (pointer:coarse){.nuancier-planche button,.choix-planche .teinte{width:32px;height:32px}}
+.forme-reconnue{position:fixed;z-index:70;transform:translate(14px,-130%);padding:3px 10px;border-radius:999px;background:var(--text);color:var(--bg);font-size:var(--fs-12);pointer-events:none;animation:apparition-forme .16s ease-out}
+@keyframes apparition-forme{from{opacity:0;transform:translate(14px,-100%)}}
+@media (prefers-reduced-motion:reduce){.forme-reconnue{animation:none}}

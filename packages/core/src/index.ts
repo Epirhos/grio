@@ -43,3 +43,4 @@ export * from "./planche.js";
 export * from "./guide.js";
 export * from "./compagnon.js";
 export * from "./voix.js";
+export * from "./formes.js";

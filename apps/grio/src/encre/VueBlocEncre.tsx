@@ -5,6 +5,8 @@
  */
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
+import { COULEURS, varCouleur } from "./couleurs";
+import { useRedressement } from "./redressement";
 import { closeHistory } from "@tiptap/pm/history";
 import { Eraser, Highlighter, Lasso, PenLine, Redo2, Trash2, Undo2 } from "lucide-react";
 import {
@@ -14,12 +16,6 @@ import {
 
 type Outil = "stylo" | "surligneur" | "gomme" | "lasso";
 
-/** Couleurs : liste fermée de tokens (jamais de valeur libre dans le style). */
-const COULEURS: Array<{ cle: string; nom: string }> = [
-  { cle: "ink", nom: "Encre" }, { cle: "subject-blue", nom: "Bleu" }, { cle: "subject-green", nom: "Vert" },
-  { cle: "subject-amber", nom: "Ambre" }, { cle: "subject-violet", nom: "Violet" }, { cle: "subject-teal", nom: "Sarcelle" }, { cle: "subject-rose", nom: "Rose" },
-];
-const varCouleur = (cle: string) => (cle === "ink" || !COULEURS.some((c) => c.cle === cle) ? "var(--text)" : `var(--${cle})`);
 const EPAISSEURS = [{ e: 1.8, nom: "Fin" }, { e: 3, nom: "Moyen" }, { e: 5, nom: "Épais" }];
 const NOMS_PAPIER: Record<Papier, string> = { blanc: "Blanc", ligne: "Ligné", quadrille: "Quadrillé", pointille: "Pointillé", seyes: "Seyès" };
 
@@ -78,8 +74,14 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const geste = useRef<null | {
     type: "trace" | "gomme" | "lasso" | "deplacer"; id: number; points: PointEncre[]; predits: PointEncre[];
-    pression: boolean; outil: Outil; depart?: { x: number; y: number }; dx?: number; dy?: number; hauteur: number;
+    pression: boolean; outil: Outil; depart?: { x: number; y: number }; dx?: number; dy?: number; hauteur: number; forme?: boolean;
   }>(null);
+  const redresse = useRedressement();
+  const essayerForme = () => {
+    const g = geste.current;
+    if (g?.type !== "trace" || g.forme || g.outil === "surligneur") return null;
+    return { points: g.points, poser: (r: { points: PointEncre[] }) => { g.points = r.points; g.predits = []; g.forme = true; demanderPeinture(); } };
+  };
   const image = useRef(0);
 
   useEffect(() => setLegende(bloc.legende ?? ""), [bloc.legende]);
@@ -173,6 +175,7 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
     const type = o === "gomme" ? "gomme" : o === "lasso" ? "lasso" : "trace";
     geste.current = { type, id: e.pointerId, points: [pointDe(ev, pression)], predits: [], pression, outil: o, hauteur: vu.hauteur };
     if (type === "gomme") gommerEn(p.x, p.y);
+    if (type === "trace") redresse.suivre(e.clientX, e.clientY, essayerForme);
     demanderPeinture();
   };
 
@@ -205,6 +208,8 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
       setBrouillon({ ...bloc, traits: bloc.traits.map((t) => (selection.includes(t.id) ? deplacerTrait(t, g.dx!, g.dy!) : t)) });
       return;
     }
+    if (g.forme) return; // forme posée : figée jusqu'au lâcher
+    redresse.suivre(ev.clientX, ev.clientY, essayerForme);
     for (const c of evs) g.points.push(pointDe(c, g.pression));
     g.predits = (ev.getPredictedEvents?.() ?? []).map((c) => pointDe(c, g.pression));
     // Le bloc s'agrandit quand on écrit près du bas.
@@ -217,6 +222,7 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
     const g = geste.current;
     if (!g || g.id !== e.pointerId) return;
     geste.current = null;
+    redresse.finir();
     demanderPeinture();
     const avecBrouillon = brouillonRef.current;
     const base = avecBrouillon ?? bloc;
@@ -226,7 +232,7 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
     if (!g.points.length) return;
     const t: Trait = {
       id: idTrait(Date.now(), alea()), outil: g.outil === "surligneur" ? "surligneur" : "stylo", couleur,
-      e: g.outil === "surligneur" ? 14 : epaisseur, points: simplifier(g.points, 0.35),
+      e: g.outil === "surligneur" ? 14 : epaisseur, points: g.forme ? g.points : simplifier(g.points, 0.35),
     };
     ecrire({ ...base, hauteur: Math.max(g.hauteur, base.hauteur), traits: [...base.traits, t] });
   };
@@ -249,6 +255,7 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
 
   return (
     <NodeViewWrapper className="bloc-encre" data-drag-handle={false}>
+      {redresse.vue}
       <div className="palette-encre" role="toolbar" aria-label="Outils d'écriture">
         <div className="groupe-encre" role="group" aria-label="Outil">
           <button aria-pressed={outil === "stylo"} aria-label="Stylo" title="Stylo" onClick={() => choisir("stylo")}><PenLine className="ico" /></button>
