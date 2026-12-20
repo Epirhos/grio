@@ -21,6 +21,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J11 | Mobile | Build Android (téléphone + tablette), puis iOS via Mac/CI ; transfert `.grio` chiffré avec fusion sans perte · **Android et transfert faits le 20 déc. 2026** ([mobile-et-transfert.md](../02-design/mobile-et-transfert.md), ADR 0009) ; iOS en attente d'un Mac | X3 | Grio sur ton téléphone |
 | J12 | Lexique, focus, reformule · **fait le 20 déc. 2026** ([lexique-focus-reformule.md](../02-design/lexique-focus-reformule.md), ADR 0010) | N4, N5, X2, M2 | — | MVP complet |
 | J13 | Écrire à la main · **fait le 20 déc. 2026** ([encre.md](../02-design/encre.md), ADR 0011) : moteur web commun, palette, papiers, gomme, lasso, rejet de la paume, fusion trait par trait | E1 | Écrire au stylet sur PC, tablette et téléphone |
+| J14 | Identité et personnalisation · **fait le 20 déc. 2026** ([personnalisation.md](../02-design/personnalisation.md), ADR 0012) : trame, 8 encres testées, ambiances, thème auto, teinte, police des notes | P1 | Reconnaître son Grio d'un coup d'œil |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;
@@ -32,4 +33,4 @@ Ordre revu le 19 déc. 2026 après tes retours :
 
 ## Prochaine action
 
-Après J13 : identité et personnalisation, installation de l'assistant en un clic (.mcpb), abonnement .ics par URL.
+Après J14 : installation de l'assistant en un clic (.mcpb), abonnement .ics par URL.

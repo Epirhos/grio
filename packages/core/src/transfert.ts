@@ -4,6 +4,7 @@
  * Contient : cours, tâches, créneaux, notes, vues, journal de révision, alias, pierres tombales.
  * Ne contient JAMAIS : réglages de l'appareil, accès IA, thème.
  */
+import { identiteValide } from "./apparence.js";
 import { argon2idAsync } from "@noble/hashes/argon2.js";
 import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { COLLECTIONS, type Replique, type Tombe } from "./fusion.js";
@@ -100,6 +101,7 @@ export function valider(x: unknown): Replique {
   const alias = x.alias ?? {};
   if (!objet(alias) || !Object.values(alias).every((v) => typeof v === "string")) throw new ErreurTransfert("contenu", "Archive abîmée (alias).");
   r.alias = alias as Replique["alias"];
+  if (x.identite !== undefined) r.identite = identiteValide(x.identite);
   const tombes = x.tombes ?? [];
   if (!Array.isArray(tombes) || !tombes.every((t) => objet(t) && idSur(t.id) && typeof t.hlc === "string" && (COLLECTIONS as readonly string[]).includes(t.collection as string))) throw new ErreurTransfert("contenu", "Archive abîmée (suppressions).");
   r.tombes = tombes as Tombe[];

@@ -148,7 +148,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     if (!editeur) return;
     const { $from } = editeur.state.selection;
     const apres = $from.depth > 0 ? $from.after(1) : editeur.state.doc.content.size;
-    const papier = (localStorage.getItem("grio.encre.papier") as Papier | null) ?? "ligne";
+    const papier: Papier = courant.current.etat.identite?.papier ?? "ligne";
     const texteBloc = encoder(blocVide(`b${idTrait(Date.now(), Math.random().toString(36).slice(2, 6))}`, papier));
     editeur.view.dispatch(closeHistory(editeur.state.tr));
     editeur.chain()

@@ -3,6 +3,7 @@
  * activités), séparés par Entrée ou des virgules ; un seul bouton crée tout.
  * Couleurs attribuées automatiquement, modifiables ensuite.
  */
+import { ChoixAmbiance } from "../composants/Apparence";
 import { useState } from "react";
 import { X } from "lucide-react";
 import type { Espace } from "@grio/core";
@@ -67,6 +68,11 @@ export function PremiersPas() {
       <p className="sous-titre">Commence par tes cours. Tu pourras tout modifier ensuite dans le Classeur.</p>
       <Liste titre="Tes cours" aide="Un par ligne, ou séparés par des virgules." exemple="Ex. Cybersécurité, Anglais, Maths" activite={false} noms={cours} couleurs={couleurs.slice(0, cours.length)} changer={setCours} />
       <Liste titre="Tes activités (facultatif)" aide="Sport, écriture, comptes, job… tout ce qui compte en dehors des cours." exemple="Ex. Basket, Écriture" activite noms={activites} couleurs={couleurs.slice(cours.length)} changer={setActivites} />
+      <div className="bloc premiers-ambiance">
+        <span className="etiquette">Ton ambiance (facultatif)</span>
+        <p className="t3">Pour reconnaître ton Grio d'un coup d'œil. Tu pourras tout changer dans Réglages.</p>
+        <ChoixAmbiance compact />
+      </div>
       <div className="actions" style={{ marginTop: "var(--sp-6)" }}>
         <button className="btn principal" disabled={!cours.length && !activites.length} onClick={commencer}>
           C'est parti{cours.length + activites.length ? ` (${cours.length + activites.length})` : ""}

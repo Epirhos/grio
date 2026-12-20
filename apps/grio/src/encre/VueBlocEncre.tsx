@@ -277,7 +277,7 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
           <button aria-label="Annuler" title="Annuler (Ctrl Z)" onClick={() => editor.commands.undo()}><Undo2 className="ico" /></button>
           <button aria-label="Rétablir" title="Rétablir (Ctrl Maj Z)" onClick={() => editor.commands.redo()}><Redo2 className="ico" /></button>
         </div>
-        <select className="papier-choix" aria-label="Papier" value={bloc.papier} onChange={(e) => { localStorage.setItem("grio.encre.papier", e.target.value); ecrire({ ...bloc, papier: e.target.value as Papier }); }}>
+        <select className="papier-choix" aria-label="Papier" value={bloc.papier} onChange={(e) => { ecrire({ ...bloc, papier: e.target.value as Papier }); }}>
           {PAPIERS.map((p) => <option key={p} value={p}>{NOMS_PAPIER[p]}</option>)}
         </select>
         {stylet && (

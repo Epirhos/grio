@@ -14,6 +14,7 @@ import { annoncer } from "./Annonce";
 const replique = (e: Etat): Replique => ({
   espaces: e.espaces, taches: e.taches, creneaux: e.creneaux, notes: e.notes, vues: e.vues,
   journal: e.journal ?? [], alias: e.alias ?? {}, tombes: e.tombes ?? [],
+  ...(e.identite ? { identite: e.identite } : {}),
 } as unknown as Replique);
 
 const date = () => { const d = new Date(); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };

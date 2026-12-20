@@ -66,3 +66,26 @@ Ordre et visibilité des blocs (En ce moment, À faire, Réviser, Ma journée, O
 - Les leviers se traduisent en **tokens** (`--accent`, `--paper`, `--surface-tint`, `--weave-*`) appliqués à la racine : aucun composant ne contient de couleur en dur.
 - La trame est générée en SVG à partir de `{ graine, couleurs[] }` : quelques octets, synchronisés avec le profil, rendus à toutes les tailles (de l'icône 16 px au bandeau).
 - Icônes alternatives : `setAlternateIconName` (iOS), `activity-alias` (Android), icône de fenêtre et de barre des tâches (Windows, macOS, Linux).
+
+## Ce qui est livré (J14, 20 déc. 2026)
+
+Voir l'[ADR 0012](../03-architecture/adr/0012-apparence-identite-et-affichage.md).
+
+- **Ta trame** : un bandeau fin en haut de la barre latérale (ordinateur) et d'Aujourd'hui (téléphone), plus une carte dans Réglages › Apparence avec « Tisser une autre ».
+- **6 ambiances prêtes** : Cahier, Atelier, Forêt, Lagon, Nuit, Prune. Elles sont proposées dans Premiers pas (facultatif) et dans Réglages.
+- **8 encres** : Bleu encre, Indigo, Sarcelle, Vert sapin, Ocre, Prune, Olive, Graphite. Terracotta et Framboise ont été retirées, trop proches du rouge.
+- **Cet appareil** :
+  - thème clair, sombre ou automatique ;
+  - teinte des surfaces neutre, chaude ou froide.
+- **Police des notes** : Inter, Literata (lecture longue) ou Lexend (lisibilité accrue).
+- **Papier des nouveaux dessins**.
+- **« Rétablir l'apparence par défaut »**.
+
+**Reportés**
+- Taille du texte.
+- Icônes d'app alternatives.
+- Densité compacte.
+- Trame par matière.
+- Trame en fond d'écran.
+- Ordre des blocs d'Aujourd'hui.
+- Photo ou monogramme.

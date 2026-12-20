@@ -9,6 +9,7 @@
 import { empreinte, fusionnerJournaux, type Alias, type EntreeJournal } from "./cartes.js";
 import { formater, recevoir, tic, type Horloge } from "./horloge.js";
 import { fusionnerTexteEncre } from "./encre.js";
+import { fusionnerIdentite, type Identite } from "./apparence.js";
 
 export const COLLECTIONS = ["espaces", "taches", "creneaux", "notes", "vues"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
@@ -31,6 +32,8 @@ export interface Replique extends Collections {
   journal: EntreeJournal[];
   alias: Alias;
   tombes: Tombe[];
+  /** Identité visuelle de l'élève (ADR 0012). */
+  identite?: Identite;
 }
 
 /** Tout sauf le texte, la date de modification et les versions. */
@@ -163,6 +166,8 @@ export function fusionner(local: Replique, distant: Replique, horloge: Horloge, 
   res.journal = fusionnerJournaux(local.journal, distant.journal);
   resume.revisions = res.journal.length - avant;
   res.alias = { ...distant.alias, ...local.alias };
+  const identite = fusionnerIdentite(local.identite, distant.identite);
+  if (identite) res.identite = identite;
   const limite = maintenant - DUREE_TOMBES;
   res.tombes = [...tombes.values()].filter((t) => parseInt(t.hlc.split("-")[0] ?? "0", 36) >= limite).sort((a, b) => cle(a).localeCompare(cle(b)));
   return { replique: res, horloge: h, resume };

@@ -1,4 +1,4 @@
-import type { Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
+import type { Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -59,6 +59,10 @@ export interface Etat {
   tombes?: Tombe[];
   /** Assistant IA (ADR 0008) : lu par le serveur MCP à chaque appel. Absent = désactivé. */
   ia?: ReglagesIA;
+  /** Identité visuelle (ADR 0012) : transférée avec l'archive .grio. */
+  identite?: Identite;
+  /** Affichage de cet appareil : thème et teinte, jamais transférés. */
+  affichage?: Affichage;
   /** Bloc de focus en cours (X2) : horodaté, il survit à la mise en arrière-plan et au redémarrage. */
   focus?: SessionFocus;
   /** Idées mises de côté pendant un focus, enregistrées tout de suite. */
@@ -141,6 +145,8 @@ export type Action =
   | { type: "lexique_masque"; cle: string; masque: boolean }
   | { type: "reformule_proposee"; espaceId: Id; jour: string }
   | { type: "theme"; theme: Etat["theme"] }
+  | { type: "identite"; modif: Partial<Omit<Identite, "modifieLe">>; maintenant: string }
+  | { type: "affichage"; modif: Partial<Affichage> }
   | { type: "reinitialiser"; etat: Etat };
 
 /** Une matière s'affiche avec un point plein, une activité avec un anneau. */

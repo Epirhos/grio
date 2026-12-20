@@ -7,6 +7,9 @@ import { CreationEnLigne } from "./CreationEnLigne";
 import { useState } from "react";
 import type { Aller, Route } from "../navigation";
 import { Marque, Pastille } from "./communs";
+import { estSombre } from "../etat/apparence";
+import { Trame } from "./Trame";
+import { useApparence } from "./Apparence";
 
 const PRINCIPALES = [
   { nom: "aujourdhui", libelle: "Aujourd'hui", Icone: SunMedium },
@@ -35,6 +38,8 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
   const [quitterDemo, setQuitterDemo] = useState(false);
   const [creation, setCreation] = useState<null | "cours" | "activite">(null);
   const { etat, envoyer } = useEtat();
+  const apparence = useApparence();
+  const sombre = estSombre(etat.affichage ?? { theme: etat.theme === "dark" ? "sombre" : "clair", teinte: "neutre" });
   const actifs = etat.espaces.filter((e) => !e.archive);
   const matieres = actifs.filter((e) => !estActivite(e));
   const activites = actifs.filter(estActivite);
@@ -51,6 +56,7 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
   return (
     <div className="app">
       <aside className="laterale" aria-label="Navigation">
+        <div className="bandeau-trame"><Trame identite={apparence.identite} affichage={apparence.affichage} /></div>
         <div className="marque"><Marque />grio</div>
         <button className="marque-ajout" onClick={nouvelleNote}><PenLine className="ico" />Nouvelle note<span className="kbd">Ctrl N</span></button>
         <button className="ajout-secondaire" onClick={ajouter}><Plus className="ico" />Tâche ou créneau<span className="kbd">Ctrl Maj N</span></button>
@@ -74,8 +80,8 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
         <nav className="nav">{activites.map(lien)}{creation === "activite" && <CreationEnLigne genre="activite" fermer={() => setCreation(null)} />}</nav>
         <div className="pied">
           <button className="btn discret" onClick={() => window.dispatchEvent(new Event("grio:reglages"))}><Settings className="ico" />Réglages</button>
-          <button className="btn icone discret" onClick={() => envoyer({ type: "theme", theme: etat.theme === "dark" ? "light" : "dark" })} aria-label={etat.theme === "dark" ? "Thème clair" : "Thème sombre"}>
-            {etat.theme === "dark" ? <Sun className="ico" /> : <Moon className="ico" />}
+          <button className="btn icone discret" onClick={() => envoyer({ type: "theme", theme: sombre ? "light" : "dark" })} aria-label={sombre ? "Thème clair" : "Thème sombre"}>
+            {sombre ? <Sun className="ico" /> : <Moon className="ico" />}
           </button>
         </div>
       </aside>

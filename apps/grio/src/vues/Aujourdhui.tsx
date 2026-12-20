@@ -8,9 +8,12 @@ import type { Aller } from "../navigation";
 import { echeanceLisible, ouverte, TacheLigne } from "../composants/TacheLigne";
 import { useFileDuJour } from "./Reviser";
 import { focusPour } from "../composants/Focus";
+import { Trame } from "../composants/Trame";
+import { useApparence } from "../composants/Apparence";
 import { nouvelId } from "../etat/magasin";
 
 export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => void }) {
+  const apparence = useApparence();
   const { etat, envoyer } = useEtat();
   const revision = useFileDuJour();
   const aujourdhui = dateLocale();
@@ -34,6 +37,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
 
   return (
     <div className="page">
+      <div className="bandeau-trame mobile" aria-hidden="true"><Trame identite={apparence.identite} affichage={apparence.affichage} /></div>
       <div className="entete-simple"><h1>Aujourd'hui</h1><button className="btn icone discret reglages-mobile" onClick={() => window.dispatchEvent(new Event("grio:reglages"))} aria-label="Réglages"><Settings className="ico" /></button></div>
       <p className="sous-titre">{jourLong(aujourdhui)}</p>
 

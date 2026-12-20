@@ -2,6 +2,7 @@
  * Réglages, volontairement courts : la journée de travail (utilisée par « Placer pour moi »)
  * le thème et l'accès d'un assistant IA (lecture seule, désactivé par défaut). Chaque jour a ses heures ; un jour peut être sans travail.
  */
+import { Apparence } from "./Apparence";
 import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { PREFERENCES_PAR_DEFAUT, type Preferences } from "../etat/types";
@@ -55,13 +56,13 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         </div>
 
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Apparence</span>
-        <div className="segments petit" role="group" aria-label="Thème">
-          <button aria-pressed={etat.theme === "light"} onClick={() => envoyer({ type: "theme", theme: "light" })}>Clair</button>
-          <button aria-pressed={etat.theme === "dark"} onClick={() => envoyer({ type: "theme", theme: "dark" })}>Sombre</button>
-        </div>
+        <Apparence />
 
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Transférer entre appareils</span>
         <Transfert />
+
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>À propos</span>
+        <p className="t3 a-propos">Grio · tes données restent sur tes appareils. Polices : Inter, Literata et Lexend, sous licence SIL Open Font License 1.1. Icônes : Lucide (licence ISC).</p>
 
         {/* Pas de serveur MCP sur téléphone ni tablette (ADR 0001, 0008). */}
         {!mobile && <>

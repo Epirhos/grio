@@ -545,3 +545,38 @@ body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)
 .barre-editeur{overflow-x:auto;scrollbar-width:none}
 .barre-editeur::-webkit-scrollbar{display:none}
 .barre-editeur .btn{flex-shrink:0;white-space:nowrap}
+/* J14 — identité et personnalisation */
+.editeur.riche{font-family:var(--police-notes,var(--font))}
+.bandeau-trame{height:6px;border-radius:3px;overflow:hidden;margin:0 var(--sp-2) var(--sp-3);flex-shrink:0}
+.bandeau-trame svg{display:block}
+.bandeau-trame.mobile{display:none}
+@media (max-width:700px){.bandeau-trame.mobile{display:block;height:5px;margin:0 0 var(--sp-3)}}
+.apparence{display:flex;flex-direction:column;gap:6px}
+.sous-etiquette{font-size:var(--fs-12);color:var(--text-2);margin-top:var(--sp-3)}
+.carte-trame{display:flex;align-items:stretch;gap:var(--sp-3);border:1px solid var(--separator);border-radius:var(--r-card);overflow:hidden;background:var(--surface-raised)}
+.carte-trame>.trame{width:88px;min-height:88px;flex-shrink:0}
+.legende-trame{display:flex;flex-direction:column;gap:2px;padding:var(--sp-3) var(--sp-3) var(--sp-3) 0;font-size:var(--fs-13)}
+.legende-trame .btn{align-self:flex-start;padding:0;height:28px}
+.ambiances{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ambiances.compact{grid-template-columns:repeat(6,1fr)}
+@media (max-width:700px){.ambiances.compact{grid-template-columns:repeat(3,1fr)}}
+.ambiance{display:flex;flex-direction:column;gap:4px;padding:4px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface-raised);color:var(--text);font-size:var(--fs-12);cursor:pointer;text-align:left}
+.ambiance[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+.ambiance .echantillon{height:28px;border-radius:5px;overflow:hidden;display:block}
+.ambiance .nom{padding:0 2px 2px}
+.encres{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.encres button{width:36px;height:36px;border-radius:50%;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.encres button span{width:22px;height:22px;border-radius:50%;display:block}
+.encres button[aria-checked=true]{box-shadow:0 0 0 2px var(--accent)}
+.encres .nom-encre{margin-left:6px;font-size:var(--fs-13)}
+@media (pointer:coarse){.encres button{width:44px;height:44px}}
+.polices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.polices button{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface-raised);color:var(--text);cursor:pointer;text-align:left;font-size:var(--fs-13)}
+.polices button>span:last-child{display:flex;flex-direction:column}
+.polices button[aria-checked=true]{outline:2px solid var(--accent);outline-offset:1px}
+.polices .exemple{font-size:22px;line-height:1}
+.police-literata .exemple{font-family:"Literata",Georgia,serif}
+.police-lexend .exemple{font-family:"Lexend",var(--font)}
+@media (max-width:700px){.polices{grid-template-columns:1fr}}
+.apparence .retablir{align-self:flex-start;margin-top:var(--sp-3);padding:0}
+.a-propos{font-size:var(--fs-12);margin:0;line-height:1.5}

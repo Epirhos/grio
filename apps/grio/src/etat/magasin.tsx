@@ -4,6 +4,8 @@ import { appliquer, cartesDe, horodater, rapprocher } from "@grio/core";
  * (coffre local dans l'app, localStorage dans un navigateur), 400 ms après
  * la dernière modification, et immédiatement quand la fenêtre se ferme.
  */
+import { AFFICHAGE_PAR_DEFAUT, IDENTITE_PAR_DEFAUT, affichageValide, identiteValide } from "@grio/core";
+import { appliquer as appliquerApparence } from "./apparence";
 import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { etatVide } from "../donnees/demo";
 import { charger, enregistrer } from "./stockage";
@@ -133,14 +135,21 @@ function reduire(etat: Etat, action: Action): Etat {
       return { ...etat, reformule: { ...(etat.reformule ?? {}), [action.espaceId]: action.jour } };
     case "reprise":
       return { ...etat, reprise: action.texte };
-    case "theme":
-      return { ...etat, theme: action.theme };
+    case "identite":
+      return { ...etat, identite: identiteValide({ ...(etat.identite ?? IDENTITE_PAR_DEFAUT), ...action.modif, modifieLe: action.maintenant }) };
+    case "affichage":
+      return { ...etat, affichage: affichageValide({ ...(etat.affichage ?? AFFICHAGE_PAR_DEFAUT), ...action.modif }) };
+    case "theme": // bouton lune/soleil : choix explicite pour cet appareil
+      return { ...etat, theme: action.theme, affichage: { ...(etat.affichage ?? AFFICHAGE_PAR_DEFAUT), theme: action.theme === "dark" ? "sombre" : "clair" } };
     case "reinitialiser":
       return action.etat;
   }
 }
 
 const Contexte = createContext<{ etat: Etat; envoyer: Dispatch<Action> } | null>(null);
+
+/** Affichage de l'appareil ; avant J14, seul le thème clair/sombre existait. */
+const affichageDe = (e: Etat) => e.affichage ?? { ...AFFICHAGE_PAR_DEFAUT, theme: e.theme === "dark" ? "sombre" as const : "clair" as const };
 
 export function FournisseurEtat({ children }: { children: ReactNode }) {
   const [initial, setInitial] = useState<Etat | null>(null);
@@ -159,8 +168,17 @@ function Magasin({ initial, erreur, children }: { initial: Etat; erreur: string;
   const dernier = useRef(etat);
   dernier.current = etat;
 
+  // Thème automatique : suit le système en direct.
   useEffect(() => {
-    document.documentElement.dataset.theme = etat.theme;
+    const m = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!m) return;
+    const changer = () => appliquerApparence(dernier.current.identite, affichageDe(dernier.current));
+    m.addEventListener("change", changer);
+    return () => m.removeEventListener("change", changer);
+  }, []);
+
+  useEffect(() => {
+    appliquerApparence(etat.identite, affichageDe(etat));
     // Coffre illisible : on n'écrit RIEN, pour ne jamais écraser les données de l'élève.
     if (erreur) return;
     const minuteur = window.setTimeout(() => {
