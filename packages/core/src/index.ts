@@ -16,3 +16,4 @@ export * from "./horloge.js";
 export * from "./fusion.js";
 export * from "./transfert.js";
 export * from "./lexique.js";
+export * from "./encre.js";
