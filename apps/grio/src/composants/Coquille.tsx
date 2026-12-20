@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookOpen, CalendarDays, FileText, Layers, Moon, PenLine, Plus, Settings, Sun, SunMedium } from "lucide-react";
+import { BookOpen, CalendarDays, FileText, Layers, Moon, PenLine, Plus, Settings, Sun, SunMedium, CircleHelp } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { etatVide } from "../donnees/demo";
@@ -10,6 +10,10 @@ import { Marque, Pastille } from "./communs";
 import { estSombre } from "../etat/apparence";
 import { Trame } from "./Trame";
 import { IconeEspace } from "./icones";
+import { ouvrirGuide } from "../guide/Guide";
+import type { VueGuide } from "@grio/core";
+
+const vueGuide = (r: Route): VueGuide => (r.nom === "classeur" ? (r.onglet === "notes" ? "notes" : "classeur") : r.nom);
 import { useApparence } from "./Apparence";
 
 const PRINCIPALES = [
@@ -89,6 +93,7 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
       </aside>
 
       <main className="principal-zone">
+        <button className="bouton-aide" onClick={() => ouvrirGuide({ vue: vueGuide(route), panneau: true })} aria-label="Aide sur cet écran" title="Aide sur cet écran (F1 : tout le guide)"><CircleHelp className="ico" /></button>
         {etat.demo && (
           <div className="bandeau-demo" role="note">
             Démonstration : ces cours et activités sont des exemples.

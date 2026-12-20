@@ -9,7 +9,7 @@ import { X } from "lucide-react";
 import type { Espace } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { couleurLibre } from "../etat/types";
-import { etatDeDemo } from "../donnees/demo";
+import { lancerDemo } from "../demo/commandes";
 import { Pastille } from "../composants/communs";
 
 function Liste({ titre, aide, exemple, activite, noms, couleurs, changer }: {
@@ -77,7 +77,7 @@ export function PremiersPas() {
         <button className="btn principal" disabled={!cours.length && !activites.length} onClick={commencer}>
           C'est parti{cours.length + activites.length ? ` (${cours.length + activites.length})` : ""}
         </button>
-        <button className="btn discret" onClick={() => envoyer({ type: "reinitialiser", etat: etatDeDemo() })}>Voir une démonstration d'abord</button>
+        <button className="btn discret" onClick={() => lancerDemo({ visite: true })}>Visite guidée d'abord (2 min, rien n'est enregistré)</button>
       </div>
     </div>
   );

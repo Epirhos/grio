@@ -21,6 +21,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `formules.ts` — Formules LaTeX dans les notes (J18, ADR 0015) : repérage pur, sans rendu.
 - `fsrs.ts` — FSRS-5 (Free Spaced Repetition Scheduler), poids par défaut, calcul local.
 - `fusion.ts` — Transfert entre appareils sans serveur (J11, ADR 0009).
+- `guide.ts` — Guide (J44, ADR 0041) : le catalogue des fonctionnalités, versionné avec l'app.
 - `horloge.ts` — Horloge logique hybride (HLC) : un horodatage par modification, comparable entre appareils même si leurs horloges sont décalées (ADR 0009).
 - `ics.ts` — Lecture d'un calendrier iCalendar (.ics, RFC 5545) : export d'emploi du temps (CESI, Moodle, Google, Outlook).
 - `index.ts` — (sans en-tête)
@@ -97,6 +98,9 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `composants/Transfert.tsx` — Transférer entre appareils (J11, ADR 0009) : une archive .grio, chiffrée par défaut, importée et FUSIONNÉE sans rien écraser.
 - `composants/communs.tsx` — (sans en-tête)
 - `composants/icones.tsx` — Icônes d'espace (J43, ADR 0040) : une liste fermée de pictogrammes sobres, chacun avec un nom français.
+- `demo/Racine.tsx` — Racine (J44, ADR 0041) : l'app réelle, ou la démo dans son bac à sable, jamais les deux.
+- `demo/bacasable.ts` — Bac à sable de la démo (J44, ADR 0041) : la démo ne peut RIEN écrire ni rien envoyer.
+- `demo/commandes.ts` — Commandes de la démo (J44) : simples événements, sans dépendance vers l'App (pas de cycle d'imports).
 - `donnees/demo.ts` — Données de démonstration, calées sur la semaine en cours.
 - `donnees/temps.ts` — Heures locales de l'appareil.
 - `durees/durees.tsx` — Durées personnelles (P4, J30, ADR 0027).
@@ -120,6 +124,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `formules/EditeurFormule.tsx` — Saisie d'une formule (J18) : code LaTeX à gauche, résultat en direct, aides pour lycéens.
 - `formules/TexteFormules.tsx` — Texte court (question, réponse de carte) avec ses formules rendues (J18).
 - `formules/extension.ts` — Formules et tableaux dans l'éditeur (J18, ADR 0015).
+- `guide/Guide.tsx` — Guide (J44, ADR 0041) : catalogue des fonctionnalités, aide contextuelle « ? », raccourcis et gestes.
 - `main.tsx` — (sans en-tête)
 - `navigation.ts` — (sans en-tête)
 - `partage/Partage.tsx` — « Partager vers Grio » (J36, ADR 0033) : feuille courte à l'arrivée d'un partage Android.

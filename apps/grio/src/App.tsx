@@ -21,6 +21,7 @@ import { ChoixNote } from "./composants/ChoixNote";
 import { FicheTache } from "./composants/FicheTache";
 import { Reglages } from "./composants/Reglages";
 import { Atelier } from "./composants/Atelier";
+import { AideContextuelle, Guide, type DemandeGuide } from "./guide/Guide";
 import { Focus } from "./composants/Focus";
 import { FicheContexte } from "./etat/fiche";
 import { Taches } from "./vues/Taches";
@@ -50,12 +51,18 @@ export function App() {
   const [ficheId, setFicheId] = useState<string | null>(null);
   const [reglages, setReglages] = useState(false);
   const [atelier, setAtelier] = useState<{ section?: string } | null>(null);
+  const [guide, setGuide] = useState<DemandeGuide | null>(null);
   useEffect(() => {
     const ouvrir = () => setReglages(true);
     const ouvrirAtelier = (e: Event) => { setReglages(false); setAtelier({ ...((e as CustomEvent<{ section?: string }>).detail ?? {}) }); };
     window.addEventListener("grio:reglages", ouvrir);
     window.addEventListener("grio:atelier", ouvrirAtelier);
-    return () => { window.removeEventListener("grio:reglages", ouvrir); window.removeEventListener("grio:atelier", ouvrirAtelier); };
+    const ouvrirGuide = (e: Event) => { setReglages(false); setGuide({ ...((e as CustomEvent<DemandeGuide>).detail ?? {}) }); };
+    // F1 ou Ctrl / : le guide, depuis n'importe où.
+    const toucheGuide = (e: KeyboardEvent) => { if (e.key === "F1" || ((e.ctrlKey || e.metaKey) && e.key === "/")) { e.preventDefault(); setGuide({}); } };
+    window.addEventListener("grio:guide", ouvrirGuide);
+    window.addEventListener("keydown", toucheGuide);
+    return () => { window.removeEventListener("grio:reglages", ouvrir); window.removeEventListener("grio:atelier", ouvrirAtelier); window.removeEventListener("grio:guide", ouvrirGuide); window.removeEventListener("keydown", toucheGuide); };
   }, []);
   const nouvelleNoteRef = useRef<() => void>(() => {});
 
@@ -143,6 +150,7 @@ export function App() {
       <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>
       {saisie && <SaisieRapide fermer={() => { setSaisie(false); setSaisieInitiale(undefined); }} nouvelleNote={() => nouvelleNote()} {...(saisieInitiale ? { initial: saisieInitiale } : {})} />}
       {atelier && <Atelier section={atelier.section} fermer={() => setAtelier(null)} />}
+      {guide && (guide.panneau && guide.vue ? <AideContextuelle vue={guide.vue} fermer={() => setGuide(null)} /> : <Guide fiche={guide.fiche} fermer={() => setGuide(null)} />)}
       {partage && <FeuillePartage lu={partage} fermer={finPartage} ouvrirNote={(id) => aller({ nom: "note", id })} saisir={(t) => { setSaisieInitiale(t); setSaisie(true); }} />}
       {ficheId && <FicheTache key={ficheId} id={ficheId} fermer={() => setFicheId(null)} aller={aller} />}
       {reglages && <Reglages fermer={() => setReglages(false)} />}

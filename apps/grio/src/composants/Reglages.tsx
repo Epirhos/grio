@@ -15,7 +15,9 @@ import { ReglagesEchauffement } from "../echauffement/Echauffement";
 import { ReglagesDurees } from "../durees/durees";
 import { ChoixAmbiance } from "./Apparence";
 import { ouvrirAtelier } from "./Couverture";
-import { X } from "lucide-react";
+import { ouvrirGuide } from "../guide/Guide";
+import { lancerDemo } from "../demo/commandes";
+import { X, BookOpenCheck, Compass } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { PREFERENCES_PAR_DEFAUT, type Preferences } from "../etat/types";
 import { AssistantIA } from "./AssistantIA";
@@ -38,6 +40,10 @@ export function Reglages({ fermer }: { fermer: () => void }) {
       <div className="dialogue reglages" role="dialog" aria-label="Réglages">
         <div className="entete-simple"><h2>Réglages</h2><button className="btn icone discret" onClick={fermer} aria-label="Fermer"><X className="ico" /></button></div>
 
+        <div className="guide-reglages">
+          <button className="btn" onClick={() => ouvrirGuide({})}><BookOpenCheck className="ico" />Guide des fonctionnalités</button>
+          <button className="btn" onClick={() => lancerDemo({ visite: true })}><Compass className="ico" />Visite guidée</button>
+        </div>
         <span className="etiquette">Ma journée de travail</span>
         <p className="t2 aide">« Placer pour moi » ne propose des séances que dans ces heures.</p>
         <div className="journees">

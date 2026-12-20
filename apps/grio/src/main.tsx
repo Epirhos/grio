@@ -12,9 +12,8 @@ import "@fontsource/lexend/latin-600.css";
 import "katex/dist/katex.min.css";
 import "@grio/ui/tokens.css";
 import "./styles.css";
-import { App } from "./App";
 import { FenetreCapture } from "./capture/FenetreCapture";
-import { FournisseurEtat } from "./etat/magasin";
+import { Racine } from "./demo/Racine";
 import { appliquerDepuisCopie } from "./etat/apparence";
 
 appliquerDepuisCopie();
@@ -29,9 +28,7 @@ const etiquette = (window as unknown as { __TAURI_INTERNALS__?: { metadata?: { c
 createRoot(racine).render(
   <StrictMode>
     {etiquette === "capture" ? <FenetreCapture /> : (
-      <FournisseurEtat>
-        <App />
-      </FournisseurEtat>
+      <Racine />
     )}
   </StrictMode>,
 );

@@ -200,19 +200,24 @@ const Contexte = createContext<{ etat: Etat; envoyer: Dispatch<Action> } | null>
 /** Affichage de l'appareil ; avant J14, seul le thème clair/sombre existait. */
 const affichageDe = (e: Etat) => e.affichage ?? { ...AFFICHAGE_PAR_DEFAUT, theme: e.theme === "dark" ? "sombre" as const : "clair" as const };
 
-export function FournisseurEtat({ children }: { children: ReactNode }) {
-  const [initial, setInitial] = useState<Etat | null>(null);
+/** Sauvegarde immédiate du magasin réel (avant d'entrer dans la démo). */
+let sauverMaintenant: (() => Promise<void>) | null = null;
+export const sauverAvantDemo = () => sauverMaintenant?.() ?? Promise.resolve();
+
+export function FournisseurEtat({ children, bacASable }: { children: ReactNode; bacASable?: Etat }) {
+  const [initial, setInitial] = useState<Etat | null>(bacASable ?? null);
   const [erreur, setErreur] = useState("");
   useEffect(() => {
+    if (bacASable) return; // démo : rien n'est lu ni écrit
     charger()
       .then((e) => { setInitial(e ?? etatVide()); if (e) rangerPieces(e.notes.map((n) => n.texte)); })
       .catch((err: unknown) => { setErreur(String(err)); setInitial(etatVide()); });
   }, []);
   if (!initial) return null;
-  return <Magasin initial={initial} erreur={erreur}>{children}</Magasin>;
+  return <Magasin initial={initial} erreur={erreur} persistance={!bacASable}>{children}</Magasin>;
 }
 
-function Magasin({ initial, erreur, children }: { initial: Etat; erreur: string; children: ReactNode }) {
+function Magasin({ initial, erreur, persistance, children }: { initial: Etat; erreur: string; persistance: boolean; children: ReactNode }) {
   const [etat, envoyer] = useReducer(reduireVersionne, initial);
   const dernier = useRef(etat);
   dernier.current = etat;
@@ -228,22 +233,24 @@ function Magasin({ initial, erreur, children }: { initial: Etat; erreur: string;
 
   useEffect(() => {
     appliquerApparence(etat.identite, affichageDe(etat));
-    // Coffre illisible : on n'écrit RIEN, pour ne jamais écraser les données de l'élève.
-    if (erreur) return;
+    // Coffre illisible, ou démo : on n'écrit RIEN.
+    if (erreur || !persistance) return;
     const minuteur = window.setTimeout(() => {
       enregistrer(etat).catch((e: unknown) => console.error("Sauvegarde impossible", e));
     }, 400);
     return () => clearTimeout(minuteur);
-  }, [etat, erreur]);
+  }, [etat, erreur, persistance]);
 
   useEffect(() => {
+    if (!persistance) return;
     const sauver = () => { if (!erreur) void enregistrer(dernier.current).catch(() => {}); };
+    sauverMaintenant = () => (erreur ? Promise.resolve() : enregistrer(dernier.current).catch(() => {}));
     // Android peut tuer l'app en arrière-plan : on écrit dès qu'elle est masquée.
     const masquee = () => { if (document.visibilityState === "hidden") sauver(); };
     window.addEventListener("pagehide", sauver);
     document.addEventListener("visibilitychange", masquee);
-    return () => { window.removeEventListener("pagehide", sauver); document.removeEventListener("visibilitychange", masquee); };
-  }, [erreur]);
+    return () => { sauverMaintenant = null; window.removeEventListener("pagehide", sauver); document.removeEventListener("visibilitychange", masquee); };
+  }, [erreur, persistance]);
 
   useEffect(() => { if (erreur) console.error("Coffre illisible, données de démonstration chargées :", erreur); }, [erreur]);
   return (

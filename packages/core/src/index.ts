@@ -40,3 +40,4 @@ export * from "./budget.js";
 export * from "./sens.js";
 export * from "./publications.js";
 export * from "./planche.js";
+export * from "./guide.js";

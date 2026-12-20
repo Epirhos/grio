@@ -3,8 +3,17 @@
  * du système (l'accès se limite au fichier choisi). Dans un navigateur : téléchargement / sélecteur.
  */
 import { dansApp } from "./stockage";
+import { estBacASable } from "../demo/bacasable";
+
+/** Démo : aucun fichier n'est écrit (ni boîte de dialogue, ni téléchargement). */
+function refuserEnDemo(): boolean {
+  if (!estBacASable()) return false;
+  window.dispatchEvent(new CustomEvent("grio:annonce", { detail: { texte: "Dans la démo, rien n'est enregistré ni exporté." } }));
+  return true;
+}
 
 export async function enregistrerFichier(nom: string, contenu: string): Promise<boolean> {
+  if (refuserEnDemo()) return false;
   if (dansApp()) {
     const { save } = await import("@tauri-apps/plugin-dialog");
     const { writeTextFile } = await import("@tauri-apps/plugin-fs");
@@ -36,6 +45,7 @@ export async function ouvrirFichier(): Promise<string | null> {
 
 /** Écrire un export (texte ou octets) là où l'élève le choisit. */
 export async function enregistrerExport(nom: string, contenu: string | Uint8Array, filtre: { name: string; extensions: string[] }): Promise<boolean> {
+  if (refuserEnDemo()) return false;
   if (dansApp()) {
     const { save } = await import("@tauri-apps/plugin-dialog");
     const { writeTextFile, writeFile } = await import("@tauri-apps/plugin-fs");

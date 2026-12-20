@@ -4,6 +4,7 @@
  * - Dans un navigateur (développement, démo) : localStorage.
  * L'interface ne voit qu'une seule API ; aucune donnée ne quitte l'appareil.
  */
+import { estBacASable } from "../demo/bacasable";
 import { invoke } from "@tauri-apps/api/core";
 import { fichierVersNote, horlogeNeuve, noteVersFichier, noteVide, versionnerTout } from "@grio/core";
 import type { Espace } from "@grio/core";
@@ -11,7 +12,8 @@ import type { Etat, NoteBrouillon } from "./types";
 
 const CLE = "grio.etat.v1";
 
-export const dansApp = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+/** Dans l'app Tauri, et hors démo (le bac à sable prend toujours les replis en mémoire). */
+export const dansApp = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window && !estBacASable();
 
 interface Coffre {
   chemin: string;

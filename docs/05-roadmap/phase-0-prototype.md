@@ -51,6 +51,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J41 | Publications · **fait le 20 déc. 2026** (ADR 0038) : suivi activable par activité, 4 étapes, un rang par compte, glisser-déposer et « étape suivante », repères dans le Planning, objectif en publications, lien inerte, rien de connecté | activités | L'asso et la chaîne s'organisent sans quitter Grio, sans prendre le pas sur les cours |
 | J42 | Planche · **fait le 20 déc. 2026** (ADR 0039) : surface libre d'une note, six objets et flèches, stylet, gomme visible, clavier et liste accessible, sources inertes, transformer en note, export PNG et Markdown, lecture et annotation au téléphone | notes | Penser en grand, réviser en note, sans outil de plus à apprendre |
 | J43 | Chez moi · **fait le 20 déc. 2026** (ADR 0040) : couverture d'Aujourd'hui (trame, prénom, devise, tampon au stylet), trame et icône par cours et activité, présence de l'encre, seconde couleur et trame calme, taille du texte et densité, accueil à la carte, atelier avec aperçu en direct | identité | « Je me sens chez moi » sans perdre l'identité de Grio |
+| J44 | Guide et démo · **fait le 20 déc. 2026** (ADR 0041) : guide des fonctionnalités (20 fiches, recherche, raccourcis et gestes), aide « ? » sur chaque écran, F1, démo en bac à sable (0 écriture prouvée en E2E) et visite guidée en 8 étapes, téléphone compris | prise en main | « Je comprends et j'essaie sans risque pour mes données » |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;
