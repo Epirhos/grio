@@ -1,4 +1,5 @@
 import { HoteTempsPasse } from "./durees/durees";
+import { useSyncPauses } from "./sources/pauses";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useActualisation } from "./etat/abonnements";
 import { useCaptures } from "./capture/useCaptures";
@@ -35,6 +36,7 @@ export function App() {
   useActualisation(true);
   useCaptures();
   useRappels();
+  useSyncPauses();
   const fermeture = useFermeture();
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);

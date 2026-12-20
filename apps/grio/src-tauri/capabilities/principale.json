@@ -35,6 +35,8 @@
     "allow-sources-naviguer",
     "allow-sources-capturer",
     "allow-sources-garder",
+    "allow-sources-pause",
+    "allow-sources-exception",
     "allow-sources-fermer",
     "allow-sources-navigateur",
     "allow-sources-effacer-donnees",

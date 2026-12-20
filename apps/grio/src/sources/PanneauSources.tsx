@@ -28,6 +28,7 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
   const [pause, setPause] = useState(false);
   const [extrait, setExtrait] = useState<Extrait | null>(null);
   const [proposition, setProposition] = useState<{ genre: "fenetre" | "telechargement"; url: string } | null>(null);
+  const [siteEnPause, setPauseSite] = useState<{ domaine: string; url: string } | null>(null);
   const zone = useRef<HTMLDivElement>(null);
   const cree = useRef(false);
   const note = etat.notes.find((n) => n.id === noteId);
@@ -107,6 +108,7 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
           window.dispatchEvent(new PopStateEvent("popstate", { state: { route: { nom: "note", id } } }));
         } });
       }),
+      listen<{ domaine: string; url: string }>("grio://sources-pause", (e) => setPauseSite(e.payload)),
       listen<string>("grio://sources-raccourci", (e) => {
         if (e.payload === "capturer") capturer();
         else if (e.payload === "fermer") fermer();
@@ -196,6 +198,24 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
           <button className="btn icone discret" title="Fermer" onClick={() => setProposition(null)}><X className="ico" /></button>
         </div>
       )}
+      {siteEnPause && (() => {
+        const f = etat.focus;
+        const fin = f ? new Date(Date.parse(f.debut) + f.minutes * 60000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " h ") : "";
+        return (
+          <div className="bandeau-sources pause-site" role="status">
+            <span><strong>{siteEnPause.domaine}</strong> est en pause{fin ? ` jusqu'à ${fin}` : ""}, le temps de ton focus.</span>
+            <button className="btn petit" onClick={() => {
+              envoyer({ type: "parquer", idee: { id: nouvelId(), texte: siteEnPause.url, creeLe: new Date().toISOString(), ...(f ? { pendant: f.titre } : {}) } });
+              annoncer("Mis de côté : tu le retrouveras à la fin du focus.");
+              setPauseSite(null);
+            }}>Mettre de côté</button>
+            <button className="btn petit discret" onClick={() => {
+              void invoke("sources_exception", { domaine: siteEnPause.domaine }).then(() => invoke("sources_aller", { url: siteEnPause.url })).catch(erreur);
+              setPauseSite(null);
+            }}>Ouvrir quand même (5 min)</button>
+          </div>
+        );
+      })()}
       <div className="vue-web" ref={zone}>
         {!s.url && (
           <div className="accueil-sources">

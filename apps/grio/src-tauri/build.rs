@@ -6,7 +6,7 @@ fn main() {
         .plugin("impression", tauri_build::InlinedPlugin::new().commands(&["imprimer"]))
         .plugin("ocr", tauri_build::InlinedPlugin::new().commands(&["reconnaitre"]))
         .app_manifest(
-        tauri_build::AppManifest::new().commands(&["charger_coffre", "enregistrer_etat", "enregistrer_note", "supprimer_note", "sauvegarder_coffre", "journal_ia", "effacer_journal_ia", "infos_mcp", "recuperer_ics", "installer_extension_ia", "montrer_extension_ia", "definir_raccourci_capture", "capture_soumettre", "cacher_capture", "captures_en_attente", "regler_arriere_plan", "fermer_principale", "sources_ouvrir", "sources_placer", "sources_visible", "sources_aller", "sources_naviguer", "sources_capturer", "sources_garder", "sources_fermer", "sources_navigateur", "sources_effacer_donnees", "enregistrer_piece", "lire_piece", "ranger_pieces", "reconnaitre_texte"]),
+        tauri_build::AppManifest::new().commands(&["charger_coffre", "enregistrer_etat", "enregistrer_note", "supprimer_note", "sauvegarder_coffre", "journal_ia", "effacer_journal_ia", "infos_mcp", "recuperer_ics", "installer_extension_ia", "montrer_extension_ia", "definir_raccourci_capture", "capture_soumettre", "cacher_capture", "captures_en_attente", "regler_arriere_plan", "fermer_principale", "sources_ouvrir", "sources_placer", "sources_visible", "sources_aller", "sources_naviguer", "sources_capturer", "sources_garder", "sources_pause", "sources_exception", "sources_fermer", "sources_navigateur", "sources_effacer_donnees", "enregistrer_piece", "lire_piece", "ranger_pieces", "reconnaitre_texte"]),
     ))
     .expect("échec du build Tauri");
 }

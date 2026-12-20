@@ -497,6 +497,8 @@ body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)
 .focus{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(var(--sp-6),env(safe-area-inset-top)) var(--sp-6) max(var(--sp-6),env(safe-area-inset-bottom));overflow:auto}
 .focus-centre{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-4)}
 .focus-centre h1{font-size:var(--fs-28);letter-spacing:var(--tracking-tight);margin:0}
+/* Sources reste à côté du focus (J33) : la vue native ne passe pas sous le voile, autant lui laisser sa place. */
+body.sources-ouvert .focus{right:var(--largeur-sources,33vw)}
 .focus-centre .bloc,.focus-centre .champ{width:100%;text-align:left}
 .minuteur{position:relative;width:160px;height:160px}
 .arc-focus{width:100%;height:100%}
@@ -840,3 +842,11 @@ mark{background:var(--surligne);color:inherit;border-radius:2px;padding:0 1px}
 .mode-lecture .contenu-tiers{justify-content:flex-start}
 .mode-lecture .tiptap{font-size:1.0625rem;line-height:1.75}
 .mode-lecture .tiptap p{margin:0 0 1em}
+
+/* Sites en pause pendant un focus (J33) */
+.reglages-pauses{display:flex;flex-direction:column;gap:var(--sp-2)}
+.reglages-pauses .puce.active{display:inline-flex;align-items:center;gap:2px;padding-right:2px}
+.reglages-pauses .puce.active .btn.icone{width:22px;height:22px;min-height:0}
+.reglages-pauses .ajout-site{display:flex;gap:var(--sp-2);align-items:center}
+.reglages-pauses .ajout-site input{flex:1;min-width:0;height:36px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--bg);padding:0 10px;font-size:14px}
+.pause-site{border:1px solid var(--separator)}

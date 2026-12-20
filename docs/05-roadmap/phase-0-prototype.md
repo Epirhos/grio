@@ -40,6 +40,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J30 | Durées personnelles · **fait le 20 déc. 2026** (ADR 0027) : facteur réel/prévu par cours + type (médiane, ≥ 3 mesures fiables), proposition « souvent 1 h 30 pour 1 h prévue », ajustement du planning facultatif (≥ 5), temps passé en une touche, historique effaçable | P4 | Le planning colle au vrai rythme de l'élève |
 | J31 | Si… alors à la création · **fait le 20 déc. 2026** (ADR 0028) : champ sur la fiche (déplié > 1 h ou avec échéance), ébauche grisée sans heure inventée + « Utiliser », action après ajout rapide, phrase affichée sur Prochain pas et au focus | C4 | Démarrer devient un réflexe |
 | J32 | Page gardée et mode lecture · **fait le 20 déc. 2026** (ADR 0029) : « Garder la page » dans Sources (extraction lisible, revalidée par Rust), Markdown neutre, note privée « Contenu tiers », mode lecture 68 caractères | S5 | Lire et garder ses sources, même sans réseau |
+| J33 | Sites en pause pendant un focus · **fait le 20 déc. 2026** (ADR 0030) : liste personnelle vide par défaut, filtrage par Rust dans Sources seulement (redirections et fenêtres comprises), bandeau « en pause » avec « Mettre de côté » ou « Ouvrir quand même (5 min) » | S4 | Rester concentré sans se sentir surveillé |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

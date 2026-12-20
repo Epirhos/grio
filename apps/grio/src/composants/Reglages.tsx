@@ -2,6 +2,7 @@
  * Réglages, volontairement courts : la journée de travail (utilisée par « Placer pour moi »)
  * le thème et l'accès d'un assistant IA (lecture seule, désactivé par défaut). Chaque jour a ses heures ; un jour peut être sans travail.
  */
+import { ReglagesPauses } from "../sources/pauses";
 import { ReglagesCapture } from "../capture/ReglagesCapture";
 import { ReglagesSources } from "../sources/ReglagesSources";
 import { ReglagesRappels } from "../rappels/Rappels";
@@ -85,6 +86,8 @@ export function Reglages({ fermer }: { fermer: () => void }) {
           <ReglagesCapture />
           <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Sources</span>
           <ReglagesSources />
+          <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Sites en pause pendant un focus</span>
+          <ReglagesPauses />
           <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Assistant IA</span>
           <AssistantIA />
         </>}

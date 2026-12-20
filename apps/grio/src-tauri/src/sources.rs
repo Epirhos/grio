@@ -21,6 +21,38 @@ static ATTENTE: Mutex<Option<(String, Instant)>> = Mutex::new(None);
 /// Dernière demande de raccourci (anti-rafale).
 static DERNIER_RACCOURCI: Mutex<Option<Instant>> = Mutex::new(None);
 
+/// Sites en pause pendant un focus (J33, ADR 0030) : en mémoire seulement, jamais écrit sur disque.
+struct Pause { domaines: Vec<String>, jusqua: Option<Instant>, exceptions: Vec<(String, Instant)> }
+static PAUSE: Mutex<Pause> = Mutex::new(Pause { domaines: Vec::new(), jusqua: None, exceptions: Vec::new() });
+
+/// Hôte normalisé (minuscules et punycode par le parseur d'URL), sans « www. » ni point final.
+fn hote_normalise(url: &Url) -> Option<String> {
+    let h = url.host_str()?.trim_end_matches('.').to_ascii_lowercase();
+    Some(h.strip_prefix("www.").map(str::to_string).unwrap_or(h))
+}
+
+/// Domaine en pause qui couvre cette adresse (sous-domaines inclus), si un focus est en cours.
+fn domaine_en_pause(url: &Url) -> Option<String> {
+    if !matches!(url.scheme(), "http" | "https") { return None; }
+    let hote = hote_normalise(url)?;
+    let mut p = PAUSE.lock().unwrap_or_else(|e| e.into_inner());
+    if p.jusqua.map(|t| Instant::now() >= t).unwrap_or(true) { p.domaines.clear(); p.exceptions.clear(); p.jusqua = None; return None; }
+    let maintenant = Instant::now();
+    p.exceptions.retain(|(_, t)| *t > maintenant);
+    let d = p.domaines.iter().find(|d| hote == **d || hote.ends_with(&format!(".{d}")))?.clone();
+    if p.exceptions.iter().any(|(e, _)| *e == d) { return None; }
+    Some(d)
+}
+
+fn domaine_valide(d: &str) -> bool {
+    d.len() <= 253 && d.contains('.') && !d.starts_with('.') && !d.ends_with('.')
+        && d.split('.').all(|l| !l.is_empty() && l.len() <= 63 && !l.starts_with('-') && !l.ends_with('-') && l.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'))
+}
+
+fn signaler_pause<R: Runtime>(app: &AppHandle<R>, domaine: String, url: &Url) {
+    let _ = app.emit_to("principale", "grio://sources-pause", serde_json::json!({ "domaine": domaine, "url": url.as_str() }));
+}
+
 const SCRIPT_INIT: &str = r#"(() => {
   if (window.top !== window) return;
   addEventListener("keydown", (e) => {
@@ -162,7 +194,11 @@ fn nouveau_jeton() -> String {
 /// Navigation demandée par la page (ou par l'élève dans la page).
 fn naviguer<R: Runtime>(app: &AppHandle<R>, url: &Url) -> bool {
     match url.scheme() {
-        "http" | "https" => true,
+        "http" | "https" => match domaine_en_pause(url) {
+            // Redirections comprises : chaque navigation repasse ici.
+            Some(d) => { signaler_pause(app, d, url); false }
+            None => true,
+        },
         "grio-raccourci" => {
             let mut d = DERNIER_RACCOURCI.lock().unwrap_or_else(|e| e.into_inner());
             if d.map(|t| t.elapsed() > Duration::from_millis(300)).unwrap_or(true) {
@@ -232,7 +268,8 @@ pub async fn sources_ouvrir<R: Runtime>(app: AppHandle<R>, url: String, x: f64, 
         .initialization_script(SCRIPT_INIT)
         .on_navigation(move |u| naviguer(&a1, u))
         .on_new_window(move |u, _| {
-            if web(u.as_str()).is_ok() { let _ = a2.emit_to("principale", "grio://sources-fenetre", u.to_string()); }
+            if let Some(d) = domaine_en_pause(&u) { signaler_pause(&a2, d, &u); }
+            else if web(u.as_str()).is_ok() { let _ = a2.emit_to("principale", "grio://sources-fenetre", u.to_string()); }
             NewWindowResponse::Deny
         })
         .on_download(move |_, ev| {
@@ -303,6 +340,27 @@ pub fn sources_garder<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     v.eval(script_lecture(&jeton)).map_err(|e| e.to_string())
 }
 
+/// Début (minutes > 0) ou fin (0) d'un focus : la liste est revalidée ici, la fin lève tout.
+#[tauri::command]
+pub fn sources_pause(domaines: Vec<String>, minutes: u32) -> Result<(), String> {
+    let mut p = PAUSE.lock().unwrap_or_else(|e| e.into_inner());
+    p.exceptions.clear();
+    if minutes == 0 || domaines.is_empty() { p.domaines.clear(); p.jusqua = None; return Ok(()); }
+    p.domaines = domaines.into_iter().map(|d| d.trim().to_ascii_lowercase()).filter(|d| domaine_valide(d)).take(50).collect();
+    p.jusqua = Some(Instant::now() + Duration::from_secs(u64::from(minutes.min(240)) * 60));
+    Ok(())
+}
+
+/// « Ouvrir quand même » : 5 minutes pour ce domaine, en mémoire.
+#[tauri::command]
+pub fn sources_exception(domaine: String) -> Result<(), String> {
+    let mut p = PAUSE.lock().unwrap_or_else(|e| e.into_inner());
+    if !p.domaines.contains(&domaine) { return Err("Ce site n'est pas en pause.".into()); }
+    p.exceptions.retain(|(d, _)| *d != domaine);
+    p.exceptions.push((domaine, Instant::now() + Duration::from_secs(5 * 60)));
+    Ok(())
+}
+
 #[tauri::command]
 pub fn sources_fermer<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     if let Some(v) = app.get_webview(LIBELLE) { v.close().map_err(|e| e.to_string())?; }
@@ -349,6 +407,20 @@ mod tests {
         assert_eq!(b.len(), 2);
         assert_eq!(b[0].x, "ab");
         assert_eq!(b[1].t, "li");
+    }
+    #[test]
+    fn pause_focus() {
+        sources_pause(vec!["youtube.com".into(), "Pas Valide".into(), "x.com".into()], 25).unwrap();
+        let u = |s: &str| Url::parse(s).unwrap();
+        assert_eq!(domaine_en_pause(&u("https://www.youtube.com/watch")).as_deref(), Some("youtube.com"));
+        assert_eq!(domaine_en_pause(&u("https://m.youtube.com/")).as_deref(), Some("youtube.com"));
+        assert_eq!(domaine_en_pause(&u("https://youtube.com.exemple.fr/")), None);
+        assert_eq!(domaine_en_pause(&u("https://notx.com/")), None);
+        sources_exception("youtube.com".into()).unwrap();
+        assert_eq!(domaine_en_pause(&u("https://youtube.com/")), None);
+        assert_eq!(domaine_en_pause(&u("https://x.com/")).as_deref(), Some("x.com"));
+        sources_pause(vec![], 0).unwrap();
+        assert_eq!(domaine_en_pause(&u("https://x.com/")), None);
     }
     #[test]
     fn bornes() {

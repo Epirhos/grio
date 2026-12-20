@@ -65,7 +65,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | S1 | J'ouvre un site à côté de ma note | Côte à côte sur ordinateur et tablette ; feuille du bas sur téléphone | P0 — ordinateur fait en J20 |
 | S2 | Je capture un extrait avec sa source | Citation + titre, auteur, date, lien, retour au passage | P0 — ordinateur fait en J20 |
 | S3 | J'accède à mes sites en 2 touches | Lanceur Ctrl K : mots-clés, raccourcis de matière, URL, recherche dans mes notes d'abord | P0 — ordinateur fait en J20 |
-| S4 | Pendant une séance, mes sites de distraction sont en pause | Liste personnelle, contournable, seulement dans Grio | P1 |
+| S4 | Pendant une séance, mes sites de distraction sont en pause | Liste personnelle, contournable, seulement dans Grio | P1 — fait en J33 (dans Sources, ordinateur) |
 | S5 | Je lis une page en mode lecture et la garde hors ligne | Rendu propre + copie Markdown dans le coffre | P1 — fait en J32 (ordinateur ; Android plus tard) |
 
 ## Planning répétable et activités (voir [planning-et-activites.md](../02-design/planning-et-activites.md))
