@@ -35,7 +35,13 @@ export function morceaux(texte: string): Array<{ texte: string } | { latex: stri
   return res;
 }
 
+/** Surlignages `==…==` rendus en `<mark>` (J27) : le passage clé reste visible à la révision. */
+function Marques({ texte }: { texte: string }) {
+  if (!texte.includes("==")) return <>{texte}</>;
+  return <>{texte.split(/==([^=\n]+?)==/).map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : t))}</>;
+}
+
 export const TexteFormules = memo(function TexteFormules({ texte }: { texte: string }) {
-  if (!texte.includes("$")) return <>{texte}</>;
-  return <>{morceaux(texte).map((m, i) => ("texte" in m ? <span key={i}>{m.texte}</span> : <Formule key={i} latex={m.latex} bloc={m.bloc} />))}</>;
+  if (!texte.includes("$")) return <Marques texte={texte} />;
+  return <>{morceaux(texte).map((m, i) => ("texte" in m ? <Marques key={i} texte={m.texte} /> : <Formule key={i} latex={m.latex} bloc={m.bloc} />))}</>;
 });

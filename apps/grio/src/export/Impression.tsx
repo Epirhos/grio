@@ -13,6 +13,7 @@ import { titreDeNote } from "@grio/core";
 import { extensionsFormules } from "../formules/extension";
 import { CodeEtEncre } from "../encre/extension";
 import { ImagePiece } from "../pieces/extension";
+import { Highlight } from "@tiptap/extension-highlight";
 import { LienNote } from "../composants/LienNote";
 import type { NoteBrouillon } from "../etat/types";
 import { jourLong } from "../donnees/temps";
@@ -46,6 +47,7 @@ function NoteImprimee({ note, toutes, options }: { note: NoteBrouillon; toutes: 
       StarterKit.configure({ link: { openOnClick: false }, codeBlock: false }),
       CodeEtEncre,
       ImagePiece,
+      Highlight,
       ...extensionsFormules(() => {}),
       Markdown,
       LienNote.configure({

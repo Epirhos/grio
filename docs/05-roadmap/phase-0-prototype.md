@@ -34,6 +34,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J24 | Semaine type · **fait le 20 déc. 2026** (ADR 0021) : enregistrer la semaine (créneaux faits main), appliquer 1 à 16 semaines, une sur deux ou A/B, vacances sautées, sans doublon, annulable ; proposée dans la revue du dimanche | R3 | Une semaine remplie en un geste |
 | J25 | Occurrence ou série · **fait le 20 déc. 2026** (ADR 0022) : geste appliqué à cette fois, puis « Aussi les suivantes (n) » (message, barre de sélection, Alt S), scission de série, heure murale gardée, icône de série | R4 | Un changement d'horaire en cours d'année en un geste |
 | J26 | Photo du tableau · **fait le 20 déc. 2026** (ADR 0023) : photo ré-encodée sans EXIF/GPS dans `pieces/`, texte lu sur l'appareil (Windows.Media.Ocr, ML Kit Android), bloc « à vérifier », gestes annulables, export zip/PDF, corbeille 30 j | C5 | Le tableau devient une note, sans rien envoyer en ligne |
+| J27 | Surlignage → question · **fait le 20 déc. 2026** (ADR 0024) : surligneur `==…==` une teinte, bulle au tap « Je formule » / « Texte à trous » (refusé au-delà de 60 %), un Ctrl Z, « Voir la question », liste des surlignages sans question | P6 | Le geste le plus courant devient une carte de révision |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

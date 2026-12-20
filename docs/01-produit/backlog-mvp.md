@@ -55,7 +55,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | P3 | Je capture une pensée en 2 s depuis n'importe où | Raccourci global (ordinateur), partage et widget (mobile) — ordinateur fait en J19 | P0 |
 | P4 | Ma durée prévue tient compte de mon historique | Facteur personnel par type de tâche, affiché et modifiable | P1 |
 | P5 | Je réponds à 3 questions avant un cours | Proposées 2 min avant le créneau, réponses non notées | P1 |
-| P6 | Un surlignage peut devenir une question | Action « En faire une question » sur tout surlignage | P1 |
+| P6 | Un surlignage peut devenir une question | Action « En faire une question » sur tout surlignage | P1 — fait en J27 |
 | P7 | Mon bilan montre ce que je sais, pas le temps passé | Maîtrise par notion ; série souple (1 jour de grâce par semaine) | P1 |
 
 ## Sources (navigateur, voir [navigateur.md](../02-design/navigateur.md))

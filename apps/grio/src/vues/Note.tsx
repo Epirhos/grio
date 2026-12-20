@@ -3,7 +3,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, Camera, CircleHelp, Download, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { BookA, Camera, CircleHelp, Highlighter, Download, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
 import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
 import { EditeurFormule } from "../formules/EditeurFormule";
 import { ouvrirSources, sourcesDisponible } from "../sources/etat";
@@ -12,6 +12,8 @@ import { DialogueExport } from "../export/DialogueExport";
 import { blocVide, encoder, idTrait, questionsDe, titreDeNote, type Papier } from "@grio/core";
 import { CodeEtEncre, LANGUE_ENCRE } from "../encre/extension";
 import { ImagePiece } from "../pieces/extension";
+import { Highlight } from "@tiptap/extension-highlight";
+import { BulleSurlignage, ListeSurlignages, surlignageEn, type Surlignage } from "../surlignage/Surlignage";
 import { altPhoto, blocTexteReconnu, cheminPiece, enregistrerPiece, ErreurImage, ocrAuto, preparerImage, reconnaitreTexte } from "../pieces/pieces";
 import { annoncer } from "../composants/Annonce";
 import { closeHistory } from "@tiptap/pm/history";
@@ -42,6 +44,8 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
   const lexique = useLexique();
   const [liaison, setLiaison] = useState<Liaison | null>(null);
   const [bulle, setBulle] = useState<Bulle | null>(null);
+  const [surligne, setSurligne] = useState<Surlignage | null>(null);
+  const [version, setVersion] = useState(0);
   // Les options du nœud lisent toujours l'état le plus récent.
   const courant = useRef({ index, etat });
   courant.current = { index, etat };
@@ -101,6 +105,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
       StarterKit.configure({ link: { openOnClick: false, autolink: true }, codeBlock: false }),
       CodeEtEncre,
       ImagePiece,
+      Highlight.configure({ multicolor: false }),
       ...extensionsFormules((f) => ouvrirFormule.current(f)),
       Markdown,
       TermesLexique.configure({ cles: () => clesRef.current() }),
@@ -133,6 +138,14 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     // Nouvelle note : on écrit tout de suite, sans clic de plus.
     autofocus: texte ? false : "end",
     editorProps: {
+      // Clic ou tap dans un surlignage (sans sélection) : bulle « En faire une question ».
+      handleClick: (_vue, pos) => {
+        const ed2 = editeurRef.current;
+        if (!ed2 || !ed2.state.selection.empty) return false;
+        const s = surlignageEn(ed2, pos);
+        setSurligne(s && pos > s.de && pos < s.a ? s : null);
+        return false;
+      },
       attributes: { class: "editeur riche", "aria-label": "Contenu de la note" },
       // Coller une image (capture d'écran, photo) : elle devient une photo du coffre.
       handlePaste: (_vue, ev) => {
@@ -146,6 +159,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     onSelectionUpdate: ({ editor }) => setDansTableau(editor.isActive("table")),
     onUpdate: ({ editor }) => {
       changer(editor.getMarkdown());
+      setVersion((v) => v + 1);
       // Raccourci « [[ » : ouvre le choix de note à l'endroit du curseur.
       const { $from, empty } = editor.state.selection;
       if (!empty) return;
@@ -299,6 +313,9 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={question} title="Sélectionne la réponse puis « Question » : écris la question au-dessus">
           <CircleHelp className="ico" />Question
         </button>
+        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => editeur?.chain().focus().toggleHighlight().run()} aria-pressed={!!editeur?.isActive("highlight")} title="Surligner la sélection (Ctrl Maj H). Touche un surlignage pour en faire une question">
+          <Highlighter className="ico" />Surligner
+        </button>
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={ecrireALaMain} title="Ajouter un espace pour écrire ou dessiner au stylet (ou au doigt, à la souris)">
           <Signature className="ico" />Écrire à la main
         </button>
@@ -358,6 +375,8 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
             setFormule(null);
           }} />
       )}
+      {surligne && editeur && <BulleSurlignage ed={editeur} s={surligne} fermer={() => setSurligne(null)} />}
+      {editeur && <ListeSurlignages ed={editeur} version={version} />}
       {bulle && <BulleDefinition bulle={bulle} aller={aller} fermer={() => setBulle(null)} garder={(g) => { surBulle.current = g; if (!g) setBulle(null); }} />}
       {liaison && (
         <ChoixNote etiquette="Lier à une note" requete={liaison.requete} exclure={id}

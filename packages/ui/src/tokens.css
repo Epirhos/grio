@@ -21,6 +21,7 @@
   --on-accent: #ffffff;
   --success: #2f9a68;
   --warning: #c98a12;
+  --surligne: #f5e3a3; /* surligneur, une seule teinte (J27) */
   --error: #c8403c; /* erreurs système uniquement */
 
   --ink: #1b1b1a; /* encre par défaut */
@@ -45,6 +46,7 @@
 
   --accent: #6e93f2;
   --on-accent: #0f1a33;
+  --surligne: #5b4b1f;
   --success: #4cb787;
   --warning: #e0a53a;
   --error: #e0605b;

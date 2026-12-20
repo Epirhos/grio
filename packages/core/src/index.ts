@@ -28,3 +28,4 @@ export * from "./rappels.js";
 export * from "./export.js";
 export * from "./revue.js";
 export * from "./semaineType.js";
+export * from "./surlignage.js";
