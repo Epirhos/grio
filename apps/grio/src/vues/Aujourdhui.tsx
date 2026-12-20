@@ -16,6 +16,7 @@ import { nouvelId } from "../etat/magasin";
 import { CarteRevue, ouvrirRevue, useSemaineARevoir } from "../revue/Revue";
 import { BlocEchauffement } from "../echauffement/Echauffement";
 import { LigneSiAlors } from "../composants/SiAlors";
+import { Journee } from "../composants/Journee";
 
 export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => void }) {
   const apparence = useApparence();
@@ -116,16 +117,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
           </div>
         </section>
       ),
-    ensuite: ensuite.length > 0 && (
-        <section className="bloc">
-          <span className="etiquette">{nom("ensuite")}</span>
-          <div className="lignes">
-            {ensuite.map((c) => (
-              <div key={c.id} className="ligne"><Pastille espace={espace(c.espaceId)} />{c.titre}<span className="fin">{heureCourte(c.debut)} – {heureCourte(c.fin)}</span></div>
-            ))}
-          </div>
-        </section>
-      ),
+    ensuite: <Journee creneaux={ensuite} titre={nom("ensuite")} aller={aller} />,
   };
 
   return (

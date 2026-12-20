@@ -4,12 +4,12 @@ import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { etatVide } from "../donnees/demo";
 import { CreationEnLigne } from "./CreationEnLigne";
+import { ArbreEspaces } from "./ArbreEspaces";
 import { useState } from "react";
 import type { Aller, Route } from "../navigation";
 import { Marque, Pastille } from "./communs";
 import { estSombre } from "../etat/apparence";
 import { Trame } from "./Trame";
-import { IconeEspace } from "./icones";
 import { ouvrirGuide } from "../guide/Guide";
 import type { VueGuide } from "@grio/core";
 
@@ -51,13 +51,6 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
   const courant = rubrique(route);
   const espaceCourant = route.nom === "espace" ? route.id : null;
 
-  const lien = (e: (typeof actifs)[number]) => (
-    <button key={e.id} onClick={() => aller({ nom: "espace", id: e.id })} aria-current={espaceCourant === e.id ? "page" : undefined}>
-      <Pastille espace={e} />
-      <span className="nom-lien">{e.nom}</span>
-      <IconeEspace id={e.icone} />
-    </button>
-  );
 
   return (
     <div className="app">
@@ -78,12 +71,12 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
           <button onClick={() => aller({ nom: "classeur", onglet: "cours" })}>Cours</button>
           <button className="ajout-groupe" onClick={() => setCreation("cours")} aria-label="Nouveau cours"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>
         </div>
-        <nav className="nav">{matieres.map(lien)}{creation === "cours" && <CreationEnLigne genre="cours" fermer={() => setCreation(null)} />}</nav>
+        <nav className="nav"><ArbreEspaces espaces={matieres} route={route} aller={aller} />{creation === "cours" && <CreationEnLigne genre="cours" fermer={() => setCreation(null)} />}</nav>
         <div className="etiquette groupe">
           <button onClick={() => aller({ nom: "classeur", onglet: "activites" })}>Activités</button>
           <button className="ajout-groupe" onClick={() => setCreation("activite")} aria-label="Nouvelle activité"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>
         </div>
-        <nav className="nav">{activites.map(lien)}{creation === "activite" && <CreationEnLigne genre="activite" fermer={() => setCreation(null)} />}</nav>
+        <nav className="nav"><ArbreEspaces espaces={activites} route={route} aller={aller} />{creation === "activite" && <CreationEnLigne genre="activite" fermer={() => setCreation(null)} />}</nav>
         <div className="pied">
           <button className="btn discret" onClick={() => window.dispatchEvent(new Event("grio:reglages"))}><Settings className="ico" />Réglages</button>
           <button className="btn icone discret" onClick={() => envoyer({ type: "theme", theme: sombre ? "light" : "dark" })} aria-label={sombre ? "Thème clair" : "Thème sombre"}>

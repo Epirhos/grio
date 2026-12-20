@@ -9,7 +9,7 @@ import { couleurLibre } from "../etat/types";
 import { Pastille } from "./communs";
 import { annoncer } from "./Annonce";
 
-export function CreationEnLigne({ genre, fermer, className = "" }: { genre: "cours" | "activite"; fermer: () => void; className?: string }) {
+export function CreationEnLigne({ genre, fermer, className = "", parentId, couleurParent }: { genre: "cours" | "activite"; fermer: () => void; className?: string; parentId?: string; couleurParent?: string }) {
   const { etat, envoyer } = useEtat();
   const [nom, setNom] = useState("");
   const activite = genre === "activite";
@@ -18,15 +18,15 @@ export function CreationEnLigne({ genre, fermer, className = "" }: { genre: "cou
   const creer = () => {
     const n = nom.trim();
     if (!n) { fermer(); return; }
-    envoyer({ type: "creer_espace", espace: { id: nouvelId(), nom: n, type: activite ? "activite" : "matiere", couleur } });
+    envoyer({ type: "creer_espace", espace: { id: nouvelId(), nom: n, type: activite ? "activite" : "matiere", couleur: couleurParent ?? couleur, ...(parentId ? { parentId } : {}) } });
     annoncer(`${activite ? "Activité" : "Cours"} « ${n} » ${activite ? "créée" : "créé"}.`);
     setNom("");
   };
 
   return (
     <label className={`creation-en-ligne ${className}`}>
-      <Pastille espace={{ type: activite ? "activite" : "matiere", couleur }} />
-      <input autoFocus value={nom} onChange={(e) => setNom(e.target.value)} placeholder={activite ? "Nouvelle activité" : "Nouveau cours"}
+      <Pastille espace={{ type: activite ? "activite" : "matiere", couleur: couleurParent ?? couleur }} />
+      <input autoFocus value={nom} onChange={(e) => setNom(e.target.value)} placeholder={parentId ? "Nouvelle sous-activité" : activite ? "Nouvelle activité" : "Nouveau cours"}
         aria-label={activite ? "Nom de la nouvelle activité" : "Nom du nouveau cours"}
         onKeyDown={(e) => {
           if (e.key === "Enter") { e.preventDefault(); creer(); }

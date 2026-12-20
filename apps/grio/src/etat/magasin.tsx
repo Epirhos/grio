@@ -92,7 +92,8 @@ function reduire(etat: Etat, action: Action): Etat {
       // Seulement pour un espace vide (vérifié par l'interface) ; on nettoie aussi les vues.
       return {
         ...etat,
-        espaces: etat.espaces.filter((e) => e.id !== action.id),
+        // Ses sous-activités remontent au premier niveau (rien n'est perdu).
+        espaces: etat.espaces.filter((e) => e.id !== action.id).map((e) => (e.parentId === action.id ? (({ parentId: _p, ...r }) => r)(e) : e)),
         vues: etat.vues.map((v) => ({ ...v, espaceIds: v.espaceIds.filter((x) => x !== action.id) })),
       };
     case "creer_tache":

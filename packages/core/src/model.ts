@@ -218,6 +218,8 @@ export interface Espace {
   archive?: boolean;
   /** Activité qui suit des publications (J41). Désactiver masque tout sans rien effacer. */
   publications?: boolean;
+  /** Sous-activité (J47) : rattachée à une activité (un seul niveau), ex. Sport › Basket. */
+  parentId?: Id;
 }
 
 /**

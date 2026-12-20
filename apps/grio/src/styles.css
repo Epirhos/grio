@@ -1372,3 +1372,66 @@ html.fenetre-compagnon,html.fenetre-compagnon body,html.fenetre-compagnon #racin
 .champ-graphique{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-13);color:var(--text-2)}
 .champ-graphique input,.champ-graphique textarea{padding:8px 10px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--bg);color:var(--text);font:inherit;font-size:var(--fs-15);resize:vertical}
 .edition-graphique .btn{align-self:flex-start}
+
+/* Barre latérale en arbre (J47) */
+.arbre{display:flex;flex-direction:column;gap:1px}
+.ligne-branche{display:flex;align-items:center;gap:0}
+.nav .ouvrir-branche{width:22px;min-width:22px;height:32px;padding:0;justify-content:center;color:var(--text-3);border-radius:6px}
+.nav .ouvrir-branche .ico{width:14px;height:14px;transition:transform var(--dur)}
+.nav .ouvrir-branche[aria-expanded="true"] .ico{transform:rotate(90deg)}
+.nav .ouvrir-branche:disabled{opacity:0;cursor:default}
+.nav .lien-branche{flex:1;min-width:0;padding-left:4px}
+.badge-branche{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--hover);color:var(--text-3);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.enfants-branche{display:flex;flex-direction:column;gap:1px;margin:1px 0 4px 21px;padding-left:10px;border-left:1px solid var(--separator)}
+.nav .feuille{height:28px;font-size:var(--fs-13);font-weight:400;color:var(--text-2);gap:8px;position:relative}
+.nav .feuille::before{content:"";position:absolute;left:-10px;top:50%;width:8px;border-top:1px solid var(--separator)}
+.nav .feuille .ico{width:13px;height:13px;color:var(--text-3)}
+.nav .feuille[aria-current="page"]{background:var(--selected);color:var(--text)}
+.nav .ajout-feuille,.nav .tout-voir{color:var(--text-3)}
+.nav .tout-voir::before{display:none}
+.branche.niveau-1 .ligne-branche{position:relative}
+.branche.niveau-1 .ligne-branche::before{content:"";position:absolute;left:-10px;top:50%;width:8px;border-top:1px solid var(--separator)}
+.branche.niveau-1 .nav .lien-branche,.branche.niveau-1 .lien-branche{height:28px;font-size:var(--fs-13)}
+.creation-en-ligne.sous{margin-left:0}
+
+/* Ma journée (J47) */
+.entete-journee{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-2)}
+.tuiles-journee{display:flex;flex-direction:column;gap:var(--sp-2)}
+.tuile-creneau{border-radius:var(--r-card);background:var(--surface);border:1px solid var(--separator);overflow:hidden}
+.tete-tuile{display:flex;align-items:center;gap:var(--sp-3);width:100%;padding:var(--sp-3) var(--sp-4);text-align:left;color:var(--text);background:none;border:0;cursor:pointer;font:inherit}
+.tete-tuile:hover{background:var(--hover)}
+.heure-tuile{font-size:24px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;min-width:68px}
+.trait-tuile{width:3px;align-self:stretch;min-height:34px;border-radius:2px;background:var(--c,var(--text-3))}
+.quoi-tuile{display:flex;flex-direction:column;min-width:0;flex:1}
+.quoi-tuile b{font-weight:600;font-size:var(--fs-15);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cours-tuile{font-size:var(--fs-12);color:var(--text-3)}
+.chevron-tuile{color:var(--text-3);transition:transform var(--dur)}
+.tuile-creneau.depliee .chevron-tuile{transform:rotate(180deg)}
+.corps-tuile{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);padding:0 var(--sp-4) var(--sp-3) calc(var(--sp-4) + 68px + var(--sp-3) * 2 + 3px);font-size:var(--fs-13)}
+.corps-tuile .btn{margin-left:auto}
+.jours-suivants{display:flex;flex-direction:column;gap:2px;margin-top:var(--sp-3)}
+.jour-suivant{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-control);background:none;border:0;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.jour-suivant:hover{background:var(--hover)}
+.pastilles-jour{display:grid;grid-template-columns:repeat(2,10px);gap:3px;padding:6px;border-radius:10px;background:var(--surface);border:1px solid var(--separator)}
+.pastilles-jour i{width:10px;height:10px;border-radius:3px;background:var(--c,var(--text-3))}
+.nom-jour{display:flex;flex-direction:column}
+.nom-jour .t3{font-size:var(--fs-12)}
+@media (max-width:699px){.heure-tuile{font-size:20px;min-width:56px}.corps-tuile{padding-left:var(--sp-4)}}
+
+/* Carte des liens en cartes (J47) */
+.carte-liens path.arete{fill:none;stroke:var(--text-3);stroke-width:1.5;opacity:.7}
+.carte-liens path.arete.active{stroke:var(--accent);opacity:1;stroke-width:2}
+.carte-liens path.arete.estompe{opacity:.15}
+.carte-liens marker path{fill:var(--text-3)}
+.noeud.carte .fond-carte{fill:var(--surface-raised);stroke:var(--separator);stroke-width:1}
+.noeud.carte .lisere-carte{fill:var(--c,var(--text-3))}
+.noeud.carte .titre-carte{font-size:13px;font-weight:600;fill:var(--text)}
+.noeud.carte .sous-carte{font-size:11px;fill:var(--text-3)}
+.noeud.carte:hover .fond-carte,.noeud.carte:focus-visible .fond-carte{stroke:var(--c,var(--accent))}
+.noeud.carte.choisi .fond-carte{stroke:var(--accent);stroke-width:2}
+.noeud.carte.estompe{opacity:.35}
+.noeud.carte{cursor:pointer;outline:none}
+.legende-carte{display:flex;flex-wrap:wrap;gap:4px var(--sp-4);list-style:none;margin:var(--sp-2) 0;padding:0;font-size:var(--fs-12);color:var(--text-2)}
+.legende-carte li{display:flex;align-items:center;gap:6px}
+.bloc.journee{display:flex;flex-direction:column;align-items:stretch}
+.noeud.carte text{text-anchor:start}

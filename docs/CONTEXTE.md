@@ -78,6 +78,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `composants/ARanger.tsx` — Boîte « À ranger » : les notes prises sans cours.
 - `composants/Annonce.tsx` — (sans en-tête)
 - `composants/Apparence.tsx` — Réglages › Apparence (J14, ADR 0012).
+- `composants/ArbreEspaces.tsx` — Barre latérale en arbre (J47, ADR 0044).
 - `composants/AssistantIA.tsx` — Réglages « Assistant IA » (J10, ADR 0008).
 - `composants/Atelier.tsx` — Atelier « Chez moi » (J43, ADR 0040) : toute la personnalisation sur un écran, avec un aperçu en direct.
 - `composants/BulleDefinition.tsx` — Bulle du lexique : la définition d'un terme souligné, et d'où elle vient.
@@ -90,6 +91,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `composants/Focus.tsx` — Mode focus avec parking des idées (J12, X2).
 - `composants/ImportIcs.tsx` — Importer un emploi du temps (.ics).
 - `composants/Infobulles.tsx` — Infobulles (J46) : une seule bulle pour toute l'app, sur tout élément `data-tip`.
+- `composants/Journee.tsx` — « Ma journée » (J47, ADR 0044) : la suite du jour en tuiles lisibles d'un coup d'œil (grande heure, trait à la couleur du cours, cours en petit, ti…
 - `composants/LienNote.ts` — Lien vers une note dans l'éditeur (ADR 0006).
 - `composants/RangerDans.tsx` — « Ranger dans » : tous les cours et activités en une rangée, les plus probables d'abord (en cours → prochain → dernier → utilisé cette semaine : rè…
 - `composants/Reformuler.tsx` — « Reformule d'abord » (J12, M2) : rappel libre avant de relire.

@@ -171,7 +171,11 @@ function Carte({ garder, parId, aller, graphe }: { garder: (n: NoteBrouillon) =>
     );
   }
 
-  const L = 1000, H = 560;
+  // Peu de notes : des cartes lisibles ; beaucoup : des points (J47). Les cartes ont plus de hauteur.
+  const cartes = g.noeuds.length <= 40;
+  const L = 1000, H = cartes ? Math.max(460, Math.min(900, g.noeuds.length * 40)) : 560;
+  // Marges : une carte (152 × 42) ne sort jamais du cadre.
+  const X = (v: number) => (cartes ? 84 + v * (L - 168) : v * L), Y = (v: number) => (cartes ? 28 + v * (H - 56) : v * H);
   const voisins = new Set(choisi ? g.aretes.flatMap(([a, b]) => (a === choisi ? [b] : b === choisi ? [a] : [])) : []);
   const etatNoeud = (id: string) => !choisi ? "" : id === choisi ? " choisi" : voisins.has(id) ? " voisin" : " estompe";
   const note = choisi ? parId.get(choisi) : undefined;
@@ -197,10 +201,17 @@ function Carte({ garder, parId, aller, graphe }: { garder: (n: NoteBrouillon) =>
       )}
       <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={`Carte de ${g.noeuds.length} notes reliées par ${g.aretes.length} liens. La même information est listée dessous.`}
         onClick={() => setChoisi(null)}>
+        <defs><marker id="pointe-carte" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L9 5L0 9z" /></marker></defs>
         {g.aretes.map(([a, b]) => {
           const p = pos.get(a)!, r = pos.get(b)!;
           const actif = choisi && (a === choisi || b === choisi);
-          return <line key={`${a}-${b}`} x1={p.x * L} y1={p.y * H} x2={r.x * L} y2={r.y * H} className={`arete${actif ? " active" : choisi ? " estompe" : ""}`} />;
+          // Courbe douce : point de contrôle décalé perpendiculairement ; la flèche s'arrête au bord du nœud.
+          const x1 = X(p.x), y1 = Y(p.y), x2 = X(r.x), y2 = Y(r.y);
+          const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1;
+          const rayon = cartes ? Math.min(d / 2.2, Math.abs(dx) > Math.abs(dy) * 3.75 ? 76 : 22) : 12;
+          const ex = x2 - (dx / d) * rayon, ey = y2 - (dy / d) * rayon;
+          const cx = (x1 + ex) / 2 - (dy / d) * d * 0.12, cy = (y1 + ey) / 2 + (dx / d) * d * 0.12;
+          return <path key={`${a}-${b}`} d={`M${x1},${y1}Q${cx},${cy} ${ex},${ey}`} markerEnd="url(#pointe-carte)" className={`arete${actif ? " active" : choisi ? " estompe" : ""}`} />;
         })}
         {g.noeuds.map((id) => {
           const p = pos.get(id)!;
@@ -208,18 +219,38 @@ function Carte({ garder, parId, aller, graphe }: { garder: (n: NoteBrouillon) =>
           if (!n) return null;
           const titre = titreDeNote(n);
           const degre = deg.get(id) ?? 0;
+          const esp = espaceDe(id);
+          const commun = {
+            className: `noeud${cartes ? " carte" : ""}${etatNoeud(id)}`, style: varCouleur(esp?.couleur), transform: `translate(${X(p.x)} ${Y(p.y)})`,
+            tabIndex: 0, role: "button" as const, "aria-label": `${titre}, ${degre} lien${degre > 1 ? "s" : ""}`,
+            onClick: (e: React.MouseEvent) => { e.stopPropagation(); setChoisi(choisi === id ? null : id); },
+            onDoubleClick: () => aller({ nom: "note", id }),
+            onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter") aller({ nom: "note", id }); if (e.key === " ") { e.preventDefault(); setChoisi(id); } },
+          };
+          if (cartes) {
+            const t = titre.length > 20 ? `${titre.slice(0, 19)}…` : titre;
+            return (
+              <g key={id} {...commun}>
+                <rect x={-76} y={-21} width={152} height={42} rx={8} className="fond-carte" />
+                <rect x={-76} y={-21} width={4} height={42} rx={2} className="lisere-carte" />
+                <text x={-64} y={-3} className="titre-carte">{t}</text>
+                <text x={-64} y={13} className="sous-carte">{esp?.nom ?? "À ranger"} · {degre} lien{degre > 1 ? "s" : ""}</text>
+              </g>
+            );
+          }
           return (
-            <g key={id} className={`noeud${etatNoeud(id)}`} style={varCouleur(espaceDe(id)?.couleur)} transform={`translate(${p.x * L} ${p.y * H})`}
-              tabIndex={0} role="button" aria-label={`${titre}, ${degre} lien${degre > 1 ? "s" : ""}`}
-              onClick={(e) => { e.stopPropagation(); setChoisi(choisi === id ? null : id); }}
-              onDoubleClick={() => aller({ nom: "note", id })}
-              onKeyDown={(e) => { if (e.key === "Enter") aller({ nom: "note", id }); if (e.key === " ") { e.preventDefault(); setChoisi(id); } }}>
+            <g key={id} {...commun}>
               <circle r={7 + Math.min(6, degre * 1.5)} />
               <text y={-14 - Math.min(6, degre * 1.5)}>{titre.length > 22 ? `${titre.slice(0, 21)}…` : titre}</text>
             </g>
           );
         })}
       </svg>
+      {(() => {
+        const ids = [...new Set(g.noeuds.map((id) => parId.get(id)?.espaceId ?? ""))];
+        const es = ids.map((x) => etat.espaces.find((e) => e.id === x)).filter((e): e is NonNullable<typeof e> => !!e).slice(0, 8);
+        return es.length > 1 ? <ul className="legende-carte">{es.map((e) => <li key={e.id}><Pastille espace={e} />{e.nom}</li>)}</ul> : null;
+      })()}
       {note && (
         <div className="apercu-noeud">
           <span><Pastille espace={espaceDe(note.id)} /><b>{titreDeNote(note)}</b> · relié à {voisins.size} note{voisins.size > 1 ? "s" : ""}</span>
