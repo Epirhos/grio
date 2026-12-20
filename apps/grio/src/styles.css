@@ -913,3 +913,37 @@ input.puce:focus-visible,.fiche-tache input.puce:focus-visible,input.puce.filtre
 .proche-sens{display:block;font-size:var(--fs-12);margin-top:2px}
 .invite-sens{margin-top:var(--sp-3)}
 .invite-sens .lien{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer}
+/* Publications (J41) */
+.publications .ajout-publication{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)}
+.publications .ajout-publication input{flex:1;min-width:160px;border:1px solid var(--separator);border-radius:var(--r-control);padding:8px 10px;background:var(--bg);color:var(--text);font:inherit}
+.publications .ajout-publication input.compte{flex:0 1 180px}
+.tableau-publications{display:flex;flex-direction:column;gap:var(--sp-2)}
+.tableau-publications .ligne-etapes,.tableau-publications .rang{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2)}
+.tableau-publications .rang.avec-compte,.tableau-publications .ligne-etapes:has(.compte-entete){grid-template-columns:110px repeat(4,minmax(0,1fr))}
+.nom-compte{font-size:var(--fs-13);font-weight:600;padding-top:8px;overflow-wrap:anywhere}
+.colonne-etape{min-height:56px;border-radius:var(--r-control);background:var(--surface);padding:6px;display:flex;flex-direction:column;gap:6px}
+.colonne-etape.survol{outline:2px dashed var(--accent);outline-offset:-2px}
+.colonne-etape .etape-compacte{display:none}
+.carte-publication{display:flex;align-items:flex-start;background:var(--bg);border:1px solid var(--separator);border-left:3px solid var(--c);border-radius:var(--r-control);cursor:grab}
+.carte-publication .ouvrir{flex:1;text-align:left;background:none;border:0;padding:8px;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.carte-publication .titre{display:block;font-size:var(--fs-15);overflow-wrap:anywhere}
+.carte-publication .meta{display:block;font-size:var(--fs-12)}
+.carte-publication .suivante{align-self:center}
+.fiche-publication .titre-fiche{font-size:var(--fs-22);font-weight:600;border:0;background:none;color:var(--text);outline:none;box-shadow:inset 0 -1px 0 var(--separator)}
+.fiche-publication .titre-fiche:focus-visible{box-shadow:inset 0 -2px 0 var(--accent)}
+.fiche-publication .segments{display:grid;grid-template-columns:repeat(4,1fr);margin-top:0}
+.fiche-publication .segments>button{white-space:nowrap;padding:8px 4px}
+.fiche-publication .champ{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-13);color:var(--text-2)}
+.fiche-publication .champ input,.fiche-publication .champ select{border:1px solid var(--separator);border-radius:var(--r-control);padding:8px 10px;background:var(--bg);color:var(--text);font:inherit;font-size:var(--fs-15)}
+.fiche-publication .actions-fiche{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
+.fiche-publication .actions-fiche .droite{margin-left:auto}
+.reperes-publication{display:flex;flex-direction:column;gap:2px;margin-top:4px;width:100%}
+.repere-publication{display:block;width:100%;text-align:left;font-size:var(--fs-12);background:none;border:1px solid var(--c);border-radius:999px;padding:1px 8px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.repere-publication.publiee{background:color-mix(in srgb,var(--c) 14%,var(--bg))}
+@media (max-width:720px){
+  .tableau-publications .ligne-etapes{display:none}
+  .tableau-publications .rang,.tableau-publications .rang.avec-compte{display:flex;flex-direction:column}
+  .colonne-etape{background:none;padding:0;min-height:0}
+  .colonne-etape:not(:has(.carte-publication)){display:none}
+  .colonne-etape .etape-compacte{display:block;margin-top:var(--sp-2)}
+}

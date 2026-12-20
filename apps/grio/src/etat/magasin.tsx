@@ -50,6 +50,13 @@ function reduire(etat: Etat, action: Action): Etat {
       return { ...etat, sites: [...(etat.sites ?? []).filter((s) => s.id !== action.site.id), action.site] };
     case "retirer_site":
       return { ...etat, sites: (etat.sites ?? []).filter((s) => s.id !== action.id) };
+    case "publication_maj": {
+      const liste = etat.publications ?? [];
+      const existe = liste.some((p) => p.id === action.publication.id);
+      return { ...etat, publications: existe ? liste.map((p) => (p.id === action.publication.id ? action.publication : p)) : [...liste, action.publication] };
+    }
+    case "publication_supprimer":
+      return { ...etat, publications: (etat.publications ?? []).filter((p) => p.id !== action.id) };
     case "ecriture_ajouter":
       return { ...etat, ecritures: [...(etat.ecritures ?? []), action.seance] };
     case "regler_agenda":

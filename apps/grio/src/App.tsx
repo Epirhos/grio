@@ -126,7 +126,7 @@ export function App() {
   switch (route.nom) {
     case "aujourdhui": contenu = etat.espaces.length ? <Aujourdhui aller={aller} ajouter={() => setSaisie(true)} /> : <PremiersPas />; break;
     case "classeur": contenu = etat.espaces.length ? <Classeur onglet={route.onglet} aller={aller} /> : <PremiersPas />; break;
-    case "planning": contenu = <Planning />; break;
+    case "planning": contenu = <Planning aller={aller} />; break;
     case "reviser": contenu = <Reviser aller={aller} />; break;
     case "espace": contenu = <VueEspace id={route.id} aller={aller} nouvelleNote={nouvelleNote} />; break;
     case "taches": contenu = <Taches ajouter={() => setSaisie(true)} />; break;

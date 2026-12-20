@@ -38,3 +38,4 @@ export * from "./partage.js";
 export * from "./mots.js";
 export * from "./budget.js";
 export * from "./sens.js";
+export * from "./publications.js";

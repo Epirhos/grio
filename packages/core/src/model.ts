@@ -193,7 +193,7 @@ export interface AccesIA {
 export type TypeEspace = "matiere" | "activite";
 
 /** Ce que Grio sait mesurer à partir du Planning : nombre de créneaux ou temps passé. */
-export type UniteObjectif = "seances" | "minutes" | "mots";
+export type UniteObjectif = "seances" | "minutes" | "mots" | "publications";
 
 /** Séance d'écriture (J38) : mots ajoutés pendant un focus, sans aucun extrait de texte. */
 export interface SeanceEcriture { id: Id; espaceId: Id; date: IsoDateTime; mots: number; hlc?: string; sync?: string }
@@ -216,6 +216,8 @@ export interface Espace {
   objectif?: ObjectifHebdo;
   /** Archivé = masqué sans perdre l'historique (fin de saison, pause). */
   archive?: boolean;
+  /** Activité qui suit des publications (J41). Désactiver masque tout sans rien effacer. */
+  publications?: boolean;
 }
 
 /**
@@ -231,20 +233,7 @@ export interface Vue {
   inclureSansEspace?: boolean;
 }
 
-export type EtatPublication = "idee" | "brouillon" | "pret" | "programme" | "publie";
-
-/** Contenu prévu pour un compte de réseau social (espace « reseau_social »). */
-export interface Publication {
-  id: Id;
-  espaceId: Id;
-  titre: string;
-  /** Ex. « Instagram », « TikTok », « YouTube ». Texte libre. */
-  plateforme: string;
-  format?: string;
-  etat: EtatPublication;
-  datePrevue?: IsoDateTime;
-  noteId?: Id;
-}
+/* Publications : voir publications.ts (J41). */
 
 /* ---------- Semaine type ---------- */
 

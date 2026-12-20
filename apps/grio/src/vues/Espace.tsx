@@ -1,5 +1,6 @@
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
+import { SectionPublications } from "../publications/Publications";
 import { dateLocaleDe, heureCourte, jourAbrege, joursDeLaSemaine, lundiCourant } from "../donnees/temps";
 import type { Aller } from "../navigation";
 import { avancementHebdo } from "./Classeur";
@@ -19,7 +20,7 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
     .filter((c) => c.espaceId === id && jours.has(dateLocaleDe(c.debut)))
     .sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
   const notes = etat.notes.filter((n) => n.espaceId === id);
-  const a = avancementHebdo(e, etat.creneaux, etat.ecritures ?? []);
+  const a = avancementHebdo(e, etat.creneaux, etat.ecritures ?? [], etat.publications ?? []);
   const activite = estActivite(e);
 
   return (
@@ -32,6 +33,8 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
       <ObjectifPhrase e={e} fait={a?.fait ?? null} cours={!activite} />
 
       {!activite && <CeQueJeSais espaceId={id} aller={aller} ouvert reviser={(l) => { seanceDemandee.cartes = l.map((c) => c.id); aller({ nom: "reviser" }); }} />}
+
+      {activite && e.publications && <SectionPublications e={e} aller={aller} />}
 
       <section className="bloc">
         <span className="etiquette">Cette semaine</span>

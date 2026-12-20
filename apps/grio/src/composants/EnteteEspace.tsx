@@ -77,6 +77,13 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
           {menu && (
             <div className="flottant menu" role="menu">
               <button role="menuitem" onClick={() => { setExport(true); setMenu(false); }}>Exporter le cours…</button>
+              {activite && <button role="menuitem" onClick={() => {
+                // Désactiver ne supprime rien : les publications reviennent si on réactive.
+                const { publications: _p, objectif, ...reste } = e;
+                const garde: Espace = objectif && objectif.unite !== "publications" ? { ...reste, objectif } : reste;
+                envoyer(e.publications ? { type: "remplacer_espace", espace: garde } : { type: "maj_espace", id: e.id, modif: { publications: true } });
+                setMenu(false);
+              }}>{e.publications ? "Ne plus suivre de publications" : "Suivre des publications"}</button>}
               <button role="menuitem" onClick={() => { envoyer({ type: "maj_espace", id: e.id, modif: { type: activite ? "matiere" : "activite" } }); setMenu(false); }}>
                 {activite ? "Passer en cours" : "Passer en activité"}
               </button>
@@ -109,30 +116,33 @@ export function ObjectifPhrase({ e, fait, cours = false }: { e: Espace; fait: nu
   const o = e.objectif;
   const heures = o?.unite === "minutes";
   const mots = o?.unite === "mots";
+  const pubs = o?.unite === "publications";
   const valeur = o ? (heures ? o.valeur / 60 : o.valeur) : 0;
 
-  const fixer = (v: number, unite: "seances" | "minutes" | "mots") => {
+  const fixer = (v: number, unite: "seances" | "minutes" | "mots" | "publications") => {
     if (!(v > 0)) return;
     const valeurStockee = unite === "minutes" ? Math.round(v * 60) : Math.round(v);
     envoyer({ type: "maj_espace", id: e.id, modif: { objectif: { unite, valeur: valeurStockee } } });
   };
-  const uniteActuelle = mots ? "mots" : heures ? "minutes" : "seances";
+  const uniteActuelle = pubs ? "publications" : mots ? "mots" : heures ? "minutes" : "seances";
 
   if (!o && !ouvert) {
     // Pour un cours (mémoire, dissertation), seul l'objectif en mots a du sens.
     return <button className="btn discret objectif-ajout" onClick={() => { setOuvert(true); if (cours) fixer(2000, "mots"); else fixer(3, "seances"); }}>{cours ? "Fixer un objectif d'écriture par semaine" : "Fixer un objectif par semaine"}</button>;
   }
   if (!o) return null;
-  const progres = fait === null ? "" : mots ? `${fait.toLocaleString("fr-FR")} sur ${valeur.toLocaleString("fr-FR")} écrits en focus cette semaine` : heures ? `${String(Math.round((fait / 60) * 10) / 10).replace(".", ",")} h sur ${String(valeur).replace(".", ",")} h cette semaine` : `${fait} sur ${valeur} cette semaine`;
+  const progres = fait === null ? "" : pubs ? `${fait} sur ${valeur} publiée${valeur > 1 ? "s" : ""} cette semaine` : mots ? `${fait.toLocaleString("fr-FR")} sur ${valeur.toLocaleString("fr-FR")} écrits en focus cette semaine` : heures ? `${String(Math.round((fait / 60) * 10) / 10).replace(".", ",")} h sur ${String(valeur).replace(".", ",")} h cette semaine` : `${fait} sur ${valeur} cette semaine`;
   return (
     <div className="objectif-phrase">
-      <span>{mots ? "Je veux écrire" : heures ? "Je veux y passer" : "Je veux en faire"}</span>
+      <span>{pubs ? "Je veux publier" : mots ? "Je veux écrire" : heures ? "Je veux y passer" : "Je veux en faire"}</span>
       <input type="number" min={mots ? 100 : heures ? 0.5 : 1} step={mots ? 100 : heures ? 0.5 : 1} inputMode="decimal" value={valeur} aria-label="Valeur de l'objectif"
         onChange={(ev) => fixer(Number(ev.target.value), uniteActuelle)} />
       <span className="choix" role="group" aria-label="Unité">
         {!cours && <button type="button" aria-pressed={uniteActuelle === "seances"} onClick={() => fixer(3, "seances")}>fois</button>}
         {!cours && <button type="button" aria-pressed={heures} onClick={() => fixer(2, "minutes")}>heures</button>}
         <button type="button" aria-pressed={mots} onClick={() => fixer(mots ? valeur : 2000, "mots")}>mots</button>
+        {/* Jamais proposé par défaut : seulement si l'activité suit des publications. */}
+        {!cours && e.publications && <button type="button" aria-pressed={pubs} onClick={() => fixer(pubs ? valeur : 1, "publications")}>publications</button>}
       </span>
       <span>par semaine.</span>
       {progres && <span className="t3">{progres}</span>}

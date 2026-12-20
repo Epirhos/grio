@@ -6,6 +6,7 @@
  */
 import { agendaValide } from "./agendas.js";
 import { ecritureValide } from "./mots.js";
+import { publicationValide } from "./publications.js";
 import { modeleValide } from "./semaineType.js";
 import { siteValide } from "./sources.js";
 import { identiteValide } from "./apparence.js";
@@ -97,6 +98,7 @@ export function valider(x: unknown): Replique {
         if (!ID_FICHIER.test(o.id as string) || typeof o.texte !== "string" || o.texte.length > 5 * 1024 * 1024 || typeof o.titre !== "string") throw new ErreurTransfert("contenu", "Archive abîmée (note invalide).");
       }
       if (col === "modeles" && !modeleValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (semaine type invalide).");
+      if (col === "publications" && !publicationValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (publication invalide).");
       if (col === "ecritures" && !ecritureValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (séance d'écriture invalide).");
       if (col === "agendas" && !agendaValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (agenda invalide).");
       if (col === "sites" && !siteValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (site invalide).");

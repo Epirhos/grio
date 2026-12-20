@@ -42,8 +42,8 @@ export function useBilan(lundi: string): BilanSemaine {
   const { etat } = useEtat();
   return useMemo(() => bilanSemaine({
     lundi, maintenant: new Date().toISOString(), taches: etat.taches, creneaux: etat.creneaux, espaces: etat.espaces,
-    notes: etat.notes, revisions: (etat.journal ?? []).map((e) => e.date), jourLocal: dateLocaleDe, nouvelId, decalage: decalageLocal, ecritures: etat.ecritures ?? [],
-  }), [lundi, etat.taches, etat.creneaux, etat.espaces, etat.notes, etat.journal, etat.ecritures]);
+    notes: etat.notes, revisions: (etat.journal ?? []).map((e) => e.date), jourLocal: dateLocaleDe, nouvelId, decalage: decalageLocal, ecritures: etat.ecritures ?? [], publications: etat.publications ?? [],
+  }), [lundi, etat.taches, etat.creneaux, etat.espaces, etat.notes, etat.journal, etat.ecritures, etat.publications]);
 }
 
 /** Carte calme en tête d'Aujourd'hui. */
@@ -142,11 +142,17 @@ export function Revue({ lundi, fermer, aller }: { lundi: string; fermer: () => v
     annoncer("Revue terminée. Bonne semaine !");
   };
 
+  // Publications (J41) : une ligne seulement s'il y a eu des publications, jamais de reproche sinon.
+  const suivis = new Set(etat.espaces.filter((e) => e.publications).map((e) => e.id));
+  const dansSemaine = (iso: string) => { const j = dateLocaleDe(iso); return j >= lundi && j < suivant; };
+  const pubsSuivies = (etat.publications ?? []).filter((p) => suivis.has(p.espaceId));
+  const publiees = pubsSuivies.filter((p) => p.etape === "publiee" && p.publieeLe && dansSemaine(p.publieeLe)).length;
+  const pretes = pubsSuivies.filter((p) => p.etape === "prete").length;
   const sections: Record<Section, ReactElement> = {
     fait: (
       <section className="section-revue" aria-labelledby="rv-fait">
         <h3 id="rv-fait">Fait cette semaine</h3>
-        {b.faites.length + b.revisions + b.notes === 0 && !b.objectifs.some((o) => o.fait > 0)
+        {b.faites.length + b.revisions + b.notes + publiees === 0 && !b.objectifs.some((o) => o.fait > 0)
           ? <p className="t3">Une semaine calme. Ça arrive, et c'est très bien de faire le point quand même.</p>
           : (
             <>
@@ -154,6 +160,7 @@ export function Revue({ lundi, fermer, aller }: { lundi: string; fermer: () => v
                 {b.faites.length > 0 && <span><b>{b.faites.length}</b> tâche{b.faites.length > 1 ? "s" : ""} terminée{b.faites.length > 1 ? "s" : ""}</span>}
                 {b.revisions > 0 && <span><b>{b.revisions}</b> carte{b.revisions > 1 ? "s" : ""} révisée{b.revisions > 1 ? "s" : ""}</span>}
                 {b.notes > 0 && <span><b>{b.notes}</b> note{b.notes > 1 ? "s" : ""} écrite{b.notes > 1 ? "s" : ""}</span>}
+                {publiees > 0 && <span><b>{publiees}</b> publiée{publiees > 1 ? "s" : ""}{pretes > 0 ? `, ${pretes} prête${pretes > 1 ? "s" : ""} pour la suite` : ""}</span>}
               </p>
               {b.faites.length > 0 && <ul className="liste-faites">{b.faites.slice(0, 8).map((t) => <li key={t.id}><Check className="ico" />{t.titre}</li>)}</ul>}
             </>
@@ -161,7 +168,7 @@ export function Revue({ lundi, fermer, aller }: { lundi: string; fermer: () => v
         {b.objectifs.length > 0 && (
           <div className="objectifs-revue">
             {b.objectifs.map((o) => {
-              const libelle = o.unite === "minutes" ? `${heures(o.fait)} sur ${heures(o.objectif)}` : o.unite === "mots" ? `${o.fait.toLocaleString("fr-FR")} mots sur ${o.objectif.toLocaleString("fr-FR")}` : `${o.fait} sur ${o.objectif}`;
+              const libelle = o.unite === "minutes" ? `${heures(o.fait)} sur ${heures(o.objectif)}` : o.unite === "mots" ? `${o.fait.toLocaleString("fr-FR")} mots sur ${o.objectif.toLocaleString("fr-FR")}` : o.unite === "publications" ? `${o.fait} publiée${o.fait > 1 ? "s" : ""} sur ${o.objectif}` : `${o.fait} sur ${o.objectif}`;
               return (
                 <div key={o.espace.id} className="objectif-ligne">
                   <span><Pastille espace={o.espace} />{o.espace.nom}</span>

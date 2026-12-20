@@ -1,5 +1,7 @@
 import { useBesoin } from "../durees/durees";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ReperesDuJour } from "../publications/Publications";
+import type { Aller } from "../navigation";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, LayoutTemplate, Repeat, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
   ajouterJours, appliquer as appliquerChangement, changement, etendreAuxSuivantes, suivantesDeSerie, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
@@ -30,7 +32,7 @@ type Faire = (ch: Changement, texte?: string, repeter?: string[]) => void;
 interface Paire { avant: Creneau; apres: Creneau | null }
 const heureMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const minHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-export function Planning() {
+export function Planning({ aller }: { aller: Aller }) {
   const { etat, envoyer } = useEtat();
   const [lundi, setLundi] = useState(lundiCourant());
   const [vueId, setVueId] = useState<string | null>(null);
@@ -352,7 +354,8 @@ export function Planning() {
             {jourAbrege(j)}<b>{numeroDuJour(j)}</b>
           </button>
         ) : (
-          <div key={j} className={`jour${j === dateLocale() ? " aujourdhui" : ""}`}>{jourAbrege(j)}<b>{numeroDuJour(j)}</b></div>
+          <div key={j} className={`jour${j === dateLocale() ? " aujourdhui" : ""}`}>{jourAbrege(j)}<b>{numeroDuJour(j)}</b>
+            <ReperesDuJour jour={j} aller={aller} espacesVisibles={(id) => (!vue || vue.espaceIds.includes(id))} /></div>
         ))}
         <div className="heures" style={{ height: (FIN - DEBUT) * PX_HEURE }}>
           {Array.from({ length: (FIN - DEBUT) / 2 + 1 }, (_, i) => DEBUT + 1 + i * 2).filter((h) => h < FIN).map((h) => (
