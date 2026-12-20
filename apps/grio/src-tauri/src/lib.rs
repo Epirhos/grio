@@ -10,11 +10,15 @@ mod ia;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // Fichiers : seulement celui que l'élève choisit dans la boîte de dialogue (archive .grio, ADR 0009).
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .invoke_handler(tauri::generate_handler![
             coffre::charger_coffre,
             coffre::enregistrer_etat,
             coffre::enregistrer_note,
             coffre::supprimer_note,
+            coffre::sauvegarder_coffre,
             ia::journal_ia,
             ia::effacer_journal_ia,
             ia::infos_mcp

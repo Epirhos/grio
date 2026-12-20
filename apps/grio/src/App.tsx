@@ -59,8 +59,23 @@ export function App() {
       if (quittee && noteVide(quittee)) envoyer({ type: "supprimer_note", id: quittee.id });
     }
     setRoute(r);
+    // Historique du navigateur = bouton Retour d'Android (et de la souris) : il revient dans Grio.
+    if (JSON.stringify(r) !== JSON.stringify(route)) history.pushState({ route: r }, "");
     document.querySelector(".principal-zone")?.scrollTo(0, 0);
   };
+  const routeRef = useRef(route);
+  routeRef.current = route;
+  useEffect(() => {
+    history.replaceState({ route: routeRef.current }, "");
+    const retour = (e: PopStateEvent) => {
+      const r = (e.state as { route?: Route } | null)?.route;
+      // Un panneau ouvert se ferme d'abord.
+      setFicheId(null); setReglages(false);
+      if (r) setRoute(r);
+    };
+    window.addEventListener("popstate", retour);
+    return () => window.removeEventListener("popstate", retour);
+  }, []);
 
   /**
    * Nouvelle note, en 1 clic. Rangement :

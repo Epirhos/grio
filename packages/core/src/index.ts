@@ -12,3 +12,6 @@ export * from "./liens.js";
 export * from "./taches.js";
 export * from "./fsrs.js";
 export * from "./cartes.js";
+export * from "./horloge.js";
+export * from "./fusion.js";
+export * from "./transfert.js";

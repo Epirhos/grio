@@ -6,10 +6,12 @@ import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { PREFERENCES_PAR_DEFAUT, type Preferences } from "../etat/types";
 import { AssistantIA } from "./AssistantIA";
+import { Transfert } from "./Transfert";
 
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const ordre = [1, 2, 3, 4, 5, 6, 0];
 const versHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const versMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 
 export function Reglages({ fermer }: { fermer: () => void }) {
@@ -58,8 +60,14 @@ export function Reglages({ fermer }: { fermer: () => void }) {
           <button aria-pressed={etat.theme === "dark"} onClick={() => envoyer({ type: "theme", theme: "dark" })}>Sombre</button>
         </div>
 
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Assistant IA</span>
-        <AssistantIA />
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Transférer entre appareils</span>
+        <Transfert />
+
+        {/* Pas de serveur MCP sur téléphone ni tablette (ADR 0001, 0008). */}
+        {!mobile && <>
+          <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Assistant IA</span>
+          <AssistantIA />
+        </>}
       </div>
     </div>
   );

@@ -4,5 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Modèle de données et règles métier de Grio, sans dépendance d'interface.",
-  "exports": { ".": "./src/index.ts" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.5.0",
+    "@noble/hashes": "^2.5.1"
+  }
 }

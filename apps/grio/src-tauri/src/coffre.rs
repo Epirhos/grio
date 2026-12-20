@@ -111,6 +111,36 @@ pub fn supprimer_note_dans(dossier: &Path, id: &str) -> Result<(), String> {
     }
 }
 
+/// Avant un import (ADR 0009) : copie de `grio.json` et des notes dans
+/// `sauvegardes/<horodatage>/`, à côté du coffre. On garde les 5 dernières.
+pub fn sauvegarder_dans(dossier: &Path, horodatage: &str) -> Result<PathBuf, String> {
+    let racine = dossier.parent().ok_or("coffre sans parent")?.join("sauvegardes");
+    let cible = racine.join(horodatage);
+    fs::create_dir_all(cible.join(DOSSIER_NOTES)).map_err(|e| e.to_string())?;
+    let etat = dossier.join(FICHIER_ETAT);
+    if etat.is_file() {
+        fs::copy(&etat, cible.join(FICHIER_ETAT)).map_err(|e| e.to_string())?;
+    }
+    if let Ok(entrees) = fs::read_dir(dossier.join(DOSSIER_NOTES)) {
+        for e in entrees.flatten() {
+            let nom = e.file_name().to_string_lossy().into_owned();
+            let ok = e.file_type().map(|t| t.is_file()).unwrap_or(false)
+                && nom.strip_suffix(".md").map(id_valide).unwrap_or(false);
+            if ok {
+                fs::copy(e.path(), cible.join(DOSSIER_NOTES).join(&nom)).map_err(|e| e.to_string())?;
+            }
+        }
+    }
+    let mut anciennes: Vec<_> = fs::read_dir(&racine).map_err(|e| e.to_string())?.flatten()
+        .filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false))
+        .map(|e| e.path()).collect();
+    anciennes.sort();
+    while anciennes.len() > 5 {
+        let _ = fs::remove_dir_all(anciennes.remove(0));
+    }
+    Ok(cible)
+}
+
 /* ---------- Commandes exposées à l'interface ---------- */
 
 fn dossier_coffre<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
@@ -130,6 +160,12 @@ pub async fn enregistrer_etat<R: Runtime>(app: AppHandle<R>, json: String) -> Re
 #[tauri::command]
 pub async fn enregistrer_note<R: Runtime>(app: AppHandle<R>, id: String, contenu: String) -> Result<(), String> {
     enregistrer_note_dans(&dossier_coffre(&app)?, &id, &contenu)
+}
+
+#[tauri::command]
+pub async fn sauvegarder_coffre<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    let maintenant = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis();
+    sauvegarder_dans(&dossier_coffre(&app)?, &format!("{maintenant:015}")).map(|_| ())
 }
 
 #[tauri::command]
@@ -170,6 +206,20 @@ mod tests {
         supprimer_note_dans(&d, "n1").unwrap(); // idempotent
         assert!(charger(&d).unwrap().notes.is_empty());
         let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn sauvegarde_garde_les_5_dernieres() {
+        let d = dossier_temporaire("sauvegarde").join("coffre");
+        enregistrer_etat_dans(&d, r#"{"version":1}"#).unwrap();
+        enregistrer_note_dans(&d, "n1", "x").unwrap();
+        for i in 0..7 {
+            let c = sauvegarder_dans(&d, &format!("{i:03}")).unwrap();
+            assert!(c.join("grio.json").is_file() && c.join("notes").join("n1.md").is_file());
+        }
+        let n = fs::read_dir(d.parent().unwrap().join("sauvegardes")).unwrap().count();
+        assert_eq!(n, 5);
+        let _ = fs::remove_dir_all(d.parent().unwrap());
     }
 
     #[test]

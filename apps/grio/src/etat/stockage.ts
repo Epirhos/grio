@@ -5,7 +5,7 @@
  * L'interface ne voit qu'une seule API ; aucune donnée ne quitte l'appareil.
  */
 import { invoke } from "@tauri-apps/api/core";
-import { fichierVersNote, noteVersFichier, noteVide } from "@grio/core";
+import { fichierVersNote, horlogeNeuve, noteVersFichier, noteVide, versionnerTout } from "@grio/core";
 import type { Espace } from "@grio/core";
 import type { Etat, NoteBrouillon } from "./types";
 
@@ -24,6 +24,10 @@ export function normaliser(e: Etat): Etat {
   const n = { ...e, taches: e.taches ?? [], notes: e.notes ?? [], vues: e.vues ?? [], espaces: e.espaces.map(migrerEspace) };
   // Données créées avant le drapeau « demo » : reconnues à leurs espaces de démonstration.
   if (n.demo === undefined && n.espaces.length > 0 && n.espaces.every((x) => IDS_DEMO.has(x.id))) n.demo = true;
+  // J11 : identité de l'appareil et versions de tout ce qui existait avant.
+  const appareil = n.appareil ?? { id: crypto.randomUUID().replace(/-/g, "").slice(0, 12), horloge: horlogeNeuve("") };
+  const v = versionnerTout(n, { ...appareil.horloge, appareil: appareil.id }, Date.now());
+  Object.assign(n, v.etat, { appareil: { ...appareil, horloge: v.horloge } });
   return n;
 }
 

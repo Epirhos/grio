@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sauvegarder-coffre"
+description = "Enables the sauvegarder_coffre command without any pre-configured scope."
+commands.allow = ["sauvegarder_coffre"]
+
+[[permission]]
+identifier = "deny-sauvegarder-coffre"
+description = "Denies the sauvegarder_coffre command without any pre-configured scope."
+commands.deny = ["sauvegarder_coffre"]

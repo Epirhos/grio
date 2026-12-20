@@ -457,3 +457,18 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 .fil .privee.active{color:var(--text);background:var(--selected)}
 .fil .privee .ico{width:13px;height:13px}
 .assistant-ia .t3,.assistant-ia .t2{font-size:var(--fs-12);margin:0;line-height:1.45}
+
+/* Mobile (J11) : encoche et bords arrondis */
+body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+@media (pointer:coarse){.btn,.puce{min-height:40px}.onglets button{min-height:48px}}
+
+/* Transfert (J11) */
+.transfert{display:flex;flex-direction:column;gap:8px}
+.champ-transfert{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:var(--r-card);background:var(--hover)}
+.champ-transfert label.t2{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-13)}
+.champ-transfert input[type=password]{height:36px;padding:0 10px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--bg);color:var(--text);font:inherit}
+.avertissement-neutre{font-size:var(--fs-13);padding:8px 12px;border-radius:var(--r-control);background:var(--selected);margin:0}
+.bilan-import ul{margin:0;padding-left:18px;font-size:var(--fs-13)}
+.bilan-import p{margin:0}
+.reglages>*{flex-shrink:0}
+.transfert .t3,.transfert .t2{font-size:var(--fs-12);margin:0;line-height:1.45}

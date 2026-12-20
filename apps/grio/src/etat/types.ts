@@ -1,4 +1,4 @@
-import type { Alias, Creneau, EntreeJournal, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
+import type { Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -53,6 +53,10 @@ export interface Etat {
   alias?: Alias;
   /** Nouvelles cartes par jour (défaut 10). */
   nouvellesParJour?: number;
+  /** Cet appareil et son horloge logique (ADR 0009). Propre à l'appareil : jamais transféré. */
+  appareil?: { id: string; horloge: Horloge };
+  /** Suppressions datées, transférées pour qu'un autre appareil les applique. */
+  tombes?: Tombe[];
   /** Assistant IA (ADR 0008) : lu par le serveur MCP à chaque appel. Absent = désactivé. */
   ia?: ReglagesIA;
 }
@@ -104,6 +108,8 @@ export type Action =
   | { type: "maj_note"; id: Id; titre?: string; texte?: string }
   | { type: "note_privee"; id: Id; privee: boolean }
   | { type: "reglages_ia"; ia: ReglagesIA }
+  /** Après un import (ou pour l'annuler) : l'état entier est remplacé, sans nouvel horodatage. */
+  | { type: "remplacer_etat"; etat: Etat }
   /** Modification réversible du Planning (voir `Changement` dans @grio/core). */
   | { type: "changer_creneaux"; changement: Changement }
   /** Ranger une note : `null` = la remettre « À ranger ». */

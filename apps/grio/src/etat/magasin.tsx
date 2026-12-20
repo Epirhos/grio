@@ -1,4 +1,4 @@
-import { appliquer, cartesDe, rapprocher } from "@grio/core";
+import { appliquer, cartesDe, horodater, rapprocher } from "@grio/core";
 /**
  * État de l'app : un réducteur React. La sauvegarde passe par `stockage.ts`
  * (coffre local dans l'app, localStorage dans un navigateur), 400 ms après
@@ -8,6 +8,15 @@ import { createContext, useContext, useEffect, useReducer, useRef, useState, typ
 import { etatVide } from "../donnees/demo";
 import { charger, enregistrer } from "./stockage";
 import type { Action, Etat } from "./types";
+
+/** Toute action locale horodate ce qu'elle change (transfert entre appareils, ADR 0009). */
+function reduireVersionne(etat: Etat, action: Action): Etat {
+  if (action.type === "remplacer_etat") return action.etat;
+  const apres = reduire(etat, action);
+  if (apres === etat || !etat.appareil) return apres;
+  const r = horodater(etat, apres, etat.appareil.horloge, Date.now());
+  return r.horloge === etat.appareil.horloge ? r.etat : { ...r.etat, appareil: { ...etat.appareil, horloge: r.horloge } };
+}
 
 function reduire(etat: Etat, action: Action): Etat {
   switch (action.type) {
@@ -95,6 +104,8 @@ function reduire(etat: Etat, action: Action): Etat {
       }) };
     case "reglages_ia":
       return { ...etat, ia: action.ia };
+    case "remplacer_etat":
+      return action.etat;
     case "reviser_carte":
       return { ...etat, journal: [...(etat.journal ?? []), action.entree] };
     case "nouvelles_par_jour":
@@ -123,7 +134,7 @@ export function FournisseurEtat({ children }: { children: ReactNode }) {
 }
 
 function Magasin({ initial, erreur, children }: { initial: Etat; erreur: string; children: ReactNode }) {
-  const [etat, envoyer] = useReducer(reduire, initial);
+  const [etat, envoyer] = useReducer(reduireVersionne, initial);
   const dernier = useRef(etat);
   dernier.current = etat;
 
@@ -139,8 +150,11 @@ function Magasin({ initial, erreur, children }: { initial: Etat; erreur: string;
 
   useEffect(() => {
     const sauver = () => { if (!erreur) void enregistrer(dernier.current).catch(() => {}); };
+    // Android peut tuer l'app en arrière-plan : on écrit dès qu'elle est masquée.
+    const masquee = () => { if (document.visibilityState === "hidden") sauver(); };
     window.addEventListener("pagehide", sauver);
-    return () => window.removeEventListener("pagehide", sauver);
+    document.addEventListener("visibilitychange", masquee);
+    return () => { window.removeEventListener("pagehide", sauver); document.removeEventListener("visibilitychange", masquee); };
   }, [erreur]);
 
   useEffect(() => { if (erreur) console.error("Coffre illisible, données de démonstration chargées :", erreur); }, [erreur]);

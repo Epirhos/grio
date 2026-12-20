@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "principale",
-  "description": "Droits de la fenêtre principale : cœur Tauri, les quatre commandes du coffre et les trois de l'assistant IA (journal, effacement, chemin du serveur), rien d'autre.",
+  "description": "Droits de la fenêtre principale : cœur Tauri, les commandes étroites du coffre et de l'assistant IA, et l'ouverture / l'écriture du seul fichier .grio choisi par l'élève dans la boîte de dialogue du système.",
   "windows": [
     "principale"
   ],
@@ -13,6 +13,11 @@
     "allow-supprimer-note",
     "allow-journal-ia",
     "allow-effacer-journal-ia",
-    "allow-infos-mcp"
+    "allow-infos-mcp",
+    "allow-sauvegarder-coffre",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file"
   ]
 }
