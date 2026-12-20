@@ -20,6 +20,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J10 | MCP lecture | Serveur MCP local branché sur Claude Desktop ; expose notes (`chercher_notes` via l'index), tâches **avec étapes et dépendances**, Planning · **fait le 20 déc. 2026** ([assistant-ia.md](../02-design/assistant-ia.md)) | X1 | « Qu'ai-je à rendre cette semaine ? » répond juste |
 | J11 | Mobile | Build Android (téléphone + tablette), puis iOS via Mac/CI ; transfert `.grio` chiffré avec fusion sans perte · **Android et transfert faits le 20 déc. 2026** ([mobile-et-transfert.md](../02-design/mobile-et-transfert.md), ADR 0009) ; iOS en attente d'un Mac | X3 | Grio sur ton téléphone |
 | J12 | Lexique, focus, reformule · **fait le 20 déc. 2026** ([lexique-focus-reformule.md](../02-design/lexique-focus-reformule.md), ADR 0010) | N4, N5, X2, M2 | — | MVP complet |
+| J13 | Écrire à la main · **fait le 20 déc. 2026** ([encre.md](../02-design/encre.md), ADR 0011) : moteur web commun, palette, papiers, gomme, lasso, rejet de la paume, fusion trait par trait | E1 | Écrire au stylet sur PC, tablette et téléphone |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;
@@ -31,4 +32,4 @@ Ordre revu le 19 déc. 2026 après tes retours :
 
 ## Prochaine action
 
-Après le MVP : encre et stylet (ADR 0002), identité et personnalisation, installation de l'assistant en un clic (.mcpb), abonnement .ics par URL.
+Après J13 : identité et personnalisation, installation de l'assistant en un clic (.mcpb), abonnement .ics par URL.

@@ -3,8 +3,10 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, CircleHelp, Link2, Lock, LockOpen, NotebookPen } from "lucide-react";
-import { questionsDe, titreDeNote } from "@grio/core";
+import { BookA, CircleHelp, Link2, Lock, LockOpen, NotebookPen, Signature } from "lucide-react";
+import { blocVide, encoder, idTrait, questionsDe, titreDeNote, type Papier } from "@grio/core";
+import { CodeEtEncre, LANGUE_ENCRE } from "../encre/extension";
+import { closeHistory } from "@tiptap/pm/history";
 import { TermesLexique, cleTermes } from "../composants/TermesLexique";
 import { BulleDefinition, type Bulle } from "../composants/BulleDefinition";
 import { BandeauReformuler, Reformuler, aProposer } from "../composants/Reformuler";
@@ -51,7 +53,8 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
 
   const editeur = useEditor({
     extensions: [
-      StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
+      StarterKit.configure({ link: { openOnClick: false, autolink: true }, codeBlock: false }),
+      CodeEtEncre,
       Markdown,
       TermesLexique.configure({ cles: () => clesRef.current() }),
       Placeholder.configure({ placeholder: "Écris. Une ligne qui commence par « ? » devient une carte de révision, la réponse en dessous." }),
@@ -140,6 +143,19 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     onPointerMove: (e: React.PointerEvent) => { if (e.pointerType === "pen" && e.pressure > 0) window.clearTimeout(minuterie.current); },
   };
 
+  /** Bouton « Écrire à la main » (J13) : un bloc d'encre sous le paragraphe courant. */
+  const ecrireALaMain = () => {
+    if (!editeur) return;
+    const { $from } = editeur.state.selection;
+    const apres = $from.depth > 0 ? $from.after(1) : editeur.state.doc.content.size;
+    const papier = (localStorage.getItem("grio.encre.papier") as Papier | null) ?? "ligne";
+    const texteBloc = encoder(blocVide(`b${idTrait(Date.now(), Math.random().toString(36).slice(2, 6))}`, papier));
+    editeur.view.dispatch(closeHistory(editeur.state.tr));
+    editeur.chain()
+      .insertContentAt(apres, [{ type: "codeBlock", attrs: { language: LANGUE_ENCRE }, content: [{ type: "text", text: texteBloc }] }, { type: "paragraph" }])
+      .run();
+  };
+
   /**
    * Bouton « Définir » (N5). Avec une sélection (le terme) : une ligne « Terme := » est ajoutée
    * sous le paragraphe, curseur prêt pour la définition. Sans sélection : la ligne courante
@@ -211,6 +227,9 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
         </button>
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={question} title="Sélectionne la réponse puis « Question » : écris la question au-dessus">
           <CircleHelp className="ico" />Question
+        </button>
+        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={ecrireALaMain} title="Ajouter un espace pour écrire ou dessiner au stylet (ou au doigt, à la souris)">
+          <Signature className="ico" />Écrire à la main
         </button>
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={definir} title="Sélectionne un terme puis « Définir » : sa définition apparaîtra partout où il est écrit">
           <BookA className="ico" />Définir
