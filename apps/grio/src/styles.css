@@ -604,3 +604,9 @@ body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)
 .tourne{animation:tourne 1s linear infinite}
 @keyframes tourne{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.tourne{animation:none}}
+/* J16 — extension de bureau */
+.config-ia{display:flex;flex-direction:column;gap:8px}
+.config-ia details summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.attente-ia{display:flex;flex-direction:column;gap:4px}
+.attente-ia ol{margin:0;padding-left:20px}
+.attente-ia .btn{align-self:flex-start}

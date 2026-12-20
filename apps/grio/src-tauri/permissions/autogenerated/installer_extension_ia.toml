@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-installer-extension-ia"
+description = "Enables the installer_extension_ia command without any pre-configured scope."
+commands.allow = ["installer_extension_ia"]
+
+[[permission]]
+identifier = "deny-installer-extension-ia"
+description = "Denies the installer_extension_ia command without any pre-configured scope."
+commands.deny = ["installer_extension_ia"]

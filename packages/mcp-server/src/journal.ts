@@ -16,6 +16,8 @@ export interface EntreeAcces {
   resultat: "lu" | "refuse" | "erreur";
   elements: number;
   ids: string[];
+  /** Version du serveur : Grio sait ainsi que l'extension est branchée, et laquelle (J16). */
+  serveur?: string;
 }
 
 async function cheminSur(dossier: string): Promise<string> {

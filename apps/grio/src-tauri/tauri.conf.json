@@ -36,7 +36,8 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "../../../packages/mcp-server/dist/grio-mcp.js": "mcp/grio-mcp.js"
+      "../../../packages/mcp-server/dist/grio-mcp.js": "mcp/grio-mcp.js",
+      "../../../packages/mcp-server/dist/grio.mcpb": "mcp/grio.mcpb"
     }
   }
 }

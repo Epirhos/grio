@@ -16,7 +16,7 @@
     "esbuild": "^0.28.2"
   },
   "scripts": {
-    "build": "esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/grio-mcp.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" && esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/lib.js --packages=external --alias:@grio/core=../core/src/index.ts"
+    "build": "esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/grio-mcp.js --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" && esbuild src/index.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/lib.js --packages=external --alias:@grio/core=../core/src/index.ts && node scripts/mcpb.mjs"
   },
   "bin": {
     "grio-mcp": "./dist/grio-mcp.js"

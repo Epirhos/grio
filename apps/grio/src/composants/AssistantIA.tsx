@@ -5,12 +5,13 @@
  */
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { VERSION_SERVEUR_MCP } from "@grio/core";
 import { useEtat } from "../etat/magasin";
 import { dansApp } from "../etat/stockage";
 import type { ReglagesIA } from "../etat/types";
 import { Pastille } from "./communs";
 
-interface Acces { date: string; outil: string; parametres: Record<string, unknown>; resultat: "lu" | "refuse" | "erreur"; elements: number }
+interface Acces { date: string; outil: string; parametres: Record<string, unknown>; resultat: "lu" | "refuse" | "erreur"; elements: number; serveur?: string }
 
 const NOMS_OUTILS: Record<string, string> = {
   lister_cours: "a listé tes cours", chercher_notes: "a cherché dans tes notes", lire_note: "a lu une note",
@@ -99,7 +100,76 @@ export function AssistantIA() {
   );
 }
 
+/** Extension de bureau (J16, ADR 0014) : installation en un clic, puis attente du premier contact. */
 function Configuration() {
+  const [age, setAge] = useState(false);
+  const [attente, setAttente] = useState<number | null>(null);
+  const [contact, setContact] = useState<Acces | null>(null);
+  const [erreur, setErreur] = useState("");
+
+  // Dernier contact connu (le journal contient la version du serveur).
+  const relire = () => {
+    if (!dansApp()) return Promise.resolve(null);
+    return invoke<string[]>("journal_ia").then((l) => {
+      const derniers = l.map((x) => JSON.parse(x) as Acces).filter((a) => a.serveur);
+      return derniers[derniers.length - 1] ?? null;
+    }, () => null);
+  };
+  useEffect(() => { void relire().then(setContact); }, []);
+  // En attente : on relit le journal toutes les 3 s jusqu'au premier appel de l'assistant.
+  useEffect(() => {
+    if (attente === null) return;
+    const t = setInterval(() => {
+      void relire().then((c) => { if (c && Date.parse(c.date) >= attente) { setContact(c); setAttente(null); } });
+    }, 3000);
+    return () => clearInterval(t);
+  }, [attente]);
+
+  const installer = () => {
+    setErreur("");
+    invoke("installer_extension_ia").then(() => setAttente(Date.now() - 1000), (e: unknown) => setErreur(typeof e === "string" ? e : "Impossible d'ouvrir l'extension."));
+  };
+  const aJour = contact?.serveur === VERSION_SERVEUR_MCP;
+
+  return (
+    <div className="config-ia">
+      <span className="sous-etiquette">Assistant de bureau (Claude Desktop)</span>
+      {contact && attente === null && (
+        <p className="message-calme" role="status">
+          {aJour ? `Branché · dernier contact ${jourHeure(contact.date)}.` : "Une ancienne version de l'extension est installée."}
+        </p>
+      )}
+      {attente !== null ? (
+        <div className="message-calme attente-ia" role="status">
+          <b>En attente du premier contact…</b>
+          <ol className="t2">
+            <li>Dans la fenêtre de Claude Desktop, confirme l'installation de « Grio ».</li>
+            <li>Demande-lui : « Quels sont mes cours dans Grio ? »</li>
+          </ol>
+          <button className="btn discret petit" onClick={() => setAttente(null)}>Annuler</button>
+        </div>
+      ) : (!contact || !aJour) && (
+        <>
+          <label className="interrupteur large"><input type="checkbox" checked={age} onChange={(e) => setAge(e.target.checked)} />J'ai l'âge minimum demandé par mon assistant (Claude : 18 ans)</label>
+          <div className="rangee-boutons">
+            <button className="btn principal" disabled={!age || !dansApp()} onClick={installer}>{contact ? "Mettre à jour l'extension" : "Installer dans Claude Desktop"}</button>
+            <button className="btn discret" disabled={!age || !dansApp()} onClick={() => invoke("montrer_extension_ia").catch(() => setErreur("Impossible d'afficher le fichier."))}>Afficher le fichier</button>
+          </div>
+          <p className="t3">Pas besoin d'installer Node.js. Claude Desktop te demandera de confirmer.</p>
+        </>
+      )}
+      {erreur && <p className="message-calme" role="status">{erreur}</p>}
+      {!dansApp() && <p className="t3">L'installation se fait depuis l'application Grio installée.</p>}
+      <details>
+        <summary className="t2">Retirer l'extension</summary>
+        <p className="t2">Dans Claude Desktop : Réglages › Extensions › Grio › Désinstaller. Ou, plus simple, désactive l'accès ci-dessus : l'extension ne peut alors plus rien lire.</p>
+      </details>
+      <ConfigurationManuelle />
+    </div>
+  );
+}
+
+function ConfigurationManuelle() {
   const [infos, setInfos] = useState<{ serveur: string | null; coffre: string } | null>(null);
   const [copie, setCopie] = useState(false);
   useEffect(() => { if (dansApp()) invoke<{ serveur: string | null; coffre: string }>("infos_mcp").then(setInfos, () => setInfos(null)); }, []);
@@ -107,16 +177,14 @@ function Configuration() {
   const coffre = infos?.coffre ?? "<dossier du coffre>";
   const json = JSON.stringify({ mcpServers: { grio: { command: "node", args: [serveur, "--coffre", coffre] } } }, null, 2);
   return (
-    <details className="config-ia">
-      <summary className="sous-etiquette">Brancher Claude Desktop</summary>
+    <details>
+      <summary className="t2">Autres assistants (configuration manuelle)</summary>
       <ol className="t2">
         <li>Installe Node.js (une seule fois).</li>
-        <li>Dans Claude Desktop : Réglages › Développeur › Modifier la configuration, puis colle ceci.</li>
-        <li>Redémarre Claude Desktop : « grio » apparaît dans ses outils.</li>
+        <li>Ajoute ce serveur MCP dans la configuration de ton assistant.</li>
       </ol>
       <pre>{json}</pre>
       <button className="btn" onClick={() => navigator.clipboard.writeText(json).then(() => { setCopie(true); setTimeout(() => setCopie(false), 2000); })}>{copie ? "Copié" : "Copier la configuration"}</button>
-      {!dansApp() && <p className="t3">Les chemins exacts s'affichent dans l'application installée.</p>}
     </details>
   );
 }

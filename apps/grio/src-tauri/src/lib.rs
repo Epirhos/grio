@@ -6,6 +6,7 @@
 
 mod agenda;
 mod coffre;
+mod extension;
 mod ia;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -23,7 +24,9 @@ pub fn run() {
             ia::journal_ia,
             ia::effacer_journal_ia,
             ia::infos_mcp,
-            agenda::recuperer_ics
+            agenda::recuperer_ics,
+            extension::installer_extension_ia,
+            extension::montrer_extension_ia
         ])
         .run(tauri::generate_context!())
         .expect("Grio n'a pas pu démarrer");

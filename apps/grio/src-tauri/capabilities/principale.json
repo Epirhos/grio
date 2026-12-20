@@ -15,6 +15,8 @@
     "allow-effacer-journal-ia",
     "allow-infos-mcp",
     "allow-recuperer-ics",
+    "allow-installer-extension-ia",
+    "allow-montrer-extension-ia",
     "allow-sauvegarder-coffre",
     "dialog:allow-open",
     "dialog:allow-save",

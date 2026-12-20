@@ -8,8 +8,9 @@ import { envelopper } from "./enveloppe.js";
 import { journaliser, purger } from "./journal.js";
 import { lireReglages, MESSAGE_REFUS, refus } from "./reglages.js";
 import { idsDe, VueIA } from "./vue.js";
+import { VERSION_SERVEUR_MCP } from "@grio/core";
 
-export const VERSION = "0.1.0";
+export const VERSION = VERSION_SERVEUR_MCP;
 type Texte = { content: Array<{ type: "text"; text: string }>; isError?: boolean };
 const texte = (t: string, erreur = false): Texte => ({ content: [{ type: "text", text: t }], ...(erreur ? { isError: true } : {}) });
 
@@ -23,12 +24,14 @@ export function creerServeur(dossier: string, horloge: () => Date = () => new Da
     const maintenant = horloge();
     let coffre;
     try { coffre = await lireCoffre(dossier); } catch { return texte("Coffre Grio introuvable ou illisible. Vérifier le chemin du coffre dans la configuration.", true); }
+    // Coffre d'un format plus récent que ce serveur : refus net plutôt qu'une lecture fausse.
+    if ((coffre.etat as { version?: unknown }).version !== 1) return texte("Ce coffre vient d'une version de Grio plus récente que l'extension. Mets l'extension à jour depuis Grio › Réglages › Assistant IA.", true);
     const reglages = lireReglages(coffre.etat.ia);
     const r = refus(reglages, maintenant);
     try {
       if (maintenant.getTime() - dernierePurge > 3_600_000) { await purger(dossier, maintenant); dernierePurge = maintenant.getTime(); }
       if (r || !reglages) {
-        await journaliser(dossier, { date: maintenant.toISOString(), outil, parametres, resultat: "refuse", elements: 0, ids: [] });
+        await journaliser(dossier, { date: maintenant.toISOString(), outil, parametres, resultat: "refuse", elements: 0, ids: [], serveur: VERSION });
         return texte(MESSAGE_REFUS[r ?? "desactive"]);
       }
       const res = faire(new VueIA(coffre.etat, coffre.notes, reglages, maintenant));
@@ -36,7 +39,7 @@ export function creerServeur(dossier: string, horloge: () => Date = () => new Da
       const ids = erreur ? [] : idsDe(res);
       await journaliser(dossier, {
         date: maintenant.toISOString(), outil, parametres, resultat: erreur ? "erreur" : "lu",
-        elements: Array.isArray(res) ? res.length : erreur ? 0 : 1, ids,
+        elements: Array.isArray(res) ? res.length : erreur ? 0 : 1, ids, serveur: VERSION,
       });
       return erreur ? texte(String((res as { erreur: string }).erreur), true) : texte(envelopper(res));
     } catch {

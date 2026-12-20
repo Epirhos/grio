@@ -147,3 +147,29 @@ test("YAML cassé = privée", () => {
   assert.equal(lireNote("---\ntitre: x\npas de fin", "a").privee, true);
   assert.equal(lireNote("Note libre sans en-tête", "b").privee, undefined);
 });
+
+test("J16 : la version du serveur est journalisée ; coffre d'un format inconnu refusé", async () => {
+  const d = await coffre(ACTIF);
+  const { appeler } = await client(d);
+  await appeler("lister_cours");
+  const j = (await readFile(join(d, "acces-ia.jsonl"), "utf8")).trim().split("\n").map(JSON.parse);
+  assert.match(j[0].serveur, /^\d+\.\d+\.\d+$/);
+  const etat = JSON.parse(await readFile(join(d, "grio.json"), "utf8"));
+  await writeFile(join(d, "grio.json"), JSON.stringify({ ...etat, version: 2, abonnements: [{ url: "https://x/secret" }] }));
+  const r = await appeler("lister_cours");
+  assert.equal(r.erreur, true);
+  assert.match(r.texte, /plus récente/);
+  await rm(d, { recursive: true });
+});
+
+test("J15 : les liens d'emploi du temps ne sont jamais lus", async () => {
+  const d = await coffre(ACTIF);
+  const etat = JSON.parse(await readFile(join(d, "grio.json"), "utf8"));
+  await writeFile(join(d, "grio.json"), JSON.stringify({ ...etat, abonnements: [{ id: "abo-1", nom: "ENT", url: "https://edt.fr/cal.ics?token=SECRET", correspondances: {}, ajouteLe: "2027-01-01" }] }));
+  const { appeler } = await client(d);
+  for (const outil of ["lister_cours", "emploi_du_temps", "lister_taches"]) {
+    const r = await appeler(outil, outil === "emploi_du_temps" ? { du: "2027-01-01", au: "2027-01-07" } : {});
+    assert.doesNotMatch(r.texte, /SECRET|edt\.fr/);
+  }
+  await rm(d, { recursive: true });
+});
