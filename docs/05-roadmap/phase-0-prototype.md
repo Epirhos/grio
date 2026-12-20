@@ -42,6 +42,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J32 | Page gardée et mode lecture · **fait le 20 déc. 2026** (ADR 0029) : « Garder la page » dans Sources (extraction lisible, revalidée par Rust), Markdown neutre, note privée « Contenu tiers », mode lecture 68 caractères | S5 | Lire et garder ses sources, même sans réseau |
 | J33 | Sites en pause pendant un focus · **fait le 20 déc. 2026** (ADR 0030) : liste personnelle vide par défaut, filtrage par Rust dans Sources seulement (redirections et fenêtres comprises), bandeau « en pause » avec « Mettre de côté » ou « Ouvrir quand même (5 min) » | S4 | Rester concentré sans se sentir surveillé |
 | J34 | Plusieurs agendas · **fait le 20 déc. 2026** (ADR 0031) : agenda = source du créneau, nom et couleur transférés, rangée « Agendas » (masquer dans le Planning) seulement s'il y en a plusieurs, chevauchements entre agendas, retrait annulable | T2 | École, entreprise et club dans une seule vue |
+| J35 | Audit du MVP et builds · **fait le 20 déc. 2026** (ADR 0032) : backlog MVP vérifié ligne à ligne (tout fait sauf les builds macOS, iOS, Linux), saisie « jeudi 18 h » corrigée, workflow CI Linux/macOS/Windows/iOS prêt pour le dépôt distant | X3, K2 | Grio prêt sur chaque plateforme |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

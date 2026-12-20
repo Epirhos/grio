@@ -63,3 +63,12 @@ test("placement honnête : signale le manque de temps", () => {
   assert.equal(r.propositions[0].debut, "2026-12-21T20:30:00+01:00");
   assert.equal(r.manque, 90);
 });
+
+test("heures écrites avec espace (« 18 h », « 20 h 30 »)", () => {
+  const ctx = { aujourdhui: "2026-12-20", heureActuelle: "10:00", espaces: [{ id: "c", nom: "CER" }] };
+  const a = analyserSaisie("CER prosit 3 pour jeudi 18 h", ctx);
+  assert.equal(a.titre, "prosit 3");
+  assert.deepEqual(a.echeance, { date: "2026-12-24", heure: "18:00" });
+  const b = analyserSaisie("Basket mardi 19 h - 20 h 30 chaque semaine", ctx);
+  assert.equal(b.debut, "19:00"); assert.equal(b.fin, "20:30");
+});

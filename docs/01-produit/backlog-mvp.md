@@ -8,11 +8,11 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | # | Histoire | Critère d'acceptation | Prio |
 | --- | --- | --- | --- |
-| N1 | En cours, je capture une note en < 2 s sans choisir de dossier | `Ctrl/Cmd+N` ou bouton → éditeur focalisé en < 2 s | P0 |
+| N1 | En cours, je capture une note en < 2 s sans choisir de dossier | `Ctrl/Cmd+N` ou bouton → éditeur focalisé en < 2 s | P0 — fait (J5) |
 | N2 | J'écris en Markdown avec LaTeX, code coloré, tableaux | `$x^2$`, blocs ```` ``` ````, tableaux rendus dans l'éditeur · fait (J18) | P0 |
-| N3 | Ma note se range seule dans le cours en cours | Note créée pendant un créneau → rattachée à la séance | P0 |
-| N4 | Je relie une note à des notions et vois les rétroliens | `[[notion]]` crée le lien ; la notion liste ses notes | P1 |
-| N5 | Les définitions de mon lexique réapparaissent au survol | Terme défini une fois → souligné partout, popover au survol/appui | P1 |
+| N3 | Ma note se range seule dans le cours en cours | Note créée pendant un créneau → rattachée à la séance | P0 — fait (J5) |
+| N4 | Je relie une note à des notions et vois les rétroliens | `[[notion]]` crée le lien ; la notion liste ses notes | P1 — fait (J7) |
+| N5 | Les définitions de mon lexique réapparaissent au survol | Terme défini une fois → souligné partout, popover au survol/appui | P1 — fait (J12) |
 
 ## Temps
 
@@ -26,7 +26,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
 | K1 | Je crée tâches et sous-tâches multi-niveaux avec échéance | Arbre de 3 niveaux (jugé par le panel), avancement calculé · fait (J8) | P0 |
-| K2 | Je saisis « CER prosit 3 pour jeudi 18 h » | Titre + échéance extraits, modifiables avant validation | P1 |
+| K2 | Je saisis « CER prosit 3 pour jeudi 18 h » | Titre + échéance extraits, modifiables avant validation | P1 — fait (J5, « 18 h » avec espace corrigé en J35) |
 | K3 | Je déclare des dépendances entre tâches | Une tâche en attente est signalée (neutre, jamais bloquante) · fait (J8) | P1 |
 
 ## Mémoire
@@ -34,24 +34,24 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
 | M1 | Je crée des cartes depuis une note et les révise (répétition espacée) | Sélection → carte ; file du jour ; FSRS · fait (J9) | P0 |
-| M2 | « Reformule d'abord » : je résume avant de voir la comparaison | Après un cours : 3 phrases demandées, puis écarts signalés | P1 |
+| M2 | « Reformule d'abord » : je résume avant de voir la comparaison | Après un cours : 3 phrases demandées, puis écarts signalés | P1 — fait (J12) |
 
 ## Transverse
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
 | X1 | Mon assistant IA lit mes cours via MCP (lecture seule) | 5 outils de lecture fonctionnels depuis Claude Desktop · fait (J10 : 7 outils, fermé par défaut) | P0 |
-| X2 | Mode focus avec parking des idées | Minuteur + touche « parking » ; fin de bloc → trier les idées | P1 |
-| X3 | Fonctionne sur Windows, macOS, Linux, Android, iOS, tablette | Build et lancement OK sur chaque plateforme | P0 |
-| X4 | Fonctionne hors-ligne | Toutes les fonctions MVP sans réseau | P0 |
-| X5 | J'exporte tout en Markdown + JSON | Le coffre est déjà au format ouvert | P0 |
+| X2 | Mode focus avec parking des idées | Minuteur + touche « parking » ; fin de bloc → trier les idées | P1 — fait (J12, sites en pause J33) |
+| X3 | Fonctionne sur Windows, macOS, Linux, Android, iOS, tablette | Build et lancement OK sur chaque plateforme | P0 — Windows (J17) et Android (J26) construits ; Linux, macOS et iOS par la CI (J35, ADR 0032), à lancer dès le dépôt distant créé |
+| X4 | Fonctionne hors-ligne | Toutes les fonctions MVP sans réseau | P0 — fait (tout est local ; seuls Sources, l'assistant IA et l'actualisation des abonnements demandent le réseau) |
+| X5 | J'exporte tout en Markdown + JSON | Le coffre est déjà au format ouvert | P0 — fait (coffre ouvert, export J22) |
 
 ## Productivité (ajout du 19/12/2026, voir [productivite.md](productivite.md))
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
-| P1 | Je vois **une** prochaine action avec son « quand / où » | Carte « Prochain pas » en tête d'Aujourd'hui ; « Pas maintenant » → suivante | P0 |
-| P2 | Je démarre une séance liée à une tâche et la reprends où je l'avais laissée | Séance = minuteur + note + sources ; « Prêt à reprendre » demandé à la sortie, affiché à la reprise | P0 |
+| P1 | Je vois **une** prochaine action avec son « quand / où » | Carte « Prochain pas » en tête d'Aujourd'hui ; « Pas maintenant » → suivante | P0 — fait (J8) |
+| P2 | Je démarre une séance liée à une tâche et la reprends où je l'avais laissée | Séance = minuteur + note + sources ; « Prêt à reprendre » demandé à la sortie, affiché à la reprise | P0 — fait (J12, « Où tu en es ? » en fin de focus) |
 | P3 | Je capture une pensée en 2 s depuis n'importe où | Raccourci global (ordinateur), partage et widget (mobile) — ordinateur fait en J19 | P0 |
 | P4 | Ma durée prévue tient compte de mon historique | Facteur personnel par type de tâche, affiché et modifiable | P1 — fait en J30 |
 | P5 | Je réponds à 3 questions avant un cours | Proposées 2 min avant le créneau, réponses non notées | P1 — fait en J28 (fenêtre 15 min avant à 5 min après) |
@@ -72,12 +72,12 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
-| R1 | Je répète un ou plusieurs créneaux sur N semaines | Sélection → Répéter ; heure murale conservée ; vacances sautées ; conflits signalés | P0 |
-| R2 | Je copie toute ma semaine vers les suivantes | Copier vers : suivante, N suivantes, semaines cochées | P0 |
+| R1 | Je répète un ou plusieurs créneaux sur N semaines | Sélection → Répéter ; heure murale conservée ; vacances sautées ; conflits signalés | P0 — fait (J6, série J25) |
+| R2 | Je copie toute ma semaine vers les suivantes | Copier vers : suivante, N suivantes, semaines cochées | P0 — fait (J6, semaine type J24) |
 | R3 | J'enregistre et j'applique une semaine type (A/B) | Modèle nommé, appliqué à n'importe quel lundi, « une sur deux » || P1 — fait en J24 |
 | R4 | Je modifie une occurrence ou toute la série | Choix « Cette fois / Toutes les suivantes » || P1 — fait en J25 |
-| A1 | Je crée des espaces activités (sport, réseaux, écriture, projet, création) | Mêmes notes, tâches, créneaux ; groupe « Activités » dans la barre latérale | P1 |
-| A2 | Je protège un créneau d'activité | Le planificateur place le travail autour | P1 |
+| A1 | Je crée des espaces activités (sport, réseaux, écriture, projet, création) | Mêmes notes, tâches, créneaux ; groupe « Activités » dans la barre latérale | P1 — fait (J4) |
+| A2 | Je protège un créneau d'activité | Le planificateur place le travail autour | P1 — fait (le placement évite tout créneau occupé, activités comprises) |
 | A3 | Je planifie les publications de mes comptes | Calendrier de contenu idée → publié, un rang par compte | V2 |
 | A4 | Je suis mes mots écrits | Compteur par séance et objectif hebdo | V2 |
 | A5 | Une planche libre pour schémas et moodboards | 6 types d'objets, stylet natif, export PNG/PDF/Markdown ([évaluation](evaluation-planche.md)) | V2 |
@@ -86,10 +86,10 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | ID | Histoire | Priorité |
 | --- | --- | --- |
-| C1 | En tant qu'élève, je vois cours et activités dans **un seul Planning**, filtrable par *Tout · Cours · Activités* (ADR 0004). | MVP |
+| C1 | En tant qu'élève, je vois cours et activités dans **un seul Planning**, filtrable par *Tout · Cours · Activités* (ADR 0004). | MVP · fait (J4, J6) |
 | C1b | Je crée une **vue** (nom + espaces cochés, ou depuis une sélection dans la barre latérale) qui devient une puce du Planning. | MVP |
 | C1c | J'exporte une vue en abonnement `.ics` en lecture seule (ex. « Basket » pour mon coach, « Alternance » pour mon tuteur). | V2 |
-| C2 | Je distingue une matière (●) d'une activité (○) partout, et j'ai une page *Activités* avec mes objectifs de la semaine. | MVP |
+| C2 | Je distingue une matière (●) d'une activité (○) partout, et j'ai une page *Activités* avec mes objectifs de la semaine. | MVP · fait (J4, J6) |
 | C3 | Le dimanche, une **revue de semaine** de 10 min me montre ce qui est fait et ce qui glisse, puis me propose de répéter la semaine. | MVP — fait en J23 |
 | C4 | À la création d'une tâche, Grio me propose une ligne « si… alors » (optionnelle). | MVP — fait (J23 revue de semaine, J31 création, ADR 0028) |
 | C5 | Je photographie le tableau et Grio crée une note avec le texte reconnu. | MVP — fait en J26 (Windows, Android ; macOS/Linux plus tard) |

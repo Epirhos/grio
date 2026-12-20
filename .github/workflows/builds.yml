@@ -1,0 +1,101 @@
+# Builds de test non signés (X3, ADR 0032) : Linux, macOS, Windows ; iOS simulateur à la demande.
+# Aucun secret : pas de signature ni de publication. Les paquets sont joints au run (14 jours).
+name: Builds
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: "Construire aussi pour le simulateur iOS"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+
+  bureau:
+    needs: verifier
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            nom: linux
+          - os: macos-14
+            nom: macos
+            args: --target universal-apple-darwin
+          - os: windows-2022
+            nom: windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.nom == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: apps/grio/src-tauri }
+      - name: Dépendances Linux
+        if: matrix.nom == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - run: npm ci
+      - name: Tests Rust
+        if: matrix.nom != 'macos'
+        working-directory: apps/grio/src-tauri
+        run: cargo test --locked
+      - name: Paquet
+        working-directory: apps/grio
+        run: npx tauri build ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grio-${{ matrix.nom }}
+          retention-days: 14
+          path: |
+            apps/grio/src-tauri/target/**/release/bundle/**/*.deb
+            apps/grio/src-tauri/target/**/release/bundle/**/*.AppImage
+            apps/grio/src-tauri/target/**/release/bundle/**/*.rpm
+            apps/grio/src-tauri/target/**/release/bundle/**/*.dmg
+            apps/grio/src-tauri/target/**/release/bundle/**/*.exe
+            apps/grio/src-tauri/target/**/release/bundle/**/*.msi
+
+  ios:
+    needs: verifier
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-apple-ios-sim }
+      - run: npm ci
+      - working-directory: apps/grio
+        run: |
+          npx tauri ios init
+          npx tauri ios build --debug --target aarch64-sim
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grio-ios-simulateur
+          retention-days: 14
+          path: apps/grio/src-tauri/gen/apple/build/**/*.app

@@ -54,7 +54,8 @@ function prochain(aujourdhui: string, jour: number): string {
 }
 
 export function analyserSaisie(texte: string, ctx: ContexteSaisie): SaisieAnalysee {
-  let reste = ` ${texte.trim()} `;
+  // « 18 h », « 18 h 30 » (écriture courante, et ce que donne la dictée) → « 18h », « 18h30 ».
+  let reste = ` ${texte.trim()} `.replace(/(\s\d{1,2})\s+h(?:\s*(\d{2}))?(?=\s|-|–)/gi, (_, h: string, m?: string) => `${h}h${m ?? ""}`);
   const retirer = (re: RegExp) => {
     reste = reste.replace(re, " ");
   };
