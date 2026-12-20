@@ -1245,3 +1245,5 @@ html.fenetre-compagnon,html.fenetre-compagnon body,html.fenetre-compagnon #racin
 .anneau-progres{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .centre-pastille{position:relative;width:40px;height:40px;border-radius:50%;background:var(--surface-raised);display:grid;place-items:center;font-weight:700;font-size:var(--fs-17);color:var(--text);font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px var(--separator)}
 @media (prefers-reduced-motion:reduce){.jauge span,.anneau-progres{transition:none}}
+.proposition-compagnon{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);max-width:420px;margin:var(--sp-2) auto 0;padding:var(--sp-3) var(--sp-4);border:1px solid var(--separator);border-radius:var(--r-card);background:var(--surface);font-size:var(--fs-13);color:var(--text-2);text-align:center}
+.proposition-compagnon .ligne-boutons{display:flex;gap:6px}

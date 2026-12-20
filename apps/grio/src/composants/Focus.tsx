@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { useEtat, nouvelId } from "../etat/magasin";
 import type { SessionFocus } from "../etat/types";
 import { BoutonMicro, insererDansChamp } from "../voix/BoutonMicro";
+import { compagnonActif, compagnonPossible, reglerCompagnon } from "../compagnon/useCompagnon";
 
 const DUREES = [25, 50, 90];
 
@@ -136,8 +137,25 @@ export function Focus() {
           </form>
         )}
         <p className="t3" aria-live="polite">{vu > 0 ? `${idees.length} idée${idees.length > 1 ? "s" : ""} de côté. Reviens à ton travail.` : "Une seule chose à la fois. Grio garde le reste."}</p>
+        <PropositionCompagnon />
         <div className="actions"><button className="btn discret" onClick={() => setFin(Date.now())}>Arrêter le bloc</button></div>
       </div>
+    </div>
+  );
+}
+
+/** Une seule fois, sur ordinateur : garder le minuteur visible en travaillant dans une autre fenêtre (J45). */
+function PropositionCompagnon() {
+  const [voir, setVoir] = useState(() => compagnonPossible() && !compagnonActif() && localStorage.getItem("grio.compagnonPropose") !== "1");
+  if (!voir) return null;
+  const repondre = (oui: boolean) => { localStorage.setItem("grio.compagnonPropose", "1"); setVoir(false); if (oui) void reglerCompagnon(true).catch(() => {}); };
+  return (
+    <div className="proposition-compagnon">
+      <span>Tu travailles dans une autre fenêtre ? Le compagnon garde ce minuteur et une capture toujours visibles.</span>
+      <span className="ligne-boutons">
+        <button className="btn discret" onClick={() => repondre(false)}>Non merci</button>
+        <button className="btn" onClick={() => repondre(true)}>Afficher le compagnon</button>
+      </span>
     </div>
   );
 }
