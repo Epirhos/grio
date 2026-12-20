@@ -30,3 +30,4 @@ export * from "./revue.js";
 export * from "./semaineType.js";
 export * from "./surlignage.js";
 export * from "./echauffement.js";
+export * from "./durees.js";

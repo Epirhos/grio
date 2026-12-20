@@ -8,6 +8,7 @@ import { ReglagesRappels } from "../rappels/Rappels";
 import { ReglagesRevue } from "../revue/Revue";
 import { ReglagesPhotos } from "../pieces/ReglagesPhotos";
 import { ReglagesEchauffement } from "../echauffement/Echauffement";
+import { ReglagesDurees } from "../durees/durees";
 import { Apparence } from "./Apparence";
 import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
@@ -75,6 +76,8 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <ReglagesRappels />
         <ReglagesRevue />
         <ReglagesEchauffement />
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Mes durées</span>
+        <ReglagesDurees />
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Photos du tableau</span>
         <ReglagesPhotos />
         {!mobile && <>

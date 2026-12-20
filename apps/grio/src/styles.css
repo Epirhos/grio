@@ -811,3 +811,12 @@ mark{background:var(--surligne);color:inherit;border-radius:2px;padding:0 1px}
 .ce-que-je-sais .regularite .lien{color:var(--text-2)}
 .projection{margin:0;font-size:var(--fs-15,.9375rem)}
 @media (max-width:699px){.cours-maitrise{grid-template-columns:1fr 1fr}.cours-maitrise .fin{grid-column:1/-1}.notion-maitrise{flex-wrap:wrap}}
+
+/* Durées personnelles (J30) */
+.proposition-duree{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
+.choix-type{display:inline-flex;align-items:center;gap:6px;margin-left:var(--sp-2);font-size:var(--fs-13)}
+.temps-passe{position:fixed;left:50%;bottom:var(--sp-6);transform:translateX(-50%);z-index:59;display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;background:var(--surface-raised);border:1px solid var(--separator);box-shadow:var(--shadow-float);border-radius:var(--r-card);padding:var(--sp-2) var(--sp-3);font-size:var(--fs-13);max-width:calc(100vw - 24px)}
+.temps-passe .puce{min-height:40px}
+.reglages-durees{display:flex;flex-direction:column;gap:var(--sp-2)}
+.reglages-durees .ligne{display:flex;align-items:center;gap:var(--sp-3)}
+.reglages-durees .ligne .titre{flex:1}

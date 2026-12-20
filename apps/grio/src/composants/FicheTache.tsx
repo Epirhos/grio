@@ -2,6 +2,7 @@
  * Fiche d'une tâche : tout se modifie sur place, sans « Enregistrer ».
  * Titre, cours, échéance, durée, étapes, « à faire après », puis laisser tomber ou supprimer.
  */
+import { ChoixType, demanderTempsPasse, PropositionDuree } from "../durees/durees";
 import { useState } from "react";
 import { Check, Timer, X } from "lucide-react";
 import { focusPour } from "./Focus";
@@ -65,7 +66,7 @@ export function FicheTache({ id, fermer, aller }: { id: string; fermer: () => vo
     <aside className="panneau fiche-tache" aria-label={`Tâche ${t.titre}`}>
       <div className="entete">
         <button className="coche" role="checkbox" aria-checked={t.etat === "fait"} aria-label={t.etat === "fait" ? "Rouvrir la tâche" : "Marquer comme faite"}
-          onClick={() => envoyer({ type: "etat_tache", id, etat: t.etat === "fait" ? "a_faire" : "fait" })}>
+          onClick={() => { envoyer({ type: "etat_tache", id, etat: t.etat === "fait" ? "a_faire" : "fait" }); if (t.etat !== "fait") demanderTempsPasse(t); }}>
           {t.etat === "fait" && <Check className="ico" style={{ width: 13, height: 13, strokeWidth: 2.5 }} />}
         </button>
         <input className="titre-tache" value={titre} aria-label="Titre de la tâche"
@@ -78,7 +79,7 @@ export function FicheTache({ id, fermer, aller }: { id: string; fermer: () => vo
       {toutFait && (
         <div className="suggestion">
           Toutes les étapes sont faites.
-          <button className="btn principal" onClick={() => envoyer({ type: "etat_tache", id, etat: "fait" })}>Cocher la tâche</button>
+          <button className="btn principal" onClick={() => { envoyer({ type: "etat_tache", id, etat: "fait" }); demanderTempsPasse(t); }}>Cocher la tâche</button>
         </div>
       )}
       {bloq.length > 0 && (
@@ -106,10 +107,12 @@ export function FicheTache({ id, fermer, aller }: { id: string; fermer: () => vo
 
       <div className="champ"><span className="etiquette">Durée estimée · {enHeures(besoin)}{prevu ? ` · ${enHeures(prevu)} planifiées` : ""}</span>
         <div className="puces">
-          {DUREES.map((m) => <button key={m} className="puce" aria-pressed={besoin === m} onClick={() => maj({ dureeEstimee: m })}>{enHeures(m)}</button>)}
+          {DUREES.map((m) => <button key={m} className="puce" aria-pressed={besoin === m} onClick={() => maj({ dureeEstimee: m, dureeCorrigee: null })}>{enHeures(m)}</button>)}
           <input className="puce" type="number" min={15} step={15} value={DUREES.includes(besoin) ? "" : besoin} placeholder="min" aria-label="Autre durée en minutes"
-            onChange={(e) => { const v = Number(e.target.value); if (v >= 15) maj({ dureeEstimee: v }); }} />
+            onChange={(e) => { const v = Number(e.target.value); if (v >= 15) maj({ dureeEstimee: v, dureeCorrigee: null }); }} />
+          <ChoixType tache={t} changer={(x) => maj({ typeTache: x })} />
         </div>
+        <PropositionDuree tache={t} prevoir={(m) => maj({ dureeEstimee: m, dureeCorrigee: true })} />
         {prevu > besoin && futures.length > 0 && (
           <div className="suggestion">
             {enHeures(prevu)} planifiées pour {enHeures(besoin)} estimées.

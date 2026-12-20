@@ -1,3 +1,4 @@
+import { useBesoin } from "../durees/durees";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, LayoutTemplate, Repeat, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
@@ -181,7 +182,8 @@ export function Planning() {
   // Chevauchements de la semaine affichée : signalés, jamais bloquants ni rouges.
   const chevauches = new Set(conflits(visibles, visibles).flatMap((x) => [x.nouveau.id, x.existant.id]));
 
-  const besoin = (t: { dureeEstimee?: number }) => t.dureeEstimee ?? 60;
+  const besoinAjuste = useBesoin();
+  const besoin = (t: Parameters<typeof besoinAjuste>[0]) => besoinAjuste(t).minutes;
   const aPlanifier = etat.taches
     .filter((t) => !t.parentId && ouverte(t) && minutesPlanifiees(t.id, etat.creneaux) < besoin(t))
     .sort((a, b) => (a.echeance ?? "9999").localeCompare(b.echeance ?? "9999"));

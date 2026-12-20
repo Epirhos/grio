@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { demanderTempsPasse, useBesoin } from "../durees/durees";
 import { Check } from "lucide-react";
 import { avancement, bloquantes, type Tache } from "@grio/core";
 import { useOuvrirTache } from "../etat/fiche";
@@ -29,14 +30,15 @@ export function TacheLigne({ tache, choisie, onChoisir, actions }: { tache: Tach
   const espace = etat.espaces.find((e) => e.id === tache.espaceId);
   const fait = tache.etat === "fait";
   const prevu = minutesPlanifiees(tache.id, etat.creneaux);
-  const besoin = tache.dureeEstimee ?? 60;
+  const b = useBesoin()(tache);
+  const besoin = b.minutes;
   const ouvrir = useOuvrirTache();
   const av = avancement(etat.taches, tache.id);
   const attend = fait ? [] : bloquantes(etat.taches, tache);
   return (
     <div className={`tache-ligne${choisie ? " choisie" : ""}${attend.length ? " en-attente" : ""}`}>
       <button className="coche" role="checkbox" aria-checked={fait} aria-label={fait ? "Rouvrir la tâche" : "Marquer comme faite"}
-        onClick={() => envoyer({ type: "etat_tache", id: tache.id, etat: fait ? "a_faire" : "fait" })}>
+        onClick={() => { envoyer({ type: "etat_tache", id: tache.id, etat: fait ? "a_faire" : "fait" }); if (!fait) demanderTempsPasse(tache); }}>
         {fait && <Check className="ico" style={{ width: 13, height: 13, strokeWidth: 2.5 }} />}
       </button>
       <button className="infos" onClick={onChoisir ?? (() => ouvrir(tache.id))} aria-label={onChoisir ? undefined : `Ouvrir la tâche ${tache.titre}`}>
@@ -44,7 +46,7 @@ export function TacheLigne({ tache, choisie, onChoisir, actions }: { tache: Tach
           <Pastille espace={espace} />{tache.titre}
         </span>
         <small>
-          {echeanceLisible(tache)} · {prevu ? `${enHeures(Math.min(prevu, besoin))} / ${enHeures(besoin)} planifiées` : `≈ ${enHeures(besoin)} à planifier`}
+          {echeanceLisible(tache)} · {prevu ? `${enHeures(Math.min(prevu, besoin))} / ${enHeures(besoin)} planifiées` : `≈ ${enHeures(besoin)} à planifier${b.facteur ? ` (${enHeures(b.estimee)} prévue${b.estimee >= 120 ? "s" : ""} × ${b.facteur.facteur.toLocaleString("fr-FR")})` : ""}`}
           {av && <> · <span className="mini-avancement" aria-label={`${av.faites} étapes faites sur ${av.total}`}><i style={{ width: `${(av.faites / av.total) * 100}%` }} /></span>{av.faites}/{av.total}</>}
           {attend.length > 0 && <> · après « {attend[0]!.titre} »{attend.length > 1 ? ` et ${attend.length - 1} autre${attend.length > 2 ? "s" : ""}` : ""}</>}
         </small>

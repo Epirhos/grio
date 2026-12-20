@@ -94,6 +94,10 @@ export interface Tache {
   faiteLe?: IsoDateTime;
   /** Intention « si… alors » écrite par l'élève (C4), facultative. */
   siAlors?: string;
+  /** Type posé par l'élève (P4) ; absent = déduit du titre. */
+  typeTache?: import("./durees.js").TypeTache;
+  /** Durée déjà corrigée par l'élève avec son facteur (P4) : le planning ne l'ajuste pas une 2e fois. */
+  dureeCorrigee?: boolean;
 }
 
 export type TypeCreneau =

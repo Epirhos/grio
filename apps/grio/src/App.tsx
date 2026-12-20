@@ -1,3 +1,4 @@
+import { HoteTempsPasse } from "./durees/durees";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useActualisation } from "./etat/abonnements";
 import { useCaptures } from "./capture/useCaptures";
@@ -141,6 +142,7 @@ export function App() {
       {recherche && <ChoixNote web etiquette="Retrouver une note" choisir={(id) => { setRecherche(false); aller({ nom: "note", id }); }} fermer={() => setRecherche(false)} />}
       <Focus />
       <Annonce />
+      <HoteTempsPasse />
     </>
   );
 }
