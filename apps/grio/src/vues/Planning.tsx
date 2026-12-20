@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, LayoutTemplate, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
   ajouterJours, changement, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
   filtrerParVue, lundiDe, pasAvant, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
@@ -8,6 +8,7 @@ import {
 import { useGlisser, useHistorique, type Depot } from "./editionPlanning";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { ouvrirRevue } from "../revue/Revue";
+import { PanneauSemaineType } from "./SemaineType";
 import { demandePlacement } from "../navigation";
 import { estActivite, PREFERENCES_PAR_DEFAUT } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
@@ -28,7 +29,7 @@ export function Planning() {
   const [lundi, setLundi] = useState(lundiCourant());
   const [vueId, setVueId] = useState<string | null>(null);
   const [selection, setSelection] = useState<Set<string>>(new Set());
-  const [panneau, setPanneau] = useState<null | "repeter" | "vue" | "creneau">(null);
+  const [panneau, setPanneau] = useState<null | "repeter" | "vue" | "creneau" | "type">(null);
   /** Tâche choisie pour un placement à la main : la prochaine touche dans la grille la place. */
   const [tacheChoisie, setTacheChoisie] = useState<string | null>(null);
   const [propositions, setPropositions] = useState<{ tacheId: string; creneaux: Creneau[]; manque: number } | null>(null);
@@ -213,6 +214,7 @@ export function Planning() {
           <button className="btn icone discret" onClick={() => changerSemaine(1)} aria-label="Semaine suivante"><ChevronRight className="ico" /></button>
           <button className="btn discret" onClick={() => ouvrirRevue(lundi)} title="Revue de cette semaine"><CalendarCheck className="ico" />Revue</button>
           <button className="btn" onClick={() => setPanneau("creneau")}><Plus className="ico" />Créneau</button>
+          <button className="btn" onClick={() => setPanneau("type")}><LayoutTemplate className="ico" />Semaine type</button>
           <BoutonImport importe={(d) => { if (d) setLundi(lundiDe(d)); }} />
           <button className="btn" onClick={() => setSelection(new Set(visibles.map((c) => c.id)))} disabled={!visibles.length}>Toute la semaine</button>
           <button className={`btn${selection.size ? " principal" : ""}`} disabled={!selection.size} onClick={() => setPanneau("repeter")}>
@@ -367,6 +369,9 @@ export function Planning() {
         </section>
       )}
 
+      {panneau === "type" && (
+        <PanneauSemaineType lundi={lundi} visibles={visibles} selection={selectionnes} fermer={() => setPanneau(null)} faire={(ch, t) => faire(ch, t)} />
+      )}
       {panneau === "repeter" && (
         <PanneauRepeter selection={selectionnes} fermer={() => setPanneau(null)} faire={faire}
           valide={() => { setSelection(new Set()); setPanneau(null); }} />

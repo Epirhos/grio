@@ -1,4 +1,4 @@
-import type { SiteEpingle, Abonnement, Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
+import type { ModeleSemaine, SiteEpingle, Abonnement, Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -59,6 +59,10 @@ export interface Etat {
   abonnements?: Abonnement[];
   /** Sites épinglés dans Sources (J20), proposés dans Ctrl K. */
   sites?: SiteEpingle[];
+  /** Semaines types (J24), 8 au plus ; transférées avec l'archive. */
+  modeles?: ModeleSemaine[];
+  /** Dernier modèle appliqué (alternance A/B devinée). */
+  dernierModele?: { id: Id; lundi: string };
   /** Suppressions datées, transférées pour qu'un autre appareil les applique. */
   tombes?: Tombe[];
   /** Assistant IA (ADR 0008) : lu par le serveur MCP à chaque appel. Absent = désactivé. */
@@ -115,6 +119,9 @@ export type Action =
   /** Remplace tous les créneaux d'une source importée (réimport sans doublons). */
   | { type: "importer_creneaux"; sourceId: Id; creneaux: Creneau[]; espaces: Espace[] }
   | { type: "creer_espace"; espace: Espace }
+  | { type: "enregistrer_modele"; modele: ModeleSemaine }
+  | { type: "supprimer_modele"; id: Id }
+  | { type: "modele_applique"; id: Id; lundi: string }
   | { type: "maj_espace"; id: Id; modif: Partial<Omit<Espace, "id">> }
   | { type: "remplacer_espace"; espace: Espace }
   | { type: "supprimer_espace"; id: Id }

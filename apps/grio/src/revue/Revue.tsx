@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { CalendarCheck, Check, ChevronRight } from "lucide-react";
 import {
   ajouterJours, bilanSemaine, changement, inverser, laisserTomber, LIGNES_A_REPLACER, semaineARevoir, siAlorsValide,
-  LONGUEUR_MAX_SI_ALORS, type BilanSemaine, type JourSemaine, type Tache,
+  LONGUEUR_MAX_SI_ALORS, appliquerSemainesTypes, modeleSuivant, type BilanSemaine, type JourSemaine, type Tache,
 } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { dateLocale, dateLocaleDe, decalageLocal, heureCourte, isoLocal, jourAbrege, jourCourt } from "../donnees/temps";
@@ -99,6 +99,19 @@ export function Revue({ lundi, fermer, aller }: { lundi: string; fermer: () => v
     annoncer(`« ${t.titre} » laissée de côté.`, { libelle: "Annuler", faire: () => envoyer({ type: "remplacer_taches", ...avant }) });
   };
   const placer = (t: Tache) => { demandePlacement.id = t.id; fermer(); aller({ nom: "planning" }); };
+  // Semaine type à appliquer sur la semaine suivante : l'alternance A/B est devinée (dernière appliquée).
+  const modele = modeleSuivant(etat.modeles ?? [], etat.dernierModele?.lundi === suivant ? undefined : etat.dernierModele?.id);
+  const avecModele = useMemo(() => modele ? appliquerSemainesTypes({
+    modeles: [modele], lundi: suivant, semaines: 1, vacances: etat.vacances, existants: etat.creneaux, nouvelId, decalage: decalageLocal,
+  }) : null, [modele, suivant, etat.vacances, etat.creneaux]);
+  const appliquerModele = () => {
+    if (!modele || !avecModele?.creneaux.length) return;
+    const ch = changement("Semaine type", { ajoutes: avecModele.creneaux });
+    envoyer({ type: "changer_creneaux", changement: ch });
+    envoyer({ type: "modele_applique", id: modele.id, lundi: suivant });
+    annoncer(`« ${modele.nom} » appliquée à la semaine du ${jourCourt(suivant)}.`,
+      { libelle: "Annuler", faire: () => envoyer({ type: "changer_creneaux", changement: inverser(ch) }) });
+  };
   const copierSemaine = () => {
     const ch = changement("Copier la semaine", { ajoutes: b.aCopier });
     envoyer({ type: "changer_creneaux", changement: ch });
@@ -227,7 +240,8 @@ export function Revue({ lundi, fermer, aller }: { lundi: string; fermer: () => v
           </label>
         )}
         <div className="actions">
-          {b.aCopier.length > 0 && <button className="btn principal" onClick={copierSemaine}>Copier cette semaine vers la suivante ({b.aCopier.length})</button>}
+          {modele && avecModele && avecModele.creneaux.length > 0 && <button className="btn principal" onClick={appliquerModele}>Appliquer « {modele.nom} » ({avecModele.creneaux.length})</button>}
+          {b.aCopier.length > 0 && <button className={`btn${modele && avecModele?.creneaux.length ? "" : " principal"}`} onClick={copierSemaine}>Copier cette semaine vers la suivante ({b.aCopier.length})</button>}
           {b.premierUsage && <button className="btn principal" onClick={() => { fermer(); aller({ nom: "planning" }); }}>Ouvrir le Planning</button>}
         </div>
       </section>

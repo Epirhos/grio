@@ -31,6 +31,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J21 | Rappels bienveillants · **fait le 20 déc. 2026** (ADR 0018) : veille d'un rendu non planifié, questions 15 min avant un cours, matin ; 2 par jour, rien en séance ni la nuit ; proposés une fois, journal visible | C6 | Plus aucun rendu oublié, sans se sentir harcelé |
 | J22 | Exporter · **fait le 20 déc. 2026** (ADR 0019) : PDF (page de garde, formules, encre vectorielle, numéros de page) et Markdown portable (zip avec dessins en SVG, liens relatifs), réponses masquées + corrigé, notes privées exclues par défaut, PDF Android par le service d'impression | C7 | Un cours rendu ou imprimé pour réviser, sans perte |
 | J23 | Revue de la semaine · **fait le 20 déc. 2026** (ADR 0020) : carte du dimanche 17 h, Fait / À replacer / Semaine suivante, gestes annulables, copie de semaine sans doublon, « si… alors » sur la tâche clé, réflexion privée | C3, C4 (partiel) | Une semaine revue et la suivante prête en quelques minutes |
+| J24 | Semaine type · **fait le 20 déc. 2026** (ADR 0021) : enregistrer la semaine (créneaux faits main), appliquer 1 à 16 semaines, une sur deux ou A/B, vacances sautées, sans doublon, annulable ; proposée dans la revue du dimanche | R3 | Une semaine remplie en un geste |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

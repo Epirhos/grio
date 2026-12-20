@@ -52,6 +52,12 @@ function reduire(etat: Etat, action: Action): Etat {
     case "oublier_abonnement":
       // Le lien est effacé ; les cours déjà importés restent (ils deviennent un import figé).
       return { ...etat, abonnements: (etat.abonnements ?? []).filter((a) => a.id !== action.id) };
+    case "enregistrer_modele":
+      return { ...etat, modeles: [...(etat.modeles ?? []).filter((m) => m.id !== action.modele.id), action.modele] };
+    case "supprimer_modele":
+      return { ...etat, modeles: (etat.modeles ?? []).filter((m) => m.id !== action.id) };
+    case "modele_applique":
+      return { ...etat, dernierModele: { id: action.id, lundi: action.lundi } };
     case "creer_espace":
       return { ...etat, espaces: [...etat.espaces, action.espace] };
     case "maj_espace":

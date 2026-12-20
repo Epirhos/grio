@@ -74,7 +74,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | --- | --- | --- | --- |
 | R1 | Je répète un ou plusieurs créneaux sur N semaines | Sélection → Répéter ; heure murale conservée ; vacances sautées ; conflits signalés | P0 |
 | R2 | Je copie toute ma semaine vers les suivantes | Copier vers : suivante, N suivantes, semaines cochées | P0 |
-| R3 | J'enregistre et j'applique une semaine type (A/B) | Modèle nommé, appliqué à n'importe quel lundi, « une sur deux » | P1 |
+| R3 | J'enregistre et j'applique une semaine type (A/B) | Modèle nommé, appliqué à n'importe quel lundi, « une sur deux » || P1 — fait en J24 |
 | R4 | Je modifie une occurrence ou toute la série | Choix « Cette fois / Toutes les suivantes » | P1 |
 | A1 | Je crée des espaces activités (sport, réseaux, écriture, projet, création) | Mêmes notes, tâches, créneaux ; groupe « Activités » dans la barre latérale | P1 |
 | A2 | Je protège un créneau d'activité | Le planificateur place le travail autour | P1 |

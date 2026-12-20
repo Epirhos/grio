@@ -744,3 +744,15 @@ body.sources-ouvert .barre-editeur{flex-wrap:wrap;overflow-x:visible}
 .pied-revue{display:flex;justify-content:flex-end;gap:var(--sp-2)}
 .reglage-ligne{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-2)}
 .reglage-ligne select,.reglage-ligne input{height:32px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface);color:var(--text);padding:0 8px;font:inherit}
+
+/* Semaine type (J24) */
+.panneau-semaine-type>.entete{display:flex;align-items:flex-start;flex-wrap:nowrap;gap:var(--sp-3)}
+.panneau-semaine-type>.entete>div:first-child{flex:1;min-width:0}
+.panneau-semaine-type .ligne.modele{flex-direction:column;align-items:stretch;gap:4px;padding:var(--sp-2) 0}
+.panneau-semaine-type .ligne.modele .titre.nu{background:none;border:0;padding:0;font:inherit;color:var(--text);text-align:left;cursor:pointer;flex:1;min-width:0}
+.panneau-semaine-type .ligne.modele.choisi .titre.nu{font-weight:600}
+.panneau-semaine-type .ligne.modele .fin{display:flex;gap:2px;flex-wrap:wrap;margin-left:-8px}
+.panneau-semaine-type .renommer,.panneau-semaine-type .nom-modele{height:32px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface);color:var(--text);padding:0 8px;font:inherit;flex:1;min-width:0}
+.options-semaine-type{display:flex;flex-direction:column;gap:var(--sp-2)}
+.options-semaine-type .choix{margin:var(--sp-2) 0;flex-wrap:wrap}
+.apercu-phrase{font-size:var(--fs-13);margin:var(--sp-2) 0}
