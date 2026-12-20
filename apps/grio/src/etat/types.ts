@@ -27,6 +27,8 @@ export interface NoteBrouillon {
   creneauId?: Id;
   /** Privée : jamais transmise à un assistant IA. */
   privee?: boolean;
+  /** Page web gardée (J32) : adresse d'origine. Contenu tiers, privée par défaut. */
+  sourceWeb?: string;
   /** Cours seulement proposé par Grio (créneau en cours), pas encore choisi par l'élève. Non écrit sur le disque. */
   propose?: boolean;
 }

@@ -6,8 +6,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { ArrowLeft, ArrowRight, ExternalLink, Globe, Quote, RotateCw, Star, X } from "lucide-react";
-import { extraitValide, sourcesDeNote, type Extrait, type Moteur } from "@grio/core";
+import { ArrowLeft, ArrowRight, BookmarkPlus, ExternalLink, Globe, Quote, RotateCw, Star, X } from "lucide-react";
+import { extraitValide, pageEnMarkdown, sourcesDeNote, type BlocPage, type Extrait, type Moteur } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { annoncer } from "../composants/Annonce";
 import { lireSources, majSources, ouvrirSources, useSources } from "./etat";
@@ -31,6 +31,10 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
   const zone = useRef<HTMLDivElement>(null);
   const cree = useRef(false);
   const note = etat.notes.find((n) => n.id === noteId);
+  const noteRef = useRef(note);
+  noteRef.current = note;
+  const etatRef = useRef(etat);
+  etatRef.current = etat;
 
   useEffect(() => { largeurRef.current = largeur; document.documentElement.style.setProperty("--largeur-sources", `${(largeur * 100).toFixed(1)}vw`); }, [largeur]);
   useEffect(() => { if (!s.chargement) setAdresse(s.url); }, [s.url, s.chargement]);
@@ -87,6 +91,21 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
       listen("grio://sources-capture", (e) => {
         const x = extraitValide(e.payload);
         if (x) setExtrait(x); else annoncer("Sélectionne d'abord un passage dans la page, puis « Citer ».");
+      }),
+      listen<{ url: string; titre: string; site: string; auteur: string; date: string; blocs: BlocPage[] }>("grio://sources-page", (e) => {
+        const p = e.payload;
+        if (!p.blocs?.length) { annoncer("Rien de lisible sur cette page : essaie « Citer la sélection »."); return; }
+        const maintenant = new Date().toISOString();
+        const { titre, markdown, tronquee } = pageEnMarkdown({ ...p, ...(p.site ? { site: p.site } : {}), ...(p.auteur ? { auteur: p.auteur } : {}), ...(p.date ? { date: p.date } : {}) }, maintenant);
+        const id = nouvelId();
+        const cours = noteRef.current?.espaceId;
+        // Contenu d'un tiers : privé par défaut (jamais transmis à l'IA), adresse d'origine gardée.
+        envoyer({ type: "creer_note", note: { id, titre, texte: markdown, modifieLe: maintenant, creeLe: maintenant, privee: true, sourceWeb: p.url, ...(cours ? { espaceId: cours } : {}) } });
+        const ou = cours ? `dans « ${etatRef.current.espaces.find((x) => x.id === cours)?.nom ?? "ce cours"} »` : "dans « À ranger »";
+        annoncer(`Page gardée ${ou}, privée${tronquee ? " (début seulement, page très longue)" : ""}.`, { libelle: "Ouvrir", faire: () => {
+          history.pushState({ route: { nom: "note", id } }, "");
+          window.dispatchEvent(new PopStateEvent("popstate", { state: { route: { nom: "note", id } } }));
+        } });
       }),
       listen<string>("grio://sources-raccourci", (e) => {
         if (e.payload === "capturer") capturer();
@@ -163,6 +182,9 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
       <div className="barre-sources secondaire">
         <button className="btn principal petit" disabled={!s.url} onClick={capturer} title="Sélectionne un passage dans la page, puis Citer (Ctrl Maj C)">
           <Quote className="ico" />Citer la sélection
+        </button>
+        <button className="btn petit" disabled={!s.url} onClick={() => void invoke("sources_garder").catch(erreur)} title="Garder une copie lisible de la page dans le coffre, pour la lire hors ligne">
+          <BookmarkPlus className="ico" />Garder la page
         </button>
         <span className="t3 titre-page">{s.titre}</span>
       </div>

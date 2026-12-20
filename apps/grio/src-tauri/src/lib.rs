@@ -74,6 +74,7 @@ pub fn run() {
             sources::sources_aller,
             sources::sources_naviguer,
             sources::sources_capturer,
+            sources::sources_garder,
             sources::sources_fermer,
             sources::sources_navigateur,
             sources::sources_effacer_donnees

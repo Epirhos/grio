@@ -829,3 +829,14 @@ mark{background:var(--surligne);color:inherit;border-radius:2px;padding:0 1px}
 .si-alors-ouvrir{align-self:flex-start;margin:var(--sp-2) 0}
 .ligne-si-alors{margin:6px 0 0;font-size:var(--fs-13);color:var(--text-2);border-left:2px solid var(--separator);padding-left:var(--sp-2)}
 .focus .ligne-si-alors{border:0;padding:0;text-align:center;font-size:var(--fs-15,.9375rem)}
+
+/* Page gardée et mode lecture (J32) */
+.contenu-tiers{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--fs-13);color:var(--text-2);margin:var(--sp-2) 0}
+.contenu-tiers .badge{border:1px solid var(--separator);border-radius:999px;padding:1px 8px;color:var(--text-2)}
+.contenu-tiers .lien{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer}
+.barre-lecture{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding:var(--sp-2) 0;border-bottom:1px solid var(--separator)}
+.mode-lecture .barre-editeur,.mode-lecture .fil,.mode-lecture .ranger,.mode-lecture .liens-note,.mode-lecture .indice-liens,.mode-lecture .liste-surlignages,.mode-lecture .contexte-note,.mode-lecture .actions,.mode-lecture .bloc{display:none!important}
+.page.mode-lecture{max-width:calc(68ch + 2 * var(--sp-6));margin-left:auto;margin-right:auto}
+.mode-lecture .contenu-tiers{justify-content:flex-start}
+.mode-lecture .tiptap{font-size:1.0625rem;line-height:1.75}
+.mode-lecture .tiptap p{margin:0 0 1em}

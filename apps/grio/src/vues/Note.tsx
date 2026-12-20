@@ -3,7 +3,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, Camera, CircleHelp, Highlighter, Download, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { BookA, BookOpen, Camera, CircleHelp, Highlighter, Download, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
 import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
 import { EditeurFormule } from "../formules/EditeurFormule";
 import { ouvrirSources, sourcesDisponible } from "../sources/etat";
@@ -434,6 +434,14 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
   const n = etat.notes.find((x) => x.id === id);
   const [reformule, setReformule] = useState(false);
   const [exporter, setExport] = useState(false);
+  const [lecture, setLecture] = useState(false);
+  useEffect(() => {
+    if (!lecture) return;
+    // Échap quitte la lecture (pas la note).
+    const f = (e: KeyboardEvent) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setLecture(false); } };
+    window.addEventListener("keydown", f, true);
+    return () => window.removeEventListener("keydown", f, true);
+  }, [lecture]);
 
   if (!n) return <div className="page"><p className="vide">Cette note n'existe plus.</p></div>;
   const e = etat.espaces.find((x) => x.id === n.espaceId);
@@ -443,7 +451,8 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
   const coursNote = e && !estActivite(e);
 
   return (
-    <div className="page">
+    <div className={`page${lecture ? " mode-lecture" : ""}`}>
+      {lecture && <div className="barre-lecture"><span className="t3">Lecture</span><button className="btn" onClick={() => setLecture(false)}>Quitter la lecture</button></div>}
       <p className="fil">
         <button onClick={() => aller({ nom: "classeur", onglet: e && estActivite(e) ? "activites" : "cours" })}>Classeur</button> /
         {e ? <button onClick={() => aller({ nom: "espace", id: e.id })}>{e.nom}</button> : <span> À ranger</span>}
@@ -452,8 +461,15 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
           onClick={() => envoyer({ type: "note_privee", id, privee: !n.privee })}>
           {n.privee ? <Lock className="ico" /> : <LockOpen className="ico" />}{n.privee ? "Privée" : "Rendre privée"}
         </button>
+        <button className="privee" onClick={() => setLecture(true)} title="Lire sans les outils (Échap pour revenir)"><BookOpen className="ico" />Lire</button>
         <button className="privee" onClick={() => setExport(true)} title="PDF ou Markdown"><Download className="ico" />Exporter</button>
       </p>
+      {n.sourceWeb && (
+        <p className="contenu-tiers">
+          <span className="badge">Contenu tiers</span> Copie pour ton usage personnel, à citer si tu la reprends.
+          {sourcesDisponible() && <button className="lien" onClick={() => ouvrirSources(n.sourceWeb!)}>Rouvrir la page</button>}
+        </p>
+      )}
       <RangerDans note={n} />
       {exporter && <DialogueExport notes={[n]} fermer={() => setExport(false)} />}
       {coursNote && aProposer(etat, n) && <BandeauReformuler note={n} commencer={() => setReformule(true)} />}

@@ -39,6 +39,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J29 | Ce que je sais · **fait le 20 déc. 2026** (ADR 0026) : maîtrise par notion (≥ 80 % des cartes, jamais une moyenne), barre neutre, « À consolider » + « Réviser ces cartes », projection en fourchette avant un contrôle, régularité facultative sans série | P7 | Le bilan montre ce que l'élève sait |
 | J30 | Durées personnelles · **fait le 20 déc. 2026** (ADR 0027) : facteur réel/prévu par cours + type (médiane, ≥ 3 mesures fiables), proposition « souvent 1 h 30 pour 1 h prévue », ajustement du planning facultatif (≥ 5), temps passé en une touche, historique effaçable | P4 | Le planning colle au vrai rythme de l'élève |
 | J31 | Si… alors à la création · **fait le 20 déc. 2026** (ADR 0028) : champ sur la fiche (déplié > 1 h ou avec échéance), ébauche grisée sans heure inventée + « Utiliser », action après ajout rapide, phrase affichée sur Prochain pas et au focus | C4 | Démarrer devient un réflexe |
+| J32 | Page gardée et mode lecture · **fait le 20 déc. 2026** (ADR 0029) : « Garder la page » dans Sources (extraction lisible, revalidée par Rust), Markdown neutre, note privée « Contenu tiers », mode lecture 68 caractères | S5 | Lire et garder ses sources, même sans réseau |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

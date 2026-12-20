@@ -31,3 +31,4 @@ export * from "./semaineType.js";
 export * from "./surlignage.js";
 export * from "./echauffement.js";
 export * from "./durees.js";
+export * from "./lecture.js";

@@ -65,6 +65,7 @@ export function DialogueExport({ notes: initiales, cours, fermer }: { notes: Not
               Inclure les notes privées ({nbPrivees})</label>}
             {privees && <p className="message-calme">Le fichier exporté n'est pas protégé : toute personne qui l'a peut le lire.</p>}
           </>}
+          {notes.some((n) => n.sourceWeb) && <p className="message-calme">Contient une page gardée (contenu tiers) : copie pour ton usage personnel, à ne pas diffuser telle quelle.</p>}
         </details>
         <div className="actions" style={{ justifyContent: "flex-end" }}><button className="btn discret" onClick={fermer}>Annuler</button></div>
       </div>

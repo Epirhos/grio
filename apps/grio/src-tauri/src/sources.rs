@@ -56,6 +56,83 @@ fn script_capture(jeton: &str) -> String {
 }})();"#)
 }
 
+/// Lecture de la page (J32, ADR 0029) : blocs lisibles, sans image ni lien actif. Rust revalide tout.
+fn script_lecture(jeton: &str) -> String {
+    format!(r#"(() => {{
+  const m = (q) => {{ const el = document.querySelector(q); return (el && el.getAttribute("content")) || ""; }};
+  const racine = document.querySelector("article") || document.querySelector("main,[role=main]") || (() => {{
+    let mieux = document.body, max = 0;
+    for (const el of document.querySelectorAll("div,section")) {{ const n = el.querySelectorAll(":scope > p").length; if (n > max) {{ max = n; mieux = el; }} }}
+    return mieux;
+  }})();
+  const exclus = "nav,header,footer,aside,form,script,style,noscript,iframe,svg,button,[role=navigation],[aria-hidden=true],.ad,.ads,.pub,.cookie,.newsletter,.share,.comments";
+  const types = {{ H1: "h1", H2: "h2", H3: "h3", H4: "h3", P: "p", BLOCKQUOTE: "q", PRE: "code" }};
+  const blocs = []; let total = 0;
+  const vu = new Set();
+  for (const el of racine.querySelectorAll("h1,h2,h3,h4,p,li,blockquote,pre")) {{
+    if (blocs.length >= 2000 || total > 100000) break;
+    if (el.closest(exclus)) continue;
+    let anc = el.parentElement, dedans = false;
+    while (anc && anc !== racine) {{ if (vu.has(anc)) {{ dedans = true; break; }} anc = anc.parentElement; }}
+    if (dedans) continue;
+    vu.add(el);
+    const t = el.tagName === "LI" ? (el.parentElement && el.parentElement.tagName === "OL" ? "ol" : "li") : types[el.tagName];
+    const x = (el.tagName === "PRE" ? el.innerText : el.innerText.replace(/\s+/g, " ")).trim().slice(0, 4000);
+    if (!t || x.length < 2) continue;
+    blocs.push({{ t, x }}); total += x.length;
+  }}
+  const d = JSON.stringify({{ jeton: "{jeton}", titre: String(m('meta[property="og:title"]') || document.title || "").slice(0, 300),
+    site: String(m('meta[property="og:site_name"]')).slice(0, 300), auteur: String(m('meta[name="author"]')).slice(0, 300),
+    date: String(m('meta[property="article:published_time"]') || m('meta[name="date"]')).slice(0, 40), blocs }});
+  location.href = "grio-page://p/?d=" + encodeURIComponent(d);
+}})();"#)
+}
+
+#[derive(serde::Serialize, Clone)]
+pub struct BlocPage { t: String, x: String }
+
+#[derive(serde::Serialize, Clone)]
+pub struct PageLue { url: String, titre: String, site: String, auteur: String, date: String, blocs: Vec<BlocPage> }
+
+const TYPES_BLOC: [&str; 8] = ["h1", "h2", "h3", "p", "li", "ol", "q", "code"];
+
+/// Revalide les blocs envoyés par la page (hostile) : types connus, bornes, total ≤ 110 000 caractères.
+fn blocs_valides(v: Option<&serde_json::Value>) -> Vec<BlocPage> {
+    let mut res = Vec::new();
+    let mut total = 0usize;
+    for b in v.and_then(|x| x.as_array()).map(|a| a.as_slice()).unwrap_or(&[]).iter().take(2000) {
+        let t = b.get("t").and_then(|x| x.as_str()).unwrap_or("");
+        if !TYPES_BLOC.contains(&t) { continue; }
+        let x = borne(b.get("x"), 4000);
+        if x.is_empty() { continue; }
+        total += x.chars().count();
+        if total > 110_000 { break; }
+        res.push(BlocPage { t: t.to_string(), x });
+    }
+    res
+}
+
+fn recevoir_page<R: Runtime>(app: &AppHandle<R>, url: &Url) {
+    let Some(d) = url.query_pairs().find(|(k, _)| k == "d").map(|(_, v)| v.into_owned()) else { return };
+    if d.len() > 1024 * 1024 { return; }
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(&d) else { return };
+    let attendu = ATTENTE.lock().unwrap_or_else(|e| e.into_inner()).take();
+    let Some((jeton, quand)) = attendu else { return };
+    if quand.elapsed() > Duration::from_secs(10) || v.get("jeton").and_then(|j| j.as_str()) != Some(jeton.as_str()) { return; }
+    let Some(vue) = app.get_webview(LIBELLE) else { return };
+    let Ok(page) = vue.url() else { return };
+    if web(page.as_str()).is_err() { return; }
+    let p = PageLue {
+        url: page.to_string(),
+        titre: borne(v.get("titre"), MAX_CHAMP),
+        site: borne(v.get("site"), 120),
+        auteur: borne(v.get("auteur"), 120),
+        date: borne(v.get("date"), 40),
+        blocs: blocs_valides(v.get("blocs")),
+    };
+    let _ = app.emit_to("principale", "grio://sources-page", p);
+}
+
 #[derive(serde::Serialize, Clone)]
 pub struct Extrait { texte: String, url: String, titre: String, auteur: String, date: String, site: String }
 
@@ -99,6 +176,10 @@ fn naviguer<R: Runtime>(app: &AppHandle<R>, url: &Url) -> bool {
         }
         "grio-capture" => {
             recevoir_capture(app, url);
+            false
+        }
+        "grio-page" => {
+            recevoir_page(app, url);
             false
         }
         _ => false, // file:, javascript:, mailto:, intent:… : refusés
@@ -213,6 +294,15 @@ pub fn sources_capturer<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     v.eval(script_capture(&jeton)).map_err(|e| e.to_string())
 }
 
+/// L'élève a cliqué « Garder la page » : jeton à usage unique, puis lecture des blocs lisibles.
+#[tauri::command]
+pub fn sources_garder<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    let v = app.get_webview(LIBELLE).ok_or("Sources fermé.")?;
+    let jeton = nouveau_jeton();
+    *ATTENTE.lock().unwrap_or_else(|e| e.into_inner()) = Some((jeton.clone(), Instant::now()));
+    v.eval(script_lecture(&jeton)).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub fn sources_fermer<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     if let Some(v) = app.get_webview(LIBELLE) { v.close().map_err(|e| e.to_string())?; }
@@ -251,6 +341,14 @@ mod tests {
     fn adresses() {
         assert!(web("https://fr.wikipedia.org/wiki/TCP").is_ok());
         for u in ["file:///C:/x", "javascript:alert(1)", "https://a:b@x.fr", "data:text/html,x", "grio-capture://c/"] { assert!(web(u).is_err(), "{u}"); }
+    }
+    #[test]
+    fn blocs_page() {
+        let v = serde_json::json!([{ "t": "p", "x": "a\u{0}b" }, { "t": "script", "x": "alert(1)" }, { "t": "h2", "x": 5 }, { "t": "li", "x": "ok" }]);
+        let b = blocs_valides(Some(&v));
+        assert_eq!(b.len(), 2);
+        assert_eq!(b[0].x, "ab");
+        assert_eq!(b[1].t, "li");
     }
     #[test]
     fn bornes() {

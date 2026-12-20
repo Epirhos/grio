@@ -29,9 +29,16 @@ export interface NoteCoffre {
   creneauId?: Id;
   /** Note privée : jamais transmise à un assistant IA (ADR 0008). */
   privee?: boolean;
+  /** Page web gardée hors ligne (J32) : son adresse d'origine, http(s) seulement. Contenu tiers. */
+  sourceWeb?: string;
   /** Version (horloge logique) et dernière version commune, pour le transfert entre appareils (ADR 0009). */
   hlc?: string;
   sync?: string;
+}
+
+/** Adresse web acceptée (http, https, sans identifiants). */
+export function adresseWebValide(s: string): boolean {
+  try { const u = new URL(s); return (u.protocol === "http:" || u.protocol === "https:") && !u.username && !u.password && s.length <= 2048; } catch { return false; }
 }
 
 /** Identifiant sûr pour un nom de fichier : lettres, chiffres, tiret, 1 à 64 caractères. */
@@ -49,6 +56,7 @@ export function noteVersFichier(n: NoteCoffre): string {
     ...(n.creeLe ? [`cree: ${n.creeLe}`] : []),
     ...(n.creneauId ? [`creneau: ${JSON.stringify(n.creneauId)}`] : []),
     ...(n.privee ? ["privee: true"] : []),
+    ...(n.sourceWeb && adresseWebValide(n.sourceWeb) ? [`source: ${JSON.stringify(n.sourceWeb)}`] : []),
     ...(n.hlc ? [`version: ${n.hlc}`] : []),
     ...(n.sync ? [`commune: ${n.sync}`] : []),
     "---",
@@ -98,6 +106,7 @@ export function fichierVersNote(contenu: string, idParDefaut: Id, espaceParDefau
     ...(lire("cree") ? { creeLe: lire("cree") as string } : {}),
     ...(lire("creneau") ? { creneauId: lire("creneau") as string } : {}),
     ...(lire("privee") === "true" ? { privee: true } : {}),
+    ...(adresseWebValide(lire("source") ?? "") ? { sourceWeb: lire("source") as string } : {}),
     ...(/^[0-9a-z]{9}-[0-9a-z]{4}-[A-Za-z0-9-]{1,64}$/.test(lire("version") ?? "") ? { hlc: lire("version") as string } : {}),
     ...(/^[0-9a-z]{9}-[0-9a-z]{4}-[A-Za-z0-9-]{1,64}$/.test(lire("commune") ?? "") ? { sync: lire("commune") as string } : {}),
   };
