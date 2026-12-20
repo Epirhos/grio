@@ -39,7 +39,7 @@ jobs:
         include:
           - os: ubuntu-22.04
             nom: linux
-          - os: macos-14
+          - os: macos-15
             nom: macos
             args: --target universal-apple-darwin
           - os: windows-2022
@@ -60,10 +60,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - run: npm ci
+      # tauri-build vérifie dès la compilation l'interface (frontendDist) et les ressources (serveur MCP).
+      - name: Interface et serveur MCP
+        working-directory: apps/grio
+        run: npm run build --prefix ../../packages/mcp-server && npm run build
       - name: Tests Rust
         if: matrix.nom != 'macos'
         working-directory: apps/grio/src-tauri
-        run: cargo test --locked
+        shell: bash
+        # En cas d'échec, les lignes d'erreur deviennent des annotations lisibles sans droits d'administration.
+        run: |
+          set -o pipefail
+          cargo test --locked 2>&1 | tee ../../../test-rust.log || {
+            grep -E "^error(\[|:)|panicked at|^test .* FAILED|FAILED|^---- " ../../../test-rust.log | head -20 | while IFS= read -r l; do echo "::error title=Tests Rust::$l"; done
+            exit 1
+          }
       - name: Paquet
         working-directory: apps/grio
         run: npx tauri build ${{ matrix.args }}
@@ -82,7 +93,7 @@ jobs:
   ios:
     needs: verifier
     if: github.event_name == 'workflow_dispatch' && inputs.ios
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
