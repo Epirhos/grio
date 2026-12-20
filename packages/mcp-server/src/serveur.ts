@@ -4,7 +4,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { lireCoffre } from "./disque.js";
-import { envelopper } from "./enveloppe.js";
+import { envelopper, tokensDe } from "./enveloppe.js";
 import { journaliser, purger } from "./journal.js";
 import { lireReglages, MESSAGE_REFUS, refus } from "./reglages.js";
 import { idsDe, VueIA } from "./vue.js";
@@ -37,11 +37,13 @@ export function creerServeur(dossier: string, horloge: () => Date = () => new Da
       const res = faire(new VueIA(coffre.etat, coffre.notes, reglages, maintenant));
       const erreur = !!res && typeof res === "object" && !Array.isArray(res) && "erreur" in res;
       const ids = erreur ? [] : idsDe(res);
+      const envoi = erreur ? "" : envelopper(res);
       await journaliser(dossier, {
         date: maintenant.toISOString(), outil, parametres, resultat: erreur ? "erreur" : "lu",
         elements: Array.isArray(res) ? res.length : erreur ? 0 : 1, ids, serveur: VERSION,
+        ...(envoi ? { tokens: tokensDe(envoi) } : {}),
       });
-      return erreur ? texte(String((res as { erreur: string }).erreur), true) : texte(envelopper(res));
+      return erreur ? texte(String((res as { erreur: string }).erreur), true) : texte(envoi);
     } catch {
       // Journal impossible à écrire : rien n'est transmis.
       return texte("Le journal d'accès de Grio ne peut pas être écrit : par sécurité, aucune donnée n'est transmise.", true);
@@ -67,9 +69,13 @@ export function creerServeur(dossier: string, horloge: () => Date = () => new Da
 
   serveur.registerTool("lire_note", {
     title: "Lire une note", annotations: lecture,
-    description: "Contenu Markdown d'une note, ses liens sortants et les notes qui la citent.",
-    inputSchema: { id: z.string().regex(/^[A-Za-z0-9-]{1,64}$/).describe("Id de la note") },
-  }, (a) => appel("lire_note", a, (v) => v.lire_note(a.id)));
+    description: "Note en Markdown (entière si courte, sinon passages utiles à « question » et sommaire), ses liens et les notes qui la citent.",
+    inputSchema: {
+      id: z.string().regex(/^[A-Za-z0-9-]{1,64}$/).describe("Id de la note"),
+      question: z.string().max(300).optional().describe("Ce que tu cherches : une note longue renvoie alors les passages utiles"),
+      budget: z.number().int().min(300).max(12000).optional().describe("Tokens au plus pour le texte (3000 par défaut)"),
+    },
+  }, (a) => appel("lire_note", a, (v) => v.lire_note(a.id, a.question, a.budget ?? 3000)));
 
   serveur.registerTool("lister_taches", {
     title: "Lister les tâches", annotations: lecture,

@@ -46,6 +46,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J36 | Partager vers Grio · **fait le 20 déc. 2026** (ADR 0033) : Grio dans le menu Partager d'Android (texte, liens), plugin lecture seule borné, feuille Note / À une note / Tâche, note privée « Contenu tiers », lien jamais ouvert | parité téléphone | Garder un lien ou un passage en deux taps |
 | J37 | Accessibilité · **fait le 20 déc. 2026** (ADR 0034) : gris conformes AA (test de contraste sur tous les fonds), focus visible partout, cibles 44 px, contraste élevé et couleurs forcées du système, audit des écrans sans problème, déclaration dans À propos | qualité | Lisible par tous, en classe comme en bibliothèque |
 | J38 | Mots écrits · **fait le 20 déc. 2026** (ADR 0035) : objectif en mots par semaine (activité ou cours), mots ajoutés pendant un focus seulement, texte collé exclu, « Séance de relecture » à zéro, compteur discret désactivable | productivité | Le roman, le mémoire, la dissertation avancent, mesurés sans surveillance |
+| J39 | IA sobre · **fait le 20 déc. 2026** (ADR 0036) : réponses MCP compactes et élaguées, passages ciblés par question dans un budget de tokens, secrets masqués à la sortie, tokens estimés au journal, carte du code `docs/CONTEXTE.md` pour le développement | IA | Moins de données qui sortent, moins de coût, mêmes réponses |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

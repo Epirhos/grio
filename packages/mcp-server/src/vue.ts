@@ -6,7 +6,7 @@
  *   mais sans titre ni cours.
  */
 import {
-  sansEncre,
+  sansEncre, passagesPertinents,
   IndexNotes, avancement, cartesDe, enfantsTries, entrelacer, etatsDepuisJournal, fileDuJour, titreDeNote,
   JOURNEES_PAR_DEFAUT, type Alias, type Creneau, type EntreeJournal, type Espace, type NoteCoffre, type Tache,
 } from "@grio/core";
@@ -91,12 +91,21 @@ export class VueIA {
     });
   }
 
-  lire_note(id: string) {
+  /**
+   * Une note courte arrive entière ; une note longue, seulement les passages utiles à la question, dans le budget
+   * de tokens, avec son sommaire (J39). L'assistant peut redemander avec une autre question ou un budget plus grand.
+   */
+  lire_note(id: string, question?: string, budget = 3000) {
     const n = this.noteVisible(id);
     if (!n) return { erreur: "Note introuvable ou non partagée." };
+    const sel = passagesPertinents(this.texteSur(n), question, budget);
     return {
       id: n.id, titre: titreDeNote(n), cours: this.nomCours(n.espaceId), modifie: n.modifieLe,
-      texte: this.texteSur(n),
+      ...(sel.complet ? { texte: sel.passages[0]?.texte ?? "" } : {
+        sommaire: sel.sommaire,
+        passages: sel.passages.map((p) => (p.titre ? { section: p.titre, texte: p.texte } : { texte: p.texte })),
+        partiel: `${sel.omis} passage(s) non envoyé(s) : préciser la question ou augmenter le budget pour en voir d'autres.`,
+      }),
       liens: this.index.sortants(n.id).map((s) => (s.cible ? { id: s.cible, titre: s.affiche } : { titre: NON_PARTAGEE })),
       retroliens: this.index.retroliens(n.id).map((r) => ({ id: r.source, titre: this.index.titre(r.source), contexte: r.contexte })),
     };

@@ -36,3 +36,4 @@ export * from "./pauses.js";
 export * from "./agendas.js";
 export * from "./partage.js";
 export * from "./mots.js";
+export * from "./budget.js";

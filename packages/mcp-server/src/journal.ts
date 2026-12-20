@@ -18,6 +18,8 @@ export interface EntreeAcces {
   ids: string[];
   /** Version du serveur : Grio sait ainsi que l'extension est branchée, et laquelle (J16). */
   serveur?: string;
+  /** Tokens estimés de la réponse envoyée (J39) : l'élève voit ce que coûte chaque lecture. */
+  tokens?: number;
 }
 
 async function cheminSur(dossier: string): Promise<string> {

@@ -173,3 +173,24 @@ test("J15 : les liens d'emploi du temps ne sont jamais lus", async () => {
   }
   await rm(d, { recursive: true });
 });
+
+test("budget : note longue ciblée, JSON compact, secrets masqués, tokens au journal", async () => {
+  const d = await coffre(ACTIF);
+  const bla = Array.from({ length: 200 }, (_, i) => `Paragraphe ${i} : rappels généraux sur les réseaux, sans rapport précis.`).join("\n\n");
+  await writeFile(join(d, "notes", "n6.md"), note("n6", "Cours long", "e1", `# Début\n\nContact : prof.reseaux@lycee.fr, mot de passe : Wifi1234\n\n${bla}\n\n# Handshake\n\nLe three-way handshake de TCP : SYN, SYN-ACK, ACK.\n\n# Fin`));
+  const { appeler } = await client(d);
+  const r = await appeler("lire_note", { id: "n6", question: "Comment se passe le handshake ?", budget: 400 });
+  const n6 = donnees(r.texte);
+  assert.equal(n6.texte, undefined);
+  assert.ok(n6.passages.some((p) => p.texte.includes("SYN-ACK")));
+  assert.deepEqual(n6.sommaire, ["Début", "Handshake", "Fin"]);
+  assert.ok(r.texte.length < 3000, `réponse de ${r.texte.length} caractères`);
+  assert.doesNotMatch(r.texte, /\n {1,}"/); // JSON compact
+  const complet = await appeler("lire_note", { id: "n6", budget: 12000 });
+  assert.doesNotMatch(complet.texte, /prof\.reseaux@|Wifi1234/);
+  assert.match(complet.texte, /\[e-mail masqué\]/);
+  const journal = (await readFile(join(d, "acces-ia.jsonl"), "utf8")).trim().split("\n").map((l) => JSON.parse(l));
+  const lu = journal.filter((e) => e.outil === "lire_note");
+  assert.ok(lu[0].tokens > 0 && lu[0].tokens < 800 && lu[1].tokens > lu[0].tokens);
+  await rm(d, { recursive: true });
+});

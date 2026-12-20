@@ -11,7 +11,7 @@ import { dansApp } from "../etat/stockage";
 import type { ReglagesIA } from "../etat/types";
 import { Pastille } from "./communs";
 
-interface Acces { date: string; outil: string; parametres: Record<string, unknown>; resultat: "lu" | "refuse" | "erreur"; elements: number; serveur?: string }
+interface Acces { date: string; outil: string; parametres: Record<string, unknown>; resultat: "lu" | "refuse" | "erreur"; elements: number; serveur?: string; tokens?: number }
 
 const NOMS_OUTILS: Record<string, string> = {
   lister_cours: "a listé tes cours", chercher_notes: "a cherché dans tes notes", lire_note: "a lu une note",
@@ -39,7 +39,8 @@ export function AssistantIA() {
           <div className="information-ia">
             <p><b>Ce que ça permet.</b> Un assistant que tu installes (Claude Desktop, par exemple) pourra <b>lire</b> les notes, tâches, Planning et cartes des cours que tu choisis, pour t'aider à t'organiser ou t'interroger. Il ne peut <b>rien modifier</b>.</p>
             <p><b>Ce qui sort de ton ordinateur.</b> Ce que l'assistant lit est envoyé au fournisseur de cette IA (Anthropic pour Claude, par exemple) pour qu'il te réponde, selon ses propres conditions. Grio, lui, n'envoie rien.</p>
-            <p><b>Jamais transmis.</b> Les notes marquées « Privée » et les cours que tu ne partages pas.</p>
+            <p><b>Jamais transmis.</b> Les notes marquées « Privée » et les cours que tu ne partages pas. Même dans une note partagée, Grio masque les mots de passe, clés, IBAN, numéros de carte, adresses e-mail et numéros de téléphone.</p>
+            <p><b>Sobre.</b> Grio n'envoie que le nécessaire : des extraits plutôt que des notes entières, sans mise en forme inutile. Moins de données qui sortent, des réponses plus rapides, moins d'énergie.</p>
             <p><b>Âge.</b> Chaque assistant fixe son âge minimum (Claude.ai : 18 ans). Si tu es mineur, parles-en à un parent avant de l'activer.</p>
             <p><b>Prudence.</b> Si ton assistant a aussi accès au web ou à d'autres outils, un texte piégé (dans une note copiée d'Internet, par exemple) pourrait essayer de lui faire envoyer tes notes ailleurs. Grio marque tout ce qu'il transmet comme simple donnée, mais évite de combiner Grio avec des outils capables d'écrire sur le web.</p>
             <p className="t3">Chaque lecture est notée dans un journal visible ici, conservé 30 jours.</p>
@@ -200,17 +201,20 @@ function Journal() {
   const debut = new Date(); debut.setHours(0, 0, 0, 0);
   const auj = acces.filter((a) => Date.parse(a.date) >= debut.getTime());
   const lus = auj.filter((a) => a.resultat === "lu");
+  const tokens = lus.reduce((s, a) => s + (a.tokens ?? 0), 0);
+  const k = (n: number) => (n >= 1000 ? `${String(Math.round(n / 100) / 10).replace(".", ",")} k` : String(n));
   return (
     <div className="journal-ia">
       <span className="sous-etiquette">Ce que l'assistant a lu</span>
-      <p className="t2">{auj.length === 0 ? "Rien aujourd'hui." : `Aujourd'hui : ${lus.length} lecture${lus.length > 1 ? "s" : ""}${auj.length > lus.length ? `, ${auj.length - lus.length} refusée${auj.length - lus.length > 1 ? "s" : ""}` : ""}.`}</p>
+      <p className="t2">{auj.length === 0 ? "Rien aujourd'hui." : `Aujourd'hui : ${lus.length} lecture${lus.length > 1 ? "s" : ""}${auj.length > lus.length ? `, ${auj.length - lus.length} refusée${auj.length - lus.length > 1 ? "s" : ""}` : ""}${tokens ? `, ~${k(tokens)} tokens envoyés` : ""}.`}</p>
       {acces.length > 0 && (
         <>
           <ul className="lignes-journal">
             {acces.slice(0, 12).map((a, i) => (
               <li key={i}><span className="t3">{heure(a.date)}</span> {NOMS_OUTILS[a.outil] ?? a.outil}
                 {typeof a.parametres.requete === "string" ? ` « ${a.parametres.requete} »` : ""}
-                {a.resultat === "refuse" ? " · refusé" : a.resultat === "erreur" ? " · rien trouvé" : a.elements > 1 ? ` · ${a.elements} éléments` : ""}</li>
+                {a.resultat === "refuse" ? " · refusé" : a.resultat === "erreur" ? " · rien trouvé" : a.elements > 1 ? ` · ${a.elements} éléments` : ""}
+                {a.tokens ? <span className="t3"> · ~{k(a.tokens)} tokens</span> : null}</li>
             ))}
           </ul>
           <button className="btn discret" onClick={() => invoke("effacer_journal_ia").then(charger)}>Effacer le journal</button>

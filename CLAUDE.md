@@ -14,3 +14,4 @@
 - Sécurité : CSP stricte, pas de commande Tauri générique, l'IA passe uniquement par les outils MCP, écritures IA = propositions validées par l'élève.
 - Source de vérité produit : `docs/00-source/trame-dossier-conception.md` (ne pas modifier) ; priorités : `docs/01-produit/backlog-mvp.md`.
 - Vérifier : `npm run typecheck`.
+- Économie de contexte : lire d'abord `docs/CONTEXTE.md` (carte du code, régénérée par `node scripts/contexte.mjs` à chaque jalon), puis seulement les fichiers concernés.
