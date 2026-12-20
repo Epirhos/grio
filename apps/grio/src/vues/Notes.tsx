@@ -11,6 +11,7 @@ import { useIndex } from "../etat/index";
 import type { NoteBrouillon } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import type { Aller } from "../navigation";
+import { Lexique } from "./Lexique";
 
 const JOUR = 86_400_000;
 
@@ -33,7 +34,7 @@ export function Notes({ aller }: { aller: Aller }) {
   const index = useIndex();
   const [q, setQ] = useState("");
   const [filtre, setFiltre] = useState<string | null>(null);
-  const [mode, setMode] = useState<"liste" | "carte">("liste");
+  const [mode, setMode] = useState<"liste" | "carte" | "lexique">("liste");
 
   const pleines = etat.notes.filter((n) => n.titre.trim() || n.texte.trim());
   const garder = (n: NoteBrouillon) => filtre === null || (filtre === "a_ranger" ? !n.espaceId : n.espaceId === filtre);
@@ -55,16 +56,17 @@ export function Notes({ aller }: { aller: Aller }) {
     <>
       <div className="barre-notes">
         <label className="recherche grande"><Search className="ico" />
-          <input value={q} onChange={(e) => { setQ(e.target.value); if (e.target.value) setMode("liste"); }} placeholder="Chercher dans toutes les notes" aria-label="Chercher dans toutes les notes" type="search" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); if (e.target.value && mode === "carte") setMode("liste"); }} placeholder="Chercher dans toutes les notes" aria-label="Chercher dans toutes les notes" type="search" />
           <span className="kbd">Ctrl K</span>
         </label>
         <div className="segments petit" role="group" aria-label="Affichage">
           <button aria-pressed={mode === "liste"} onClick={() => setMode("liste")}>Liste</button>
           <button aria-pressed={mode === "carte"} onClick={() => setMode("carte")}>Carte des liens</button>
+          <button aria-pressed={mode === "lexique"} onClick={() => setMode("lexique")}>Lexique</button>
         </div>
       </div>
       {filtres}
-      {mode === "liste" ? <Liste q={q} garder={garder} parId={parId} aller={aller} index={index} /> : <Carte garder={garder} parId={parId} aller={aller} graphe={index.graphe()} />}
+      {mode === "lexique" ? <Lexique q={q} garder={garder} aller={aller} /> : mode === "liste" ? <Liste q={q} garder={garder} parId={parId} aller={aller} index={index} /> : <Carte garder={garder} parId={parId} aller={aller} graphe={index.graphe()} />}
     </>
   );
 }

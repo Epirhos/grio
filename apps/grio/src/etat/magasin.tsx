@@ -110,6 +110,27 @@ function reduire(etat: Etat, action: Action): Etat {
       return { ...etat, journal: [...(etat.journal ?? []), action.entree] };
     case "nouvelles_par_jour":
       return { ...etat, nouvellesParJour: action.valeur };
+    case "focus_demarrer":
+      return { ...etat, focus: action.focus };
+    case "focus_terminer": {
+      const f = etat.focus;
+      if (!f) return etat;
+      const { focus: _, ...reste } = etat;
+      const passees = Math.max(0, Math.min(f.minutes, Math.round((Date.parse(action.maintenant) - Date.parse(f.debut)) / 60000)));
+      if (!f.tacheId || passees < 1) return reste;
+      return { ...reste, taches: etat.taches.map((t) => t.id === f.tacheId ? { ...t, dureeReelle: (t.dureeReelle ?? 0) + passees } : t) };
+    }
+    case "parquer":
+      return { ...etat, parking: [...(etat.parking ?? []), action.idee] };
+    case "retirer_idee":
+      return { ...etat, parking: (etat.parking ?? []).filter((i) => i.id !== action.id) };
+    case "lexique_masque": {
+      const m = new Set(etat.lexiqueMasque ?? []);
+      if (action.masque) m.add(action.cle); else m.delete(action.cle);
+      return { ...etat, lexiqueMasque: [...m] };
+    }
+    case "reformule_proposee":
+      return { ...etat, reformule: { ...(etat.reformule ?? {}), [action.espaceId]: action.jour } };
     case "reprise":
       return { ...etat, reprise: action.texte };
     case "theme":

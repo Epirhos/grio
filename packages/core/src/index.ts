@@ -15,3 +15,4 @@ export * from "./cartes.js";
 export * from "./horloge.js";
 export * from "./fusion.js";
 export * from "./transfert.js";
+export * from "./lexique.js";

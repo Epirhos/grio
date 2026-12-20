@@ -472,3 +472,42 @@ body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)
 .bilan-import p{margin:0}
 .reglages>*{flex-shrink:0}
 .transfert .t3,.transfert .t2{font-size:var(--fs-12);margin:0;line-height:1.45}
+/* J12 — lexique vivant */
+.editeur .terme{text-decoration:underline dotted var(--text-3);text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:help}
+.bulle-definition{position:fixed;z-index:40;background:var(--surface-raised);border:1px solid var(--separator);border-radius:var(--r-card);box-shadow:var(--shadow-float);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-13);display:flex;flex-direction:column;gap:6px}
+.bulle-definition .def p{margin:0;color:var(--text)}
+.bulle-definition .def .btn,.bulle-definition .masquer{height:26px;padding:0;font-size:var(--fs-12);align-self:flex-start}
+.bulle-definition .def+.def{border-top:1px solid var(--separator);padding-top:6px}
+.bulle-definition .masquer{color:var(--text-3)}
+.lexique .terme-lexique{flex-direction:column;align-items:stretch;gap:6px}
+.terme-lexique .haut{display:flex;align-items:baseline;gap:8px}
+.terme-lexique .def p{margin:0 0 2px;color:var(--text-2);font-size:var(--fs-13)}
+.terme-lexique .actions{gap:4px;margin:0;flex-wrap:wrap}
+.terme-lexique .btn{height:26px;font-size:var(--fs-12)}
+/* J12 — reformule d'abord */
+.reformuler-ecran .champ textarea{min-height:150px}
+.comparaison{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-top:var(--sp-4)}
+.comparaison section{background:var(--surface);border-radius:var(--r-card);padding:var(--sp-4);min-width:0}
+.texte-libre{white-space:pre-wrap;font-size:var(--fs-15);margin:6px 0 0;overflow-wrap:anywhere}
+.note-source{max-height:50vh;overflow:auto;color:var(--text-2);font-size:var(--fs-13)}
+.ecarts{margin-top:var(--sp-4);font-size:var(--fs-15)}
+.ecarts b{font-weight:600}
+@media (max-width:700px){.comparaison{grid-template-columns:1fr}}
+/* J12 — focus et parking */
+.focus{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:max(var(--sp-6),env(safe-area-inset-top)) var(--sp-6) max(var(--sp-6),env(safe-area-inset-bottom));overflow:auto}
+.focus-centre{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-4)}
+.focus-centre h1{font-size:var(--fs-28);letter-spacing:var(--tracking-tight);margin:0}
+.focus-centre .bloc,.focus-centre .champ{width:100%;text-align:left}
+.minuteur{position:relative;width:160px;height:160px}
+.arc-focus{width:100%;height:100%}
+.arc-focus circle{fill:none;stroke-width:6}
+.arc-focus .fond{stroke:var(--separator)}
+.arc-focus .plein{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease)}
+.minuteur .reste{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:var(--fs-17);color:var(--text-2)}
+.btn.idee{height:44px;padding:0 var(--sp-5);border:1px dashed var(--separator)}
+.champ-idee{width:100%}
+.champ-idee input{width:100%;height:44px;font-size:var(--fs-15)}
+.idee-parquee .titre{min-width:0}
+.suggestion.reformuler .actions{margin:0;gap:4px}
+.champ-idee input{padding:0 var(--sp-3);border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-15)}
+.champ-idee input:focus{outline:2px solid var(--accent);outline-offset:1px}

@@ -19,7 +19,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J9 | Mémoire | Cartes + FSRS + file du jour · **fait le 20 déc. 2026** ([reviser.md](../02-design/reviser.md)) | M1 | 1 révision par jour pendant 1 semaine |
 | J10 | MCP lecture | Serveur MCP local branché sur Claude Desktop ; expose notes (`chercher_notes` via l'index), tâches **avec étapes et dépendances**, Planning · **fait le 20 déc. 2026** ([assistant-ia.md](../02-design/assistant-ia.md)) | X1 | « Qu'ai-je à rendre cette semaine ? » répond juste |
 | J11 | Mobile | Build Android (téléphone + tablette), puis iOS via Mac/CI ; transfert `.grio` chiffré avec fusion sans perte · **Android et transfert faits le 20 déc. 2026** ([mobile-et-transfert.md](../02-design/mobile-et-transfert.md), ADR 0009) ; iOS en attente d'un Mac | X3 | Grio sur ton téléphone |
-| J12 | Lexique, focus, reformule | N4, N5, X2, M2 | — | MVP complet |
+| J12 | Lexique, focus, reformule · **fait le 20 déc. 2026** ([lexique-focus-reformule.md](../02-design/lexique-focus-reformule.md), ADR 0010) | N4, N5, X2, M2 | — | MVP complet |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;
@@ -31,4 +31,4 @@ Ordre revu le 19 déc. 2026 après tes retours :
 
 ## Prochaine action
 
-J12 : lexique, focus et parking des idées, « reformule d'abord » (N4, N5, X2, M2), puis installation de l'assistant en un clic (.mcpb).
+Après le MVP : encre et stylet (ADR 0002), identité et personnalisation, installation de l'assistant en un clic (.mcpb), abonnement .ics par URL.

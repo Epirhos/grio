@@ -59,7 +59,25 @@ export interface Etat {
   tombes?: Tombe[];
   /** Assistant IA (ADR 0008) : lu par le serveur MCP à chaque appel. Absent = désactivé. */
   ia?: ReglagesIA;
+  /** Bloc de focus en cours (X2) : horodaté, il survit à la mise en arrière-plan et au redémarrage. */
+  focus?: SessionFocus;
+  /** Idées mises de côté pendant un focus, enregistrées tout de suite. */
+  parking?: IdeeParquee[];
+  /** Termes du lexique que l'élève ne veut plus voir soulignés (clés normalisées). */
+  lexiqueMasque?: string[];
+  /** « Reformule d'abord » : dernier jour où Grio l'a proposé, par cours (une fois par jour au plus). */
+  reformule?: Record<Id, string>;
 }
+
+export interface SessionFocus {
+  debut: IsoDateTime;
+  minutes: number;
+  titre: string;
+  tacheId?: Id;
+  espaceId?: Id;
+}
+
+export interface IdeeParquee { id: Id; texte: string; creeLe: IsoDateTime; pendant?: string }
 
 export interface ReglagesIA {
   actif: boolean;
@@ -115,6 +133,13 @@ export type Action =
   /** Ranger une note : `null` = la remettre « À ranger ». */
   | { type: "ranger_note"; id: Id; espaceId: Id | null }
   | { type: "reprise"; texte: string }
+  | { type: "focus_demarrer"; focus: SessionFocus }
+  /** Fin du bloc (ou arrêt) : le temps passé s'ajoute au temps réel de la tâche, sans reproche. */
+  | { type: "focus_terminer"; maintenant: IsoDateTime }
+  | { type: "parquer"; idee: IdeeParquee }
+  | { type: "retirer_idee"; id: Id }
+  | { type: "lexique_masque"; cle: string; masque: boolean }
+  | { type: "reformule_proposee"; espaceId: Id; jour: string }
   | { type: "theme"; theme: Etat["theme"] }
   | { type: "reinitialiser"; etat: Etat };
 

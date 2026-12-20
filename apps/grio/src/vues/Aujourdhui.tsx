@@ -7,12 +7,12 @@ import { dateLocale, dateLocaleDe, heureCourte, heureDecimale, jourLong } from "
 import type { Aller } from "../navigation";
 import { echeanceLisible, ouverte, TacheLigne } from "../composants/TacheLigne";
 import { useFileDuJour } from "./Reviser";
+import { focusPour } from "../composants/Focus";
+import { nouvelId } from "../etat/magasin";
 
 export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => void }) {
   const { etat, envoyer } = useEtat();
   const revision = useFileDuJour();
-  const [seance, setSeance] = useState<null | "en_cours" | "fin">(null);
-  const [texteReprise, setTexteReprise] = useState("");
   const aujourdhui = dateLocale();
   const maintenant = Date.now();
   const espace = (id?: string) => etat.espaces.find((e) => e.id === id);
@@ -31,32 +31,6 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
     .filter((t) => !t.parentId && ouverte(t) && (!t.echeance || t.echeance <= dans7j))
     .sort((a, b) => (a.echeance ?? "9999").localeCompare(b.echeance ?? "9999"))
     .slice(0, 5);
-
-  if (seance === "en_cours" && prochain) {
-    return (
-      <div className="page">
-        <p className="etiquette">Séance en cours</p>
-        <h1>{prochain.titre}</h1>
-        <p className="sous-titre">Concentre-toi sur une seule chose. Grio garde le reste.</p>
-        <div className="actions"><button className="btn principal" onClick={() => setSeance("fin")}>Terminer la séance</button></div>
-      </div>
-    );
-  }
-  if (seance === "fin") {
-    return (
-      <div className="page">
-        <h1>Où tu en es ?</h1>
-        <p className="sous-titre">Une phrase, 10 secondes. Tu la retrouveras en premier la prochaine fois.</p>
-        <div className="champ bloc">
-          <textarea autoFocus value={texteReprise} onChange={(e) => setTexteReprise(e.target.value)} placeholder="Ex. Schéma fait. Prochaine étape : la limite « homme du milieu »." aria-label="Où tu en es" />
-        </div>
-        <div className="actions">
-          <button className="btn principal" onClick={() => { if (texteReprise.trim()) envoyer({ type: "reprise", texte: texteReprise.trim() }); setTexteReprise(""); setSeance(null); }}>Enregistrer</button>
-          <button className="btn discret" onClick={() => setSeance(null)}>Passer</button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="page">
@@ -77,7 +51,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
               <div className="reprise"><span className="etiquette" style={{ display: "block" }}>Où tu en étais</span>« {etat.reprise} »</div>
             )}
             <div className="actions">
-              <button className="btn principal" onClick={() => setSeance("en_cours")}>Commencer la séance</button>
+              <button className="btn principal" onClick={() => envoyer({ type: "focus_demarrer", focus: focusPour(prochain.titre, { ...(tacheDuProchain ? { tacheId: tacheDuProchain.id } : {}), ...(prochain.espaceId ? { espaceId: prochain.espaceId } : {}) }) })}>Commencer · focus 25 min</button>
               <button className="btn discret" onClick={() => aller({ nom: "planning" })}>Voir la semaine</button>
             </div>
           </div>
@@ -102,6 +76,23 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
             <span className="titre"><b>Réviser</b> · {revision.file.length} carte{revision.file.length > 1 ? "s" : ""}</span>
             <span className="fin">≈ {revision.minutes} min</span>
           </button>
+        </section>
+      )}
+
+      {(etat.parking ?? []).length > 0 && (
+        <section className="bloc">
+          <span className="etiquette">Mises de côté · {(etat.parking ?? []).length}</span>
+          <div className="lignes">
+            {(etat.parking ?? []).map((i) => (
+              <div key={i.id} className="ligne idee-parquee">
+                <span className="titre">{i.texte}{i.pendant && <span className="t3"> · pendant « {i.pendant} »</span>}</span>
+                <span className="fin">
+                  <button className="btn discret" onClick={() => { envoyer({ type: "creer_tache", tache: { id: nouvelId(), titre: i.texte, etat: "a_faire", dependances: [], notionIds: [], assignees: [] } }); envoyer({ type: "retirer_idee", id: i.id }); }}>En tâche</button>
+                  <button className="btn discret" onClick={() => envoyer({ type: "retirer_idee", id: i.id })}>Effacer</button>
+                </span>
+              </div>
+            ))}
+          </div>
         </section>
       )}
 

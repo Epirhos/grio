@@ -8,6 +8,7 @@ import { nouvelId, useEtat } from "./etat/magasin";
 import { ChoixNote } from "./composants/ChoixNote";
 import { FicheTache } from "./composants/FicheTache";
 import { Reglages } from "./composants/Reglages";
+import { Focus } from "./composants/Focus";
 import { FicheContexte } from "./etat/fiche";
 import { Taches } from "./vues/Taches";
 import type { Route } from "./navigation";
@@ -121,6 +122,7 @@ export function App() {
       {reglages && <Reglages fermer={() => setReglages(false)} />}
       </FicheContexte.Provider>
       {recherche && <ChoixNote etiquette="Retrouver une note" choisir={(id) => { setRecherche(false); aller({ nom: "note", id }); }} fermer={() => setRecherche(false)} />}
+      <Focus />
       <Annonce />
     </>
   );

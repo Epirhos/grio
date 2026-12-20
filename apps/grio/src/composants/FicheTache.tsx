@@ -3,7 +3,8 @@
  * Titre, cours, échéance, durée, étapes, « à faire après », puis laisser tomber ou supprimer.
  */
 import { useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, Timer, X } from "lucide-react";
+import { focusPour } from "./Focus";
 import {
   ajouterJours, avancement, bloquantes, creeraitCycle, descendants, laisserTomber, supprimerTache,
 } from "@grio/core";
@@ -70,6 +71,7 @@ export function FicheTache({ id, fermer, aller }: { id: string; fermer: () => vo
         <input className="titre-tache" value={titre} aria-label="Titre de la tâche"
           onChange={(e) => { setTitre(e.target.value); if (e.target.value.trim()) maj({ titre: e.target.value }); }}
           onBlur={() => { if (!titre.trim()) setTitre(t.titre); }} />
+        {t.etat !== "fait" && <button className="btn discret" onClick={() => { envoyer({ type: "focus_demarrer", focus: focusPour(t.titre, { tacheId: t.id, ...(t.espaceId ? { espaceId: t.espaceId } : {}) }) }); fermer(); }} title="Un bloc de travail sans distraction, minuteur et idées mises de côté"><Timer className="ico" />Focus</button>}
         <button className="btn icone discret" onClick={fermer} aria-label="Fermer"><X className="ico" /></button>
       </div>
 

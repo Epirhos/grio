@@ -1,10 +1,14 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { CircleHelp, Link2, Lock, LockOpen } from "lucide-react";
+import { BookA, CircleHelp, Link2, Lock, LockOpen, NotebookPen } from "lucide-react";
 import { questionsDe, titreDeNote } from "@grio/core";
+import { TermesLexique, cleTermes } from "../composants/TermesLexique";
+import { BulleDefinition, type Bulle } from "../composants/BulleDefinition";
+import { BandeauReformuler, Reformuler, aProposer } from "../composants/Reformuler";
+import { useLexique } from "../etat/lexique";
 import { RangerDans } from "../composants/RangerDans";
 import { LienNote } from "../composants/LienNote";
 import { ChoixNote } from "../composants/ChoixNote";
@@ -22,13 +26,19 @@ type Liaison = { de: number; a: number; requete: string; position?: { x: number;
  * du coffre reste lisible hors de Grio. Raccourcis Markdown : « # », « - », « 1. », « > », « ``` ».
  * Liens entre notes : bouton « Lier » (sélection, stylet) ou « [[ » (ADR 0006).
  */
-function Editeur({ id, texte, changer, aller }: { id: string; texte: string; changer: (md: string) => void; aller: Aller }) {
+function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte: string; changer: (md: string) => void; aller: Aller; reformuler?: (() => void) | undefined }) {
   const { etat, envoyer } = useEtat();
   const index = useIndex();
+  const lexique = useLexique();
   const [liaison, setLiaison] = useState<Liaison | null>(null);
+  const [bulle, setBulle] = useState<Bulle | null>(null);
   // Les options du nœud lisent toujours l'état le plus récent.
   const courant = useRef({ index, etat });
   courant.current = { index, etat };
+  const masques = etat.lexiqueMasque;
+  const cles = useCallback(() => lexique.clesPour(id, new Set(masques ?? [])), [lexique, id, masques]);
+  const clesRef = useRef(cles);
+  clesRef.current = cles;
   const editeurRef = useRef<Editor | null>(null);
 
   const creerNote = (titre: string) => {
@@ -43,6 +53,7 @@ function Editeur({ id, texte, changer, aller }: { id: string; texte: string; cha
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       Markdown,
+      TermesLexique.configure({ cles: () => clesRef.current() }),
       Placeholder.configure({ placeholder: "Écris. Une ligne qui commence par « ? » devient une carte de révision, la réponse en dessous." }),
       LienNote.configure({
         titreDe: (cible) => {
@@ -85,6 +96,73 @@ function Editeur({ id, texte, changer, aller }: { id: string; texte: string; cha
     },
   });
   editeurRef.current = editeur;
+
+  // Le lexique a changé (définition ailleurs, terme masqué) : recalculer les soulignements.
+  const signature = cles().join("|");
+  useEffect(() => {
+    if (editeur && !editeur.isDestroyed) editeur.view.dispatch(editeur.state.tr.setMeta(cleTermes, true));
+  }, [signature, editeur]);
+
+  /**
+   * Bulle de définition. Souris : survol. Doigt : appui. Stylet : appui long seulement,
+   * pour qu'écrire sur un terme n'ouvre jamais la bulle.
+   */
+  const minuterie = useRef<number>(0);
+  const surBulle = useRef(false);
+  const ouvrirBulle = (cible: Element) => {
+    const cle = cible.getAttribute("data-cle");
+    const defs = cle ? lexique.tous.get(cle) : undefined;
+    if (!cle || !defs?.length) return;
+    const r = cible.getBoundingClientRect();
+    setBulle({ cle, defs, x: r.left, y: r.bottom + 6 });
+  };
+  const terme = (e: React.PointerEvent) => (e.target as Element).closest?.(".terme");
+  const evenements = {
+    onPointerOver: (e: React.PointerEvent) => {
+      const t = terme(e);
+      if (e.pointerType !== "mouse" || !t) return;
+      window.clearTimeout(minuterie.current);
+      minuterie.current = window.setTimeout(() => ouvrirBulle(t), 350);
+    },
+    onPointerOut: (e: React.PointerEvent) => {
+      if (e.pointerType !== "mouse" || !terme(e)) return;
+      window.clearTimeout(minuterie.current);
+      minuterie.current = window.setTimeout(() => { if (!surBulle.current) setBulle(null); }, 250);
+    },
+    onPointerDown: (e: React.PointerEvent) => {
+      const t = terme(e);
+      window.clearTimeout(minuterie.current);
+      if (!t || e.pointerType === "mouse") return;
+      if (e.pointerType === "touch") { ouvrirBulle(t); return; }
+      minuterie.current = window.setTimeout(() => ouvrirBulle(t), 550);
+    },
+    onPointerUp: (e: React.PointerEvent) => { if (e.pointerType === "pen") window.clearTimeout(minuterie.current); },
+    onPointerMove: (e: React.PointerEvent) => { if (e.pointerType === "pen" && e.pressure > 0) window.clearTimeout(minuterie.current); },
+  };
+
+  /**
+   * Bouton « Définir » (N5). Avec une sélection (le terme) : une ligne « Terme := » est ajoutée
+   * sous le paragraphe, curseur prêt pour la définition. Sans sélection : la ligne courante
+   * devient le terme.
+   */
+  const definir = () => {
+    if (!editeur) return;
+    const { $from, from, to, empty } = editeur.state.selection;
+    const texteBloc = $from.parent.textContent;
+    if (texteBloc.includes(":=")) return;
+    if (empty) {
+      const fin = $from.end();
+      if (!texteBloc.trim()) { editeur.chain().focus().insertContent("Terme := ").setTextSelection({ from: $from.pos, to: $from.pos + 5 }).run(); return; }
+      editeur.chain().focus().insertContentAt(fin, " := ").setTextSelection(fin + 4).run();
+      return;
+    }
+    const mot = editeur.state.doc.textBetween(from, to, " ").trim();
+    const apres = $from.depth > 0 ? $from.after($from.depth) : to;
+    editeur.chain().focus()
+      .insertContentAt(apres, { type: "paragraph", content: [{ type: "text", text: `${mot} := ` }] })
+      .setTextSelection(apres + 1 + mot.length + 4)
+      .run();
+  };
 
   /** Bouton « Lier » : la sélection devient un lien (ou insertion au curseur). */
   const lier = () => {
@@ -134,8 +212,15 @@ function Editeur({ id, texte, changer, aller }: { id: string; texte: string; cha
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={question} title="Sélectionne la réponse puis « Question » : écris la question au-dessus">
           <CircleHelp className="ico" />Question
         </button>
+        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={definir} title="Sélectionne un terme puis « Définir » : sa définition apparaîtra partout où il est écrit">
+          <BookA className="ico" />Définir
+        </button>
+        {reformuler && <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={reformuler} title="Résumer ce cours de mémoire, puis comparer avec la note">
+          <NotebookPen className="ico" />Reformuler
+        </button>}
       </div>
-      <EditorContent editor={editeur} />
+      <div {...evenements}><EditorContent editor={editeur} /></div>
+      {bulle && <BulleDefinition bulle={bulle} aller={aller} fermer={() => setBulle(null)} garder={(g) => { surBulle.current = g; if (!g) setBulle(null); }} />}
       {liaison && (
         <ChoixNote etiquette="Lier à une note" requete={liaison.requete} exclure={id}
           {...(liaison.position ? { position: liaison.position } : {})}
@@ -190,11 +275,14 @@ function Liens({ id, aller }: { id: string; aller: Aller }) {
 export function VueNote({ id, aller }: { id: string; aller: Aller }) {
   const { etat, envoyer } = useEtat();
   const n = etat.notes.find((x) => x.id === id);
+  const [reformule, setReformule] = useState(false);
 
   if (!n) return <div className="page"><p className="vide">Cette note n'existe plus.</p></div>;
   const e = etat.espaces.find((x) => x.id === n.espaceId);
   const questions = questionsDe(n.texte);
   const contexte = n.creneauId ? etat.creneaux.find((c) => c.id === n.creneauId)?.titre : undefined;
+  if (reformule) return <div className="page"><Reformuler note={n} {...(e ? { nomCours: e.nom } : {})} fermer={() => setReformule(false)} /></div>;
+  const coursNote = e && !estActivite(e);
 
   return (
     <div className="page">
@@ -208,8 +296,9 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
         </button>
       </p>
       <RangerDans note={n} />
+      {coursNote && aProposer(etat, n) && <BandeauReformuler note={n} commencer={() => setReformule(true)} />}
       <input className="titre-note" value={n.titre} placeholder="Titre (facultatif)" aria-label="Titre de la note" onChange={(ev) => envoyer({ type: "maj_note", id, titre: ev.target.value })} />
-      <Editeur key={id} id={id} texte={n.texte} aller={aller} changer={(texte) => {
+      <Editeur key={id} id={id} texte={n.texte} aller={aller} reformuler={coursNote && n.texte.trim().length >= 120 ? () => setReformule(true) : undefined} changer={(texte) => {
         envoyer({ type: "maj_note", id, texte });
         // Écrire = accepter le cours proposé.
         if (n.propose && n.espaceId) envoyer({ type: "ranger_note", id, espaceId: n.espaceId });
