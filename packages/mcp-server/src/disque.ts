@@ -38,6 +38,8 @@ export async function lireCoffre(dossier: string): Promise<Coffre> {
   if (json === null) throw new Error("grio.json introuvable ou illisible");
   const etat = JSON.parse(json) as Coffre["etat"];
   if (!etat || typeof etat !== "object") throw new Error("grio.json invalide");
+  // Les liens d'emploi du temps sont des secrets : jamais lus par l'assistant (ADR 0013).
+  delete (etat as Record<string, unknown>).abonnements;
 
   const dossierNotes = join(racine, "notes");
   const sn = await lstat(dossierNotes).catch(() => null);

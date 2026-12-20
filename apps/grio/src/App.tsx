@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useActualisation } from "./etat/abonnements";
 import { Annonce } from "./composants/Annonce";
 import { SaisieRapide } from "./composants/SaisieRapide";
 import { PremiersPas } from "./vues/PremiersPas";
@@ -23,6 +24,7 @@ const VueNote = lazy(() => import("./vues/Note").then((m) => ({ default: m.VueNo
 
 export function App() {
   const { etat, envoyer } = useEtat();
+  useActualisation(true);
   const [route, setRoute] = useState<Route>({ nom: "aujourdhui" });
   const [saisie, setSaisie] = useState(false);
   const [recherche, setRecherche] = useState(false);

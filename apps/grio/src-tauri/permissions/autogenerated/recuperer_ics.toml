@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-recuperer-ics"
+description = "Enables the recuperer_ics command without any pre-configured scope."
+commands.allow = ["recuperer_ics"]
+
+[[permission]]
+identifier = "deny-recuperer-ics"
+description = "Denies the recuperer_ics command without any pre-configured scope."
+commands.deny = ["recuperer_ics"]

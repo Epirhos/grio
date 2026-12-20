@@ -19,6 +19,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
+# Abonnement iCal (J15) : client HTTP minimal, TLS rustls, sans cookies ni proxy implicite.
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 [profile.release]
 codegen-units = 1

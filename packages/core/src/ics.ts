@@ -15,6 +15,8 @@ import { ajouterJours, type FonctionDecalage } from "./planning.js";
 
 export interface EvenementIcs {
   uid: string;
+  /** Clé stable d'une occurrence (UID + début d'origine) : sert d'identifiant à travers les actualisations. */
+  occurrence: string;
   titre: string;
   lieu?: string;
   debut: IsoDateTime;
@@ -173,7 +175,7 @@ export function lireIcs(texte: string, options: OptionsIcs): CalendrierIcs {
 
   const evenements: EvenementIcs[] = [];
   const remplaces = new Set<string>(); // « uid|date heure » des occurrences modifiées
-  const differees: { uid: string; titre: string; lieu?: string; debut: Mur; duree: number; regle?: string; exclues: Set<string> }[] = [];
+  const differees: { uid: string; titre: string; lieu?: string; debut: Mur; duree: number; regle?: string; exclues: Set<string>; rid?: string }[] = [];
   let ignores = 0;
 
   for (const b of blocs) {
@@ -205,9 +207,11 @@ export function lireIcs(texte: string, options: OptionsIcs): CalendrierIcs {
     const lieu = lieuBrut ? texteIcs(lieuBrut) : undefined;
     const rid = get("RECURRENCE-ID");
     const ridMur = rid ? lireDate(rid.valeur) : null;
+    let cleRid: string | undefined;
     if (ridMur) {
       const l = versLocal(ridMur, decalage);
-      remplaces.add(`${uid}|${l.date} ${l.heure}`);
+      cleRid = `${l.date} ${l.heure}`;
+      remplaces.add(`${uid}|${cleRid}`);
     }
     const exclues = new Set<string>();
     for (const ex of b.filter((p) => p.nom === "EXDATE")) {
@@ -220,7 +224,7 @@ export function lireIcs(texte: string, options: OptionsIcs): CalendrierIcs {
       }
     }
     const regle = ridMur ? undefined : get("RRULE")?.valeur;
-    differees.push({ uid, titre, ...(lieu ? { lieu } : {}), debut, duree, ...(regle ? { regle } : {}), exclues });
+    differees.push({ uid, titre, ...(lieu ? { lieu } : {}), debut, duree, ...(regle ? { regle } : {}), exclues, ...(cleRid ? { rid: cleRid } : {}) });
   }
 
   for (const e of differees) {
@@ -234,7 +238,9 @@ export function lireIcs(texte: string, options: OptionsIcs): CalendrierIcs {
       if (e.exclues.has(cle)) continue;
       if (e.regle && remplaces.has(`${e.uid}|${cle}`)) continue;
       const fin = ajouterMinutes(d, e.duree);
-      evenements.push({ uid: e.uid, titre: e.titre, ...(e.lieu ? { lieu: e.lieu } : {}), debut: iso(d, decalage), fin: iso(fin, decalage) });
+      // Une occurrence déplacée garde la clé de sa date d'origine : notes et tâches restent rattachées.
+      const occurrence = e.rid ? `${e.uid}|${e.rid}` : e.regle ? `${e.uid}|${cle}` : e.uid;
+      evenements.push({ uid: e.uid, occurrence, titre: e.titre, ...(e.lieu ? { lieu: e.lieu } : {}), debut: iso(d, decalage), fin: iso(fin, decalage) });
     }
   }
   evenements.sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));

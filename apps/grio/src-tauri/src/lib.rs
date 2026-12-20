@@ -4,6 +4,7 @@
 //! exécution de commande). Chaque commande est étroite, typée et accordée
 //! explicitement dans `capabilities/principale.json`.
 
+mod agenda;
 mod coffre;
 mod ia;
 
@@ -21,7 +22,8 @@ pub fn run() {
             coffre::sauvegarder_coffre,
             ia::journal_ia,
             ia::effacer_journal_ia,
-            ia::infos_mcp
+            ia::infos_mcp,
+            agenda::recuperer_ics
         ])
         .run(tauri::generate_context!())
         .expect("Grio n'a pas pu démarrer");

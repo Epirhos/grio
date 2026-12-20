@@ -10,6 +10,7 @@ import { nouvelId, useEtat } from "../etat/magasin";
 import { estActivite, PREFERENCES_PAR_DEFAUT } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import { BoutonImport } from "../composants/ImportIcs";
+import { SuiviAbonnements } from "../composants/SuiviAbonnements";
 import { enHeures, minutesPlanifiees, ouverte, TacheLigne } from "../composants/TacheLigne";
 import {
   dateLocale, dateLocaleDe, decalageLocal, heureCourte, heureDecimale, isoLocal, jourAbrege, jourCourt,
@@ -208,6 +209,8 @@ export function Planning() {
           </button>
         </div>
       </div>
+
+      <SuiviAbonnements />
 
       <div className="puces" role="group" aria-label="Vues">
         <button className="puce" aria-pressed={vueId === null} onClick={() => setVueId(null)}>Tout</button>

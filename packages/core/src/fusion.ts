@@ -11,7 +11,8 @@ import { formater, recevoir, tic, type Horloge } from "./horloge.js";
 import { fusionnerTexteEncre } from "./encre.js";
 import { fusionnerIdentite, type Identite } from "./apparence.js";
 
-export const COLLECTIONS = ["espaces", "taches", "creneaux", "notes", "vues"] as const;
+/** `abonnements` : liens d'emploi du temps (ADR 0013), transférés seulement dans une archive chiffrée. */
+export const COLLECTIONS = ["espaces", "taches", "creneaux", "notes", "vues", "abonnements"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 
 export interface Versionne { id: string; hlc?: string; sync?: string; titre?: string; nom?: string; texte?: string }
@@ -26,7 +27,7 @@ export interface Tombe {
   sync?: string;
 }
 
-export type Collections = { [K in Collection]: Versionne[] };
+export type Collections = { [K in Exclude<Collection, "abonnements">]: Versionne[] } & { abonnements?: Versionne[] };
 
 export interface Replique extends Collections {
   journal: EntreeJournal[];
@@ -55,16 +56,16 @@ export function horodater<T extends Collections & { tombes?: Tombe[] }>(avant: T
   let change = false;
   for (const col of COLLECTIONS) {
     if (avant[col] === apres[col]) continue;
-    const anciens = new Map(avant[col].map((o) => [o.id, o]));
+    const anciens = new Map((avant[col] ?? []).map((o) => [o.id, o]));
     const ids = new Set<string>();
-    res[col] = apres[col].map((o) => {
+    (res as Record<Collection, Versionne[]>)[col] = (apres[col] ?? []).map((o) => {
       ids.add(o.id);
       const a = anciens.get(o.id);
       if (a === o || (a && memeContenu(a, o))) return a ?? o;
       h = tic(h, maintenant); change = true;
       return { ...o, hlc: formater(h), ...(a?.sync ? { sync: a.sync } : {}) };
-    }) as T[typeof col];
-    for (const a of avant[col]) {
+    });
+    for (const a of avant[col] ?? []) {
       if (ids.has(a.id)) continue;
       h = tic(h, maintenant); change = true;
       tombes.push({ collection: col, id: a.id, hlc: formater(h), ...(a.hlc ? { version: a.hlc } : {}), ...(a.sync ? { sync: a.sync } : {}) });
@@ -80,9 +81,9 @@ export function versionnerTout<T extends Collections>(etat: T, horloge: Horloge,
   let change = false;
   const res = { ...etat };
   for (const col of COLLECTIONS) {
-    if (!etat[col].some((o) => !o.hlc)) continue;
+    if (!(etat[col] ?? []).some((o) => !o.hlc)) continue;
     change = true;
-    res[col] = etat[col].map((o) => { if (o.hlc) return o; h = tic(h, maintenant); return { ...o, hlc: formater(h) }; }) as T[typeof col];
+    (res as Record<Collection, Versionne[]>)[col] = (etat[col] ?? []).map((o) => { if (o.hlc) return o; h = tic(h, maintenant); return { ...o, hlc: formater(h) }; });
   }
   return { etat: change ? res : etat, horloge: h };
 }
@@ -123,8 +124,8 @@ export function fusionner(local: Replique, distant: Replique, horloge: Horloge, 
   const res = { ...local } as Replique;
 
   for (const col of COLLECTIONS) {
-    const L = new Map(local[col].map((o) => [o.id, o]));
-    const R = new Map(distant[col].map((o) => [o.id, o]));
+    const L = new Map((local[col] ?? []).map((o) => [o.id, o]));
+    const R = new Map((distant[col] ?? []).map((o) => [o.id, o]));
     const sortie = new Map<string, Versionne>();
     const ids = [...new Set([...L.keys(), ...R.keys()])].sort();
     for (const id of ids) {

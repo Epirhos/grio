@@ -18,3 +18,4 @@ export * from "./transfert.js";
 export * from "./lexique.js";
 export * from "./encre.js";
 export * from "./apparence.js";
+export * from "./abonnement.js";

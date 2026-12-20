@@ -38,6 +38,16 @@ function reduire(etat: Etat, action: Action): Etat {
         espaces: [...etat.espaces, ...action.espaces],
         creneaux: [...etat.creneaux.filter((c) => c.sourceId !== action.sourceId), ...action.creneaux],
       };
+    case "abonner":
+      return {
+        ...etat,
+        abonnements: [...(etat.abonnements ?? []).filter((a) => a.id !== action.abonnement.id), action.abonnement],
+        espaces: [...etat.espaces, ...action.espaces],
+        creneaux: [...etat.creneaux.filter((c) => c.sourceId !== action.abonnement.id), ...action.creneaux],
+      };
+    case "oublier_abonnement":
+      // Le lien est effacé ; les cours déjà importés restent (ils deviennent un import figé).
+      return { ...etat, abonnements: (etat.abonnements ?? []).filter((a) => a.id !== action.id) };
     case "creer_espace":
       return { ...etat, espaces: [...etat.espaces, action.espace] };
     case "maj_espace":

@@ -11,10 +11,12 @@ import { enregistrerFichier, ouvrirFichier } from "../etat/fichiers";
 import type { Etat } from "../etat/types";
 import { annoncer } from "./Annonce";
 
-const replique = (e: Etat): Replique => ({
+/** `avecLiens` : les liens d'emploi du temps (secrets) ne partent que dans une archive chiffrée (ADR 0013). */
+const replique = (e: Etat, avecLiens = true): Replique => ({
   espaces: e.espaces, taches: e.taches, creneaux: e.creneaux, notes: e.notes, vues: e.vues,
   journal: e.journal ?? [], alias: e.alias ?? {}, tombes: e.tombes ?? [],
   ...(e.identite ? { identite: e.identite } : {}),
+  ...(avecLiens && e.abonnements?.length ? { abonnements: e.abonnements } : {}),
 } as unknown as Replique);
 
 const date = () => { const d = new Date(); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; };
@@ -24,6 +26,8 @@ export function Transfert() {
   const [mode, setMode] = useState<null | "exporter" | "importer">(null);
   const [mdp, setMdp] = useState("");
   const [sansMdp, setSansMdp] = useState(false);
+  const [avecLiens, setAvecLiens] = useState(true);
+  const nbLiens = etat.abonnements?.length ?? 0;
   const [archive, setArchive] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState("");
@@ -36,7 +40,7 @@ export function Transfert() {
     if (!sansMdp && mdp.length < 8) { setErreur("8 caractères au moins."); return; }
     setOccupe(true); setErreur("");
     try {
-      const texte = await emballer(replique(etat), appareil, sansMdp ? undefined : mdp);
+      const texte = await emballer(replique(etat, !sansMdp && avecLiens), appareil, sansMdp ? undefined : mdp);
       if (await enregistrerFichier(`grio-${date()}.grio`, texte)) { annoncer("Archive créée. Importe-la sur ton autre appareil."); fermer(); }
     } catch { setErreur("L'archive n'a pas pu être écrite."); }
     setOccupe(false);
@@ -108,6 +112,9 @@ export function Transfert() {
             <p className="t3">Il sera demandé à l'import. Grio ne peut pas le retrouver.</p>
           </> : <p className="avertissement-neutre">Sans mot de passe, quiconque obtient le fichier (cloud, messagerie, clé USB perdue) peut lire toutes tes notes.</p>}
           <label className="interrupteur large"><input type="checkbox" checked={sansMdp} onChange={(e) => setSansMdp(e.target.checked)} />Sans mot de passe</label>
+          {nbLiens > 0 && (sansMdp
+            ? <p className="t3">Sans mot de passe, ton lien d'emploi du temps n'est pas inclus.</p>
+            : <label className="interrupteur large"><input type="checkbox" checked={avecLiens} onChange={(e) => setAvecLiens(e.target.checked)} />Inclure ton lien d'emploi du temps (il se mettra à jour sur l'autre appareil)</label>)}
           <div className="rangee-boutons">
             <button className="btn principal" disabled={occupe} onClick={() => void exporter()}>{occupe ? "Chiffrement…" : "Créer l'archive"}</button>
             <button className="btn discret" onClick={fermer}>Annuler</button>

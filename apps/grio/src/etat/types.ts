@@ -1,4 +1,4 @@
-import type { Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
+import type { Abonnement, Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -55,6 +55,8 @@ export interface Etat {
   nouvellesParJour?: number;
   /** Cet appareil et son horloge logique (ADR 0009). Propre à l'appareil : jamais transféré. */
   appareil?: { id: string; horloge: Horloge };
+  /** Emplois du temps suivis par lien (ADR 0013). Le lien est un secret : jamais montré en entier ni lu par l'IA. */
+  abonnements?: Abonnement[];
   /** Suppressions datées, transférées pour qu'un autre appareil les applique. */
   tombes?: Tombe[];
   /** Assistant IA (ADR 0008) : lu par le serveur MCP à chaque appel. Absent = désactivé. */
@@ -147,6 +149,8 @@ export type Action =
   | { type: "theme"; theme: Etat["theme"] }
   | { type: "identite"; modif: Partial<Omit<Identite, "modifieLe">>; maintenant: string }
   | { type: "affichage"; modif: Partial<Affichage> }
+  | { type: "abonner"; abonnement: Abonnement; creneaux: Creneau[]; espaces: Espace[] }
+  | { type: "oublier_abonnement"; id: Id }
   | { type: "reinitialiser"; etat: Etat };
 
 /** Une matière s'affiche avec un point plein, une activité avec un anneau. */
