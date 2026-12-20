@@ -14,13 +14,18 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 # Abonnement iCal (J15) : client HTTP minimal, TLS rustls, sans cookies ni proxy implicite.
 ureq = { version = "3", default-features = false, features = ["rustls"] }
+
+# Capture depuis n'importe où (J19, ADR 0016) : ordinateur seulement.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
 
 [profile.release]
 codegen-units = 1

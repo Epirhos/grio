@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AstuceCapture } from "../capture/ReglagesCapture";
 import { Clock, Settings } from "lucide-react";
 import { useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
@@ -121,6 +122,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
           </div>
         </section>
       )}
+      <AstuceCapture />
     </div>
   );
 }

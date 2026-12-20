@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-capture-soumettre"
+description = "Enables the capture_soumettre command without any pre-configured scope."
+commands.allow = ["capture_soumettre"]
+
+[[permission]]
+identifier = "deny-capture-soumettre"
+description = "Denies the capture_soumettre command without any pre-configured scope."
+commands.deny = ["capture_soumettre"]

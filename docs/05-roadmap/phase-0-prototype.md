@@ -26,6 +26,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J16 | Brancher l'assistant en un clic · **fait le 20 déc. 2026** (ADR 0014) : extension MCPB figée, sans Node.js à installer, premier contact confirmé par le journal | P2 | L'IA utilisable sans terminal |
 | J17 | Version de test · **faite le 20 déc. 2026** ([guide-de-test.md](guide-de-test.md)) : installateur Windows (NSIS, MSI) et APK Android signé, avec abonnement iCal et extension IA | P1 | Tester sur de vrais appareils |
 | J18 | Formules et tableaux · **fait le 20 déc. 2026** (ADR 0015) : KaTeX embarqué, `$` d'argent jamais converti, aides pour lycéens, tableaux GFM, cartes rendues | N2 | Un cours de maths pris en note sans quitter Grio |
+| J19 | Capturer depuis n'importe où · **fait le 20 déc. 2026** (ADR 0016) : raccourci global, fenêtre de capture sans accès aux données, file avec accusé de réception, note « Idées du jour », arrière-plan sur demande | P3 (ordinateur) | Une idée notée en 2 s pendant un TP, sans quitter l'outil |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

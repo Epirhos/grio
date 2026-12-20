@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fermer-principale"
+description = "Enables the fermer_principale command without any pre-configured scope."
+commands.allow = ["fermer_principale"]
+
+[[permission]]
+identifier = "deny-fermer-principale"
+description = "Denies the fermer_principale command without any pre-configured scope."
+commands.deny = ["fermer_principale"]

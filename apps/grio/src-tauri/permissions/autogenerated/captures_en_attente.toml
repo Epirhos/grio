@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-captures-en-attente"
+description = "Enables the captures_en_attente command without any pre-configured scope."
+commands.allow = ["captures_en_attente"]
+
+[[permission]]
+identifier = "deny-captures-en-attente"
+description = "Denies the captures_en_attente command without any pre-configured scope."
+commands.deny = ["captures_en_attente"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-definir-raccourci-capture"
+description = "Enables the definir_raccourci_capture command without any pre-configured scope."
+commands.allow = ["definir_raccourci_capture"]
+
+[[permission]]
+identifier = "deny-definir-raccourci-capture"
+description = "Denies the definir_raccourci_capture command without any pre-configured scope."
+commands.deny = ["definir_raccourci_capture"]

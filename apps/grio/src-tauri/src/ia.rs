@@ -45,7 +45,7 @@ pub fn effacer_journal_dans(dossier: &Path) -> Result<(), String> {
     }
 }
 
-fn dossier_coffre<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+pub(crate) fn dossier_coffre<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
     Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("coffre"))
 }
 

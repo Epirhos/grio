@@ -13,6 +13,7 @@ import "katex/dist/katex.min.css";
 import "@grio/ui/tokens.css";
 import "./styles.css";
 import { App } from "./App";
+import { FenetreCapture } from "./capture/FenetreCapture";
 import { FournisseurEtat } from "./etat/magasin";
 import { appliquerDepuisCopie } from "./etat/apparence";
 
@@ -21,10 +22,16 @@ appliquerDepuisCopie();
 const racine = document.getElementById("racine");
 if (!racine) throw new Error("Élément #racine introuvable");
 
+/** Fenêtre de capture (J19) : même page, aucun accès aux données (pas de magasin). */
+const etiquette = (window as unknown as { __TAURI_INTERNALS__?: { metadata?: { currentWindow?: { label?: string } } } })
+  .__TAURI_INTERNALS__?.metadata?.currentWindow?.label;
+
 createRoot(racine).render(
   <StrictMode>
-    <FournisseurEtat>
-      <App />
-    </FournisseurEtat>
+    {etiquette === "capture" ? <FenetreCapture /> : (
+      <FournisseurEtat>
+        <App />
+      </FournisseurEtat>
+    )}
   </StrictMode>,
 );

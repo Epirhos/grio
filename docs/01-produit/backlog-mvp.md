@@ -52,7 +52,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | --- | --- | --- | --- |
 | P1 | Je vois **une** prochaine action avec son « quand / où » | Carte « Prochain pas » en tête d'Aujourd'hui ; « Pas maintenant » → suivante | P0 |
 | P2 | Je démarre une séance liée à une tâche et la reprends où je l'avais laissée | Séance = minuteur + note + sources ; « Prêt à reprendre » demandé à la sortie, affiché à la reprise | P0 |
-| P3 | Je capture une pensée en 2 s depuis n'importe où | Raccourci global (ordinateur), partage et widget (mobile) | P0 |
+| P3 | Je capture une pensée en 2 s depuis n'importe où | Raccourci global (ordinateur), partage et widget (mobile) — ordinateur fait en J19 | P0 |
 | P4 | Ma durée prévue tient compte de mon historique | Facteur personnel par type de tâche, affiché et modifiable | P1 |
 | P5 | Je réponds à 3 questions avant un cours | Proposées 2 min avant le créneau, réponses non notées | P1 |
 | P6 | Un surlignage peut devenir une question | Action « En faire une question » sur tout surlignage | P1 |

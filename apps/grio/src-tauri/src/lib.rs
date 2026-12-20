@@ -5,17 +5,15 @@
 //! explicitement dans `capabilities/principale.json`.
 
 mod agenda;
+#[cfg(desktop)]
+mod capture;
 mod coffre;
 mod extension;
 mod ia;
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    tauri::Builder::default()
-        // Fichiers : seulement celui que l'élève choisit dans la boîte de dialogue (archive .grio, ADR 0009).
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_fs::init())
-        .invoke_handler(tauri::generate_handler![
+macro_rules! commandes {
+    ($($extra:path),*) => {
+        tauri::generate_handler![
             coffre::charger_coffre,
             coffre::enregistrer_etat,
             coffre::enregistrer_note,
@@ -27,7 +25,51 @@ pub fn run() {
             agenda::recuperer_ics,
             extension::installer_extension_ia,
             extension::montrer_extension_ia
-        ])
+            $(, $extra)*
+        ]
+    };
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let builder = tauri::Builder::default();
+
+    // Ordinateur : une seule instance (« grio --capture » ouvre la capture, utile sous Wayland),
+    // raccourci global, fenêtre de capture préchargée (ADR 0016).
+    #[cfg(desktop)]
+    let builder = builder
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _| {
+            if argv.iter().any(|a| a == "--capture") { capture::montrer(app); } else { capture::ouvrir_principale(app); }
+        }))
+        .plugin(capture::plugin_raccourci())
+        .setup(|app| {
+            capture::creer_fenetre(app.handle())?;
+            if std::env::args().any(|a| a == "--capture") { capture::montrer(app.handle()); }
+            Ok(())
+        })
+        .on_window_event(|fenetre, ev| {
+            // Fenêtre principale fermée sans « arrière-plan » : on quitte (la capture cachée ne retient pas l'app).
+            if fenetre.label() == "principale" && matches!(ev, tauri::WindowEvent::Destroyed)
+                && !capture::ARRIERE_PLAN.load(std::sync::atomic::Ordering::SeqCst) {
+                tauri::Manager::app_handle(fenetre).exit(0);
+            }
+        })
+        .invoke_handler(commandes![
+            capture::definir_raccourci_capture,
+            capture::capture_soumettre,
+            capture::cacher_capture,
+            capture::captures_en_attente,
+            capture::regler_arriere_plan,
+            capture::fermer_principale
+        ]);
+
+    #[cfg(mobile)]
+    let builder = builder.invoke_handler(commandes![]);
+
+    builder
+        // Fichiers : seulement celui que l'élève choisit dans la boîte de dialogue (archive .grio, ADR 0009).
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .run(tauri::generate_context!())
         .expect("Grio n'a pas pu démarrer");
 }
