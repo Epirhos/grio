@@ -32,6 +32,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J22 | Exporter · **fait le 20 déc. 2026** (ADR 0019) : PDF (page de garde, formules, encre vectorielle, numéros de page) et Markdown portable (zip avec dessins en SVG, liens relatifs), réponses masquées + corrigé, notes privées exclues par défaut, PDF Android par le service d'impression | C7 | Un cours rendu ou imprimé pour réviser, sans perte |
 | J23 | Revue de la semaine · **fait le 20 déc. 2026** (ADR 0020) : carte du dimanche 17 h, Fait / À replacer / Semaine suivante, gestes annulables, copie de semaine sans doublon, « si… alors » sur la tâche clé, réflexion privée | C3, C4 (partiel) | Une semaine revue et la suivante prête en quelques minutes |
 | J24 | Semaine type · **fait le 20 déc. 2026** (ADR 0021) : enregistrer la semaine (créneaux faits main), appliquer 1 à 16 semaines, une sur deux ou A/B, vacances sautées, sans doublon, annulable ; proposée dans la revue du dimanche | R3 | Une semaine remplie en un geste |
+| J25 | Occurrence ou série · **fait le 20 déc. 2026** (ADR 0022) : geste appliqué à cette fois, puis « Aussi les suivantes (n) » (message, barre de sélection, Alt S), scission de série, heure murale gardée, icône de série | R4 | Un changement d'horaire en cours d'année en un geste |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

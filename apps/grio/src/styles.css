@@ -756,3 +756,5 @@ body.sources-ouvert .barre-editeur{flex-wrap:wrap;overflow-x:visible}
 .options-semaine-type{display:flex;flex-direction:column;gap:var(--sp-2)}
 .options-semaine-type .choix{margin:var(--sp-2) 0;flex-wrap:wrap}
 .apercu-phrase{font-size:var(--fs-13);margin:var(--sp-2) 0}
+.creneau b .ico.serie{width:11px;height:11px;margin-right:3px;vertical-align:-1px;color:var(--text-3);display:inline-block}
+.retour-action .btn.fort{font-weight:600;text-decoration:underline;text-underline-offset:3px}

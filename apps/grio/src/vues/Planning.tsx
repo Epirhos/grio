@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, LayoutTemplate, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, LayoutTemplate, Repeat, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
-  ajouterJours, changement, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
+  ajouterJours, appliquer as appliquerChangement, changement, etendreAuxSuivantes, suivantesDeSerie, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
   filtrerParVue, lundiDe, pasAvant, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
   type Changement, type Creneau, type PressePapier, type Vue,
 } from "@grio/core";
@@ -21,7 +21,11 @@ import {
 } from "../donnees/temps";
 
 const DEBUT = 7, FIN = 23, PX_HEURE = 40;
+const JOURS_SEMAINE = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const jourLongSemaine = (iso: string) => JOURS_SEMAINE[new Date(`${dateLocaleDe(iso)}T12:00:00`).getDay()]!;
 type Faire = (ch: Changement, texte?: string, repeter?: string[]) => void;
+/** Une occurrence de série avant et après un geste (après absent = supprimée). */
+interface Paire { avant: Creneau; apres: Creneau | null }
 const heureMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const minHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 export function Planning() {
@@ -42,11 +46,33 @@ export function Planning() {
   const grille = useRef<HTMLDivElement>(null);
 
   /** Toute modification du Planning passe ici : un seul historique, une seule façon d'annuler. */
-  const faire = (ch: Changement, texte = ch.libelle, repeter?: string[]) => {
-    if (historique.faire(ch)) setRetour({ texte, ...(repeter ? { repeter } : {}) });
+  const faire = (ch: Changement, texte = ch.libelle, repeter?: string[], paires?: Paire[]) => {
+    if (historique.faire(ch)) {
+      setRetour({ texte, ...(repeter ? { repeter } : {}) });
+      setSuite(paires?.length ? paires : null);
+    }
   };
-  const annuler = () => { const ch = historique.annuler(); if (ch) { setSelection(new Set()); setRetour({ texte: `Annulé : ${ch.libelle.toLowerCase()}` }); } };
-  const retablir = () => { const ch = historique.retablir(); if (ch) setRetour({ texte: `Rétabli : ${ch.libelle.toLowerCase()}` }); };
+  /** Dernier geste sur des créneaux de série : « Aussi les suivantes » reste possible tant que rien d'autre n'est fait (R4). */
+  const [suite, setSuite] = useState<Paire[] | null>(null);
+  const nbSuivantes = suite ? suite.reduce((s, p) => s + suivantesDeSerie(p.avant, etat.creneaux).length, 0) : 0;
+  const suppression = !!suite && suite.every((p) => !p.apres);
+  const etendre = () => {
+    if (!suite || !nbSuivantes) return;
+    let liste = etat.creneaux;
+    const tous: Changement = changement(suppression ? "Supprimé (suivantes)" : "Changé (suivantes)", {});
+    for (const p of suite) {
+      const apres = p.apres ? liste.find((c) => c.id === p.apres!.id) ?? null : null;
+      const ch = etendreAuxSuivantes(p.avant, apres, liste, nouvelId, decalageLocal);
+      liste = appliquerChangement(liste, ch);
+      tous.ajoutes.push(...ch.ajoutes); tous.retires.push(...ch.retires); tous.modifies.push(...ch.modifies);
+    }
+    const touches = tous.modifies.map((m) => m.apres);
+    const cf = conflits(touches, liste.filter((c) => !touches.some((t) => t.id === c.id))).length;
+    const n = suppression ? tous.retires.length : tous.modifies.length - suite.length;
+    faire(tous, `${pluriel(n, "occurrence")} suivante${n > 1 ? "s" : ""} ${suppression ? "supprimée" : "modifiée"}${n > 1 ? "s" : ""}${cf ? ` · ${pluriel(cf, "chevauchement")}` : ""}`);
+  };
+  const annuler = () => { const ch = historique.annuler(); if (ch) { setSuite(null); setSelection(new Set()); setRetour({ texte: `Annulé : ${ch.libelle.toLowerCase()}` }); } };
+  const retablir = () => { const ch = historique.retablir(); if (ch) setSuite(null); if (ch) setRetour({ texte: `Rétabli : ${ch.libelle.toLowerCase()}` }); };
 
   const jours = joursDeLaSemaine(lundi);
   const fournies = useMemo(() => vuesParDefaut(etat.espaces), [etat.espaces]);
@@ -69,7 +95,7 @@ export function Planning() {
 
   const selectionnes = etat.creneaux.filter((c) => selection.has(c.id));
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? (mot.endsWith("eau") ? "x" : "s") : ""}`;
-  const sortSerie = (cs: Creneau[]) => cs.some((c) => c.serieId) ? " · sorti de la série" : "";
+  const sortSerie = (cs: Creneau[]) => cs.some((c) => c.serieId) ? " · cette fois seulement" : "";
 
   /** Déplacer la sélection de `jours` et `minutes` (flèches, boutons, sans glisser). */
   const decalerSelection = (jours: number, minutes: number) => {
@@ -80,11 +106,13 @@ export function Planning() {
       return { avant: c, apres: deplacer(c, j, minHeure(((m % 1440) + 1440) % 1440), decalageLocal) };
     });
     faire(changement(jours ? "Changé de jour" : "Décalé", { modifies }),
-      `${pluriel(modifies.length, "créneau")} ${jours ? (jours > 0 ? "au jour suivant" : "au jour précédent") : `${minutes > 0 ? "+" : "−"}${Math.abs(minutes)} min`}${sortSerie(selectionnes)}`);
+      `${pluriel(modifies.length, "créneau")} ${jours ? (jours > 0 ? "au jour suivant" : "au jour précédent") : `${minutes > 0 ? "+" : "−"}${Math.abs(minutes)} min`}${sortSerie(selectionnes)}`,
+      undefined, modifies.filter((m) => m.avant.serieId).map((m) => ({ avant: m.avant, apres: m.apres })));
   };
   const supprimerSelection = () => {
     if (!selectionnes.length) return;
-    faire(changement("Supprimé", { retires: selectionnes }), `${pluriel(selectionnes.length, "créneau")} supprimé${selectionnes.length > 1 ? "s" : ""}`);
+    faire(changement("Supprimé", { retires: selectionnes }), `${pluriel(selectionnes.length, "créneau")} supprimé${selectionnes.length > 1 ? "s" : ""}`,
+      undefined, selectionnes.filter((c) => c.serieId).map((c) => ({ avant: c, apres: null })));
     setSelection(new Set());
   };
   const copierSelection = () => {
@@ -111,12 +139,14 @@ export function Planning() {
     if (d.mode === "deplacer") {
       const apres = deplacer(c, d.jour, minHeure(Math.min(m, 24 * 60 - 15)), decalageLocal);
       if (apres.debut === c.debut) return;
-      faire(changement("Déplacé", { modifies: [{ avant: c, apres }] }), `« ${c.titre} » déplacé ${jourAbrege(d.jour)} ${heureCourte(apres.debut)}${sortSerie([c])}`);
+      faire(changement("Déplacé", { modifies: [{ avant: c, apres }] }), `« ${c.titre} » déplacé ${jourAbrege(d.jour)} ${heureCourte(apres.debut)}${sortSerie([c])}`,
+        undefined, c.serieId ? [{ avant: c, apres }] : undefined);
     } else {
       const duree = m - heureMin(heureCourte(c.debut));
       const apres = redimensionner(c, duree, decalageLocal);
       if (apres.fin === c.fin) return;
-      faire(changement("Durée changée", { modifies: [{ avant: c, apres }] }), `« ${c.titre} » : ${heureCourte(apres.debut)} – ${heureCourte(apres.fin)}${sortSerie([c])}`);
+      faire(changement("Durée changée", { modifies: [{ avant: c, apres }] }), `« ${c.titre} » : ${heureCourte(apres.debut)} – ${heureCourte(apres.fin)}${sortSerie([c])}`,
+        undefined, c.serieId ? [{ avant: c, apres }] : undefined);
     }
   };
   const glisser = useGlisser(grille, DEBUT * 60, PX_HEURE, deposer);
@@ -130,7 +160,8 @@ export function Planning() {
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       let fait = true;
-      if (mod && k === "z" && !e.shiftKey) annuler();
+      if (e.altKey && !mod && k === "s" && nbSuivantes) etendre();
+      else if (mod && k === "z" && !e.shiftKey) annuler();
       else if (mod && (k === "y" || (k === "z" && e.shiftKey))) retablir();
       else if (mod && k === "c" && selection.size) copierSelection();
       else if (mod && k === "v" && pp) collerIciSemaine();
@@ -290,6 +321,7 @@ export function Planning() {
           <button className="btn icone discret" onClick={() => decalerSelection(0, -15)} aria-label="15 minutes plus tôt" title="Flèche haut"><ArrowUp className="ico" /></button>
           <button className="btn icone discret" onClick={() => decalerSelection(0, 15)} aria-label="15 minutes plus tard" title="Flèche bas"><ArrowDown className="ico" /></button>
           <button className="btn discret" onClick={supprimerSelection} title="Suppr"><Trash2 className="ico" />Supprimer</button>
+          {nbSuivantes > 0 && !suppression && <button className="btn discret" onClick={etendre} title="Alt S"><Repeat className="ico" />Aux suivantes ({nbSuivantes})</button>}
           <span className="droite"><button className="btn icone discret" onClick={() => setSelection(new Set())} aria-label="Tout désélectionner"><X className="ico" /></button></span>
         </div>
       )}
@@ -325,8 +357,8 @@ export function Planning() {
                   style={{ ...varCouleur(e?.couleur), top: haut + 1, height: hauteur, ...voie }}
                   onClick={(ev) => { ev.stopPropagation(); if (!glisser.vientDeGlisser.current) basculer(c.id); }}
                   onContextMenu={(ev) => ev.preventDefault()}
-                  title={`${c.titre} · ${heureCourte(c.debut)} – ${heureCourte(c.fin)}${chevauches.has(c.id) ? " · chevauche un autre créneau" : ""}`}>
-                  <b>{c.titre}</b><span>{heureCourte(c.debut)} – {heureCourte(c.fin)}</span>
+                  title={`${c.titre} · ${heureCourte(c.debut)} – ${heureCourte(c.fin)}${c.serieId ? ` · série, chaque ${jourLongSemaine(c.debut)}` : ""}${chevauches.has(c.id) ? " · chevauche un autre créneau" : ""}`}>
+                  <b>{c.serieId && <Repeat className="ico serie" aria-label="Série" />}{c.titre}</b><span>{heureCourte(c.debut)} – {heureCourte(c.fin)}</span>
                   {selection.has(c.id) && <span className="poignee" aria-hidden="true" {...glisser.proprietes(c.id, "taille", j)} />}
                 </button>
               );
@@ -356,6 +388,7 @@ export function Planning() {
         <div className="retour-action" role="status" aria-live="polite">
           <span>{retour.texte}{retour.texte.endsWith(".") ? "" : "."}</span>
           {historique.peutAnnuler && <button className="btn discret" onClick={annuler} title="Ctrl Z · possible tant que tu restes sur le Planning">Annuler</button>}
+          {nbSuivantes > 0 && <button className="btn discret fort" onClick={etendre} title="Alt S">{suppression ? "Supprimer aussi" : "Aussi"} les suivantes ({nbSuivantes})</button>}
           {retour.repeter && <button className="btn discret" onClick={() => { setSelection(new Set(retour.repeter)); setPanneau("repeter"); setRetour(null); }}>Répéter…</button>}
           <button className="btn icone discret" onClick={() => setRetour(null)} aria-label="Fermer"><X className="ico" /></button>
         </div>

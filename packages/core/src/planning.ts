@@ -326,3 +326,49 @@ export function voies(creneaux: readonly Pick<Creneau, "id" | "debut" | "fin">[]
   clore();
   return res;
 }
+
+/* ---------- Occurrence ou série (R4, J25, ADR 0022) ---------- */
+
+/** Occurrences suivantes d'un créneau de série (même série, qui commencent après lui). */
+export function suivantesDeSerie(c: Pick<Creneau, "id" | "debut" | "serieId">, creneaux: readonly Creneau[]): Creneau[] {
+  if (!c.serieId) return [];
+  const t = Date.parse(c.debut);
+  return creneaux.filter((x) => x.serieId === c.serieId && x.id !== c.id && Date.parse(x.debut) > t)
+    .sort((a, b) => a.debut.localeCompare(b.debut));
+}
+
+/**
+ * Étend aux occurrences suivantes un changement fait sur une seule (`apres` null = suppression).
+ * Même décalage de jours et d'heure murale, même nouvelle durée, même titre ; les précédentes ne bougent pas.
+ * L'occurrence changée et les suivantes forment une nouvelle série (scission), comme dans tout agenda.
+ */
+export function etendreAuxSuivantes(
+  avant: Creneau,
+  apres: Creneau | null,
+  creneaux: readonly Creneau[],
+  nouvelId: () => Id,
+  decalage?: FonctionDecalage,
+): Changement {
+  const suivantes = suivantesDeSerie(avant, creneaux);
+  if (!apres) return changement("Supprimé (suivantes)", { retires: suivantes });
+  const a = decouper(avant.debut), b = decouper(apres.debut);
+  const jours = joursEntre(a.date, b.date);
+  const minutes = versMinutes(b.heure) - versMinutes(a.heure);
+  const duree = dureeMinutes(apres);
+  const serieId = nouvelId();
+  const off = (d: string, h: string, iso: string) => (decalage ? decalage(d, h) : decouper(iso).offset);
+  const modifies = suivantes.map((s) => {
+    const d = decouper(s.debut);
+    const debut = ajouterMinutes(ajouterJours(d.date, jours), d.heure.slice(0, 5), minutes);
+    const fin = ajouterMinutes(debut.date, debut.heure, duree);
+    const n: Creneau = {
+      ...s, titre: apres.titre, type: apres.type, serieId,
+      debut: `${debut.date}T${debut.heure}:00${off(debut.date, debut.heure, s.debut)}`,
+      fin: `${fin.date}T${fin.heure}:00${off(fin.date, fin.heure, s.fin)}`,
+    };
+    if (apres.espaceId !== undefined) n.espaceId = apres.espaceId; else delete n.espaceId;
+    return { avant: s, apres: n };
+  });
+  const courant = creneaux.find((x) => x.id === apres.id) ?? apres;
+  return changement("Changé (suivantes)", { modifies: [{ avant: courant, apres: { ...courant, serieId } }, ...modifies] });
+}
