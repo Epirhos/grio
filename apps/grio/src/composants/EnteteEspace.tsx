@@ -6,6 +6,7 @@
  * - activité : objectif en phrase, « fois » ou « heures » par semaine (mesurés via le Planning).
  */
 import { useEffect, useRef, useState } from "react";
+import { DialogueExport } from "../export/DialogueExport";
 import { MoreHorizontal, Plus } from "lucide-react";
 import type { Espace } from "@grio/core";
 import { useEtat } from "../etat/magasin";
@@ -37,6 +38,7 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
   const [nom, setNom] = useState(e.nom);
   const [nuancier, setNuancier] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [exporter, setExport] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
   useEffect(() => setNom(e.nom), [e.id, e.nom]);
   const refNuancier = useFermeture(nuancier, () => setNuancier(false));
@@ -74,6 +76,7 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
           <button className="btn icone discret" onClick={() => setMenu(!menu)} aria-label="Plus d'actions" aria-expanded={menu}><MoreHorizontal className="ico" /></button>
           {menu && (
             <div className="flottant menu" role="menu">
+              <button role="menuitem" onClick={() => { setExport(true); setMenu(false); }}>Exporter le cours…</button>
               <button role="menuitem" onClick={() => { envoyer({ type: "maj_espace", id: e.id, modif: { type: activite ? "matiere" : "activite" } }); setMenu(false); }}>
                 {activite ? "Passer en cours" : "Passer en activité"}
               </button>
@@ -91,6 +94,10 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
           )}
         </div>
       </div>
+      {exporter && (
+        <DialogueExport cours={e.nom} fermer={() => setExport(false)}
+          notes={etat.notes.filter((n) => n.espaceId === e.id && (n.titre.trim() || n.texte.trim())).sort((a, b) => (a.creeLe ?? a.modifieLe).localeCompare(b.creeLe ?? b.modifieLe))} />
+      )}
     </div>
   );
 }

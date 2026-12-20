@@ -3,11 +3,12 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, CircleHelp, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { BookA, CircleHelp, Download, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
 import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
 import { EditeurFormule } from "../formules/EditeurFormule";
 import { ouvrirSources, sourcesDisponible } from "../sources/etat";
 import { TexteFormules } from "../formules/TexteFormules";
+import { DialogueExport } from "../export/DialogueExport";
 import { blocVide, encoder, idTrait, questionsDe, titreDeNote, type Papier } from "@grio/core";
 import { CodeEtEncre, LANGUE_ENCRE } from "../encre/extension";
 import { closeHistory } from "@tiptap/pm/history";
@@ -363,6 +364,7 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
   const { etat, envoyer } = useEtat();
   const n = etat.notes.find((x) => x.id === id);
   const [reformule, setReformule] = useState(false);
+  const [exporter, setExport] = useState(false);
 
   if (!n) return <div className="page"><p className="vide">Cette note n'existe plus.</p></div>;
   const e = etat.espaces.find((x) => x.id === n.espaceId);
@@ -381,8 +383,10 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
           onClick={() => envoyer({ type: "note_privee", id, privee: !n.privee })}>
           {n.privee ? <Lock className="ico" /> : <LockOpen className="ico" />}{n.privee ? "Privée" : "Rendre privée"}
         </button>
+        <button className="privee" onClick={() => setExport(true)} title="PDF ou Markdown"><Download className="ico" />Exporter</button>
       </p>
       <RangerDans note={n} />
+      {exporter && <DialogueExport notes={[n]} fermer={() => setExport(false)} />}
       {coursNote && aProposer(etat, n) && <BandeauReformuler note={n} commencer={() => setReformule(true)} />}
       <input className="titre-note" value={n.titre} placeholder="Titre (facultatif)" aria-label="Titre de la note" onChange={(ev) => envoyer({ type: "maj_note", id, titre: ev.target.value })} />
       <Editeur key={id} id={id} texte={n.texte} aller={aller} reformuler={coursNote && n.texte.trim().length >= 120 ? () => setReformule(true) : undefined} changer={(texte) => {

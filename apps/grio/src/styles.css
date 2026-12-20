@@ -680,3 +680,28 @@ body.sources-ouvert .barre-editeur{flex-wrap:wrap;overflow-x:visible}
 .apercu-notif span{color:var(--text-2)}
 .journal-rappels summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 .journal-rappels p{margin:2px 0}
+/* J22 — exporter */
+.dialogue-export{width:min(560px,94vw);display:flex;flex-direction:column;gap:12px}
+.choix-export{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.carte-export{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:1px solid var(--separator);border-radius:12px;background:var(--surface);text-align:left;min-height:96px}
+.carte-export:hover{border-color:var(--accent)}
+.carte-export .ico{width:20px;height:20px;color:var(--accent)}
+.options-export{display:flex;flex-direction:column;gap:8px}
+.options-export summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.options-export .champ{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.options-export .champ input{height:36px;padding:0 10px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface);color:var(--text);font:inherit}
+.impression{display:none}
+@page{size:A4;margin:2cm 2cm 2.2cm;@bottom-center{content:counter(page) " / " counter(pages);font-size:9pt;color:#777}}
+@media print{
+  body.impression-en-cours>*:not(.impression){display:none!important}
+  body.impression-en-cours .impression{display:block;color:#111;background:#fff}
+  .impression .note-imprimee+.note-imprimee,.impression .page-garde+.note-imprimee{break-before:page}
+  .impression .titre-imprime{font-size:20pt;margin:0 0 12pt}
+  .impression .editeur.riche{font-size:11pt;line-height:1.5}
+  .impression table,.impression pre,.impression blockquote,.impression .bloc-encre,.impression .katex-display{break-inside:avoid}
+  .impression .page-garde{display:flex;flex-direction:column;justify-content:center;min-height:24cm}
+  .impression .page-garde h1{font-size:28pt;margin:0}
+  .impression .nom-eleve{font-size:14pt;margin:8pt 0}
+  .impression .sommaire{margin-top:24pt;font-size:11pt}
+  .impression a{color:inherit}
+}

@@ -94,7 +94,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | C4 | À la création d'une tâche, Grio me propose une ligne « si… alors » (optionnelle). | MVP |
 | C5 | Je photographie le tableau et Grio crée une note avec le texte reconnu. | MVP |
 | C6 | Grio ne m'envoie jamais plus de 2 notifications par jour, et aucune pendant une séance. | MVP — fait en J21 |
-| C7 | J'exporte une note ou un cours en Markdown ou en PDF. | MVP |
+| C7 | J'exporte une note ou un cours en Markdown ou en PDF. | MVP — fait en J22 |
 | C8 | J'ajoute une tâche ou un créneau en une ligne (`Ctrl N`, « + ») ; Grio montre ce qu'il a compris et je corrige d'un geste ([ajouter-et-planifier.md](../02-design/ajouter-et-planifier.md)). | MVP · fait |
 | C9 | Une tâche à planifier : « Placer pour moi » propose des séances avant l'échéance, ou je touche une heure dans la grille. | MVP · fait |
 | C10 | Je copie un ou plusieurs créneaux et je les colle sur un autre jour ou une autre semaine (Ctrl C / Ctrl V, appui long, stylet). | MVP · fait (J6) |

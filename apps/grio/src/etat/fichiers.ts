@@ -33,3 +33,21 @@ export async function ouvrirFichier(): Promise<string | null> {
     i.click();
   });
 }
+
+/** Écrire un export (texte ou octets) là où l'élève le choisit. */
+export async function enregistrerExport(nom: string, contenu: string | Uint8Array, filtre: { name: string; extensions: string[] }): Promise<boolean> {
+  if (dansApp()) {
+    const { save } = await import("@tauri-apps/plugin-dialog");
+    const { writeTextFile, writeFile } = await import("@tauri-apps/plugin-fs");
+    const chemin = await save({ defaultPath: nom, filters: [filtre] });
+    if (!chemin) return false;
+    if (typeof contenu === "string") await writeTextFile(chemin, contenu); else await writeFile(chemin, contenu);
+    return true;
+  }
+  const type = typeof contenu === "string" ? "text/markdown" : "application/zip";
+  const url = URL.createObjectURL(new Blob([contenu as BlobPart], { type }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: nom });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}

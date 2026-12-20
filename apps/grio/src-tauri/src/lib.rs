@@ -77,6 +77,17 @@ pub fn run() {
     #[cfg(mobile)]
     let builder = builder.invoke_handler(commandes![]);
 
+    // Android : export PDF par le service d'impression du système (ADR 0019).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(
+        tauri::plugin::Builder::<tauri::Wry, ()>::new("impression")
+            .setup(|_app, api| {
+                api.register_android_plugin("app.grio", "ImpressionPlugin")?;
+                Ok(())
+            })
+            .build(),
+    );
+
     builder
         // Fichiers : seulement celui que l'élève choisit dans la boîte de dialogue (archive .grio, ADR 0009).
         // Rappels bienveillants (J21, ADR 0018) : programmés par l'appli, jamais plus de 2 par jour.
