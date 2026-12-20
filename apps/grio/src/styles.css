@@ -148,7 +148,7 @@ button.ligne:hover{background:var(--hover)}
 .titre-compris{font-size:var(--fs-13);flex-basis:100%}
 .exemples{display:flex;flex-direction:column}
 .exemples .ligne{min-height:38px;font-size:14px;color:var(--text-2)}
-.touche{font-size:11px;opacity:.75;margin-left:2px}
+.touche{font-size:11px;color:var(--text-3);margin-left:2px}
 .annonce{position:fixed;left:50%;bottom:var(--sp-6);transform:translate(-50%,8px);background:var(--text);color:var(--bg);padding:10px var(--sp-4);border-radius:var(--r-control);font-size:var(--fs-13);opacity:0;transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);pointer-events:none;z-index:60;max-width:90vw}
 .annonce.visible{opacity:1;transform:translate(-50%,0)}
 @media (max-width:699px){.annonce{bottom:96px}}
@@ -168,7 +168,7 @@ button.ligne:hover{background:var(--hover)}
 .colonne.cible{cursor:copy}
 .colonne.cible:hover{background:var(--hover)}
 .marque-ajout{display:flex;align-items:center;gap:var(--sp-2);width:100%;height:34px;padding:0 10px;border-radius:var(--r-control);background:var(--text);color:var(--bg);font-size:var(--fs-13);font-weight:500;margin-bottom:var(--sp-3)}
-.marque-ajout .kbd{margin-left:auto;font-size:11px;opacity:.6}
+.marque-ajout .kbd{margin-left:auto;font-size:11px;color:var(--text-3)}
 
 .alerte{position:fixed;top:0;left:0;right:0;z-index:70;padding:10px var(--sp-4);background:var(--text);color:var(--bg);font-size:var(--fs-13);text-align:center}
 
@@ -249,7 +249,7 @@ button.ligne:hover{background:var(--hover)}
 /* Nouvelle note : action principale, tâche/créneau en second */
 .ajout-secondaire{display:flex;align-items:center;gap:var(--sp-2);width:100%;height:30px;padding:0 10px;border-radius:var(--r-control);color:var(--text-2);font-size:var(--fs-13);margin:-6px 0 var(--sp-3)}
 .ajout-secondaire:hover{background:var(--hover);color:var(--text)}
-.ajout-secondaire .kbd{margin-left:auto;font-size:11px;opacity:.6}
+.ajout-secondaire .kbd{margin-left:auto;font-size:11px;color:var(--text-3)}
 .etiquette-ligne{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .etiquette-ligne .btn{height:26px;font-size:var(--fs-12)}
 
@@ -278,7 +278,7 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 .barre-edition .compte{padding:0 8px;color:var(--text-2);font-weight:500}
 .barre-edition .droite{margin-left:auto;display:flex;gap:4px;align-items:center}
 .barre-edition .btn{height:30px}
-.barre-edition .btn .kbd{margin-left:6px;font-size:11px;opacity:.6}
+.barre-edition .btn .kbd{margin-left:6px;font-size:11px;color:var(--text-3)}
 .barre-edition.collage{background:var(--selected);border-color:transparent;padding-left:12px;gap:8px}
 .semaine.en-collage .jour.cible-collage{cursor:copy;border-radius:var(--r-control);background:var(--bg);border:1px dashed var(--accent);margin:0 2px 6px;padding-top:4px;text-align:left}
 .semaine.en-collage .jour.cible-collage:hover{background:var(--hover)}
@@ -381,7 +381,7 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 .etape.faite input{color:var(--text-3);text-decoration:line-through}
 .etape .menu-etape{opacity:0;width:28px;height:28px}
 .etape:hover .menu-etape,.etape:focus-within .menu-etape,.etape .menu-etape[aria-expanded="true"]{opacity:1}
-@media (pointer:coarse){.etape .menu-etape{opacity:.6}}
+@media (pointer:coarse){.etape .menu-etape{opacity:1;color:var(--text-3)}}
 .coche.petite{width:16px;height:16px;flex:none}
 .menu-actions{position:absolute;right:0;top:32px;z-index:30;display:flex;flex-direction:column;min-width:200px;padding:4px}
 .menu-actions button{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:6px;font-size:var(--fs-13);text-align:left}
@@ -408,7 +408,7 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 .interrupteur{display:flex;align-items:center;gap:8px;width:130px;cursor:pointer}
 .interrupteur input{accent-color:var(--accent);width:16px;height:16px}
 .laterale .pied{display:flex;justify-content:space-between;align-items:center}
-@media (max-width:699px){.fiche-tache{width:100%;padding:var(--sp-4)}.reglages-mobile{display:inline-flex}.etape .menu-etape{opacity:.6}}
+@media (max-width:699px){.fiche-tache{width:100%;padding:var(--sp-4)}.reglages-mobile{display:inline-flex}.etape .menu-etape{opacity:1;color:var(--text-3)}}
 
 /* Réviser (J9) */
 .depart-revision .gros{font-size:22px;font-weight:600;margin:0 0 6px}
@@ -438,7 +438,7 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 .lien-source{align-self:flex-start}
 .bloc-reviser{width:100%}
 @media (max-width:699px){.comparaison.deux{grid-template-columns:1fr}.notes-fsrs{grid-template-columns:repeat(2,1fr)}.notes-fsrs .btn{min-height:56px}.notes-fsrs .btn .kbd{display:none}.seance-revision .question{font-size:20px}}
-.seance-revision .kbd{font-size:11px;opacity:.6;font-weight:400}
+.seance-revision .kbd{font-size:11px;color:var(--text-3);font-weight:400}
 
 /* Assistant IA (J10) */
 .reglages{max-height:calc(100vh - 48px);overflow:auto}
@@ -460,7 +460,7 @@ input.puce.filtre{width:150px;padding:0 12px;outline:none;font-size:var(--fs-13)
 
 /* Mobile (J11) : encoche et bords arrondis */
 body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-@media (pointer:coarse){.btn,.puce{min-height:40px}.onglets button{min-height:48px}}
+@media (pointer:coarse){.btn,.puce,.segments>button{min-height:var(--tap)}.btn.icone{min-width:var(--tap)}.onglets button{min-height:48px}}
 
 /* Transfert (J11) */
 .transfert{display:flex;flex-direction:column;gap:8px}
@@ -884,3 +884,24 @@ mark{background:var(--surligne);color:inherit;border-radius:2px;padding:0 1px}
   .voile:has(.feuille-partage){align-items:flex-end;padding:0}
   .feuille-partage{width:100%;max-width:none;border-radius:16px 16px 0 0;padding-bottom:max(var(--sp-5),env(safe-area-inset-bottom))}
 }
+
+/* Accessibilité (J37, ADR 0034) */
+::placeholder{color:var(--text-3);opacity:1}
+/* Champs sans cadre : un soulignement accent (≥ 3:1) montre où l'on écrit au clavier. */
+.ligne-saisie:focus-visible,.creation-en-ligne input:focus-visible,.recherche input:focus-visible,.recherche.grande input:focus-visible,.choix-note .recherche input:focus-visible,.titre-tache:focus-visible,.etape input:focus-visible,.puce-champ select:focus-visible{outline:0;box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+input.puce:focus-visible,.fiche-tache input.puce:focus-visible,input.puce.filtre:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.carte-liens .noeud:focus-visible{outline:none}
+/* Réglage « contraste » du système : gris plus sombres, séparateurs visibles. */
+@media (prefers-contrast: more){
+  [data-theme="light"]{--text-2:#3d3d3a;--text-3:#4f4f4b;--separator:#8a8a85}
+  [data-theme="dark"]{--text-2:#d6d6d2;--text-3:#c2c2bd;--separator:#77776f}
+  .btn:disabled{opacity:.6}
+}
+/* Couleurs forcées (Windows contraste élevé) : le système choisit, on garde les repères. */
+@media (forced-colors: active){
+  :focus-visible{outline:2px solid Highlight}
+  .creneau,.puce,.btn,.segments>button,.carte,.dialogue{border:1px solid CanvasText}
+  .puce[aria-pressed="true"],.segments>button[aria-checked="true"],.segments>button[aria-pressed="true"]{outline:2px solid Highlight}
+  .point-agenda,.pastille,.nuance{forced-color-adjust:none}
+}
+.accessibilite summary{cursor:pointer;margin:var(--sp-2) 0}.accessibilite p{margin:var(--sp-2) 0}

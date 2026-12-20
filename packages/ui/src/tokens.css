@@ -14,8 +14,8 @@
   --separator: #eaeae7;
 
   --text: #1b1b1a;
-  --text-2: #6e6e69;
-  --text-3: #a5a5a0;
+  --text-2: #5a5a55; /* 6,9:1 sur blanc (J37) */
+  --text-3: #6b6b66; /* ≥ 4,7:1 sur tous les fonds (J37, WCAG AA) */
 
   --accent: #2f5bd3;
   --on-accent: #ffffff;
@@ -41,8 +41,8 @@
   --separator: #2a2a2a;
 
   --text: #ececea;
-  --text-2: #9b9b96;
-  --text-3: #64645f;
+  --text-2: #b4b4af; /* 8,7:1 */
+  --text-3: #9a9a95; /* ≥ 4,7:1 sur tous les fonds */
 
   --accent: #6e93f2;
   --on-accent: #0f1a33;

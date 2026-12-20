@@ -75,6 +75,11 @@ export function Reglages({ fermer }: { fermer: () => void }) {
 
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>À propos</span>
         <p className="t3 a-propos">Grio · tes données restent sur tes appareils. Polices : Inter, Literata, Lexend et polices KaTeX, sous licence SIL Open Font License 1.1. Formules : KaTeX (licence MIT). Icônes : Lucide (licence ISC). Détail : licences-tierces.txt.</p>
+        <details className="accessibilite">
+          <summary className="t2">Accessibilité</summary>
+          <p className="t2">Grio vise le niveau AA des règles WCAG 2.1 (RGAA). Textes à 4,5:1 au moins sur tous les fonds, vérifiés à chaque version ; navigation au clavier avec focus visible ; cibles de 44 px au doigt ; réglages « contraste élevé » et « couleurs forcées » du système respectés ; police Lexend proposée dans Apparence.</p>
+          <p className="t3">Limites connues : le contenu écrit à la main n'a pas encore d'équivalent lu par un lecteur d'écran (la légende et le texte reconnu en tiennent lieu) ; la carte des liens est doublée par la liste des liens ; l'usage avec TalkBack et VoiceOver reste à vérifier.</p>
+        </details>
 
         {/* Pas de serveur MCP sur téléphone ni tablette (ADR 0001, 0008). */}
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Rappels</span>

@@ -44,6 +44,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J34 | Plusieurs agendas · **fait le 20 déc. 2026** (ADR 0031) : agenda = source du créneau, nom et couleur transférés, rangée « Agendas » (masquer dans le Planning) seulement s'il y en a plusieurs, chevauchements entre agendas, retrait annulable | T2 | École, entreprise et club dans une seule vue |
 | J35 | Audit du MVP et builds · **fait le 20 déc. 2026** (ADR 0032) : backlog MVP vérifié ligne à ligne (tout fait sauf les builds macOS, iOS, Linux), saisie « jeudi 18 h » corrigée, workflow CI Linux/macOS/Windows/iOS prêt pour le dépôt distant | X3, K2 | Grio prêt sur chaque plateforme |
 | J36 | Partager vers Grio · **fait le 20 déc. 2026** (ADR 0033) : Grio dans le menu Partager d'Android (texte, liens), plugin lecture seule borné, feuille Note / À une note / Tâche, note privée « Contenu tiers », lien jamais ouvert | parité téléphone | Garder un lien ou un passage en deux taps |
+| J37 | Accessibilité · **fait le 20 déc. 2026** (ADR 0034) : gris conformes AA (test de contraste sur tous les fonds), focus visible partout, cibles 44 px, contraste élevé et couleurs forcées du système, audit des écrans sans problème, déclaration dans À propos | qualité | Lisible par tous, en classe comme en bibliothèque |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;
