@@ -3,8 +3,9 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, BookOpen, Camera, CircleHelp, Highlighter, Download, Globe, Heading2, Italic, LayoutDashboard, Link2, List, Lock, LockOpen, NotebookPen, Signature, Sigma, Strikethrough, Table2, Underline } from "lucide-react";
-import { Outil, BarreTableau } from "../editeur/Outils";
+import { BookA, BookOpen, Camera, ChartColumn, CircleHelp, Highlighter, Download, Globe, Heading2, Italic, LayoutDashboard, Link2, List, Lock, LockOpen, NotebookPen, Signature, Sigma, Strikethrough, Table2, Underline } from "lucide-react";
+import { Outil, BarreTableau, insererGraphique } from "../editeur/Outils";
+import { FormulesTableau } from "../editeur/tableur";
 import { ApercuPlanche, Planche } from "../planche/Planche";
 import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
 import { EditeurFormule } from "../formules/EditeurFormule";
@@ -109,6 +110,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
       StarterKit.configure({ link: { openOnClick: false, autolink: true }, codeBlock: false }),
       CodeEtEncre,
       ImagePiece,
+      FormulesTableau,
       Highlight.configure({ multicolor: false }),
       ...extensionsFormules((f) => ouvrirFormule.current(f)),
       Markdown,
@@ -338,6 +340,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
           <Outil tip="Écrire à la main (stylet, doigt ou souris)" faire={ecrireALaMain}><Signature className="ico" /></Outil>
           <Outil tip={lecture ? "Lecture du texte…" : "Photo du tableau : le texte est lu sur l'appareil"} faire={() => champPhoto.current?.click()} desactive={lecture}><Camera className="ico" /></Outil>
           <Outil tip="Tableau (Tab pour changer de cellule)" faire={() => editeur?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Table2 className="ico" /></Outil>
+          <Outil tip="Graphique : barres, courbe, camembert ou nuage (depuis un tableau ou des données écrites)" faire={() => editeur && insererGraphique(editeur)}><ChartColumn className="ico" /></Outil>
           <Outil tip="Formule mathématique, ou tape $x^2$" touches="Ctrl M" faire={() => {
             if (!editeur) return;
             const { from, to } = editeur.state.selection;

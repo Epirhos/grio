@@ -70,6 +70,12 @@
   --subject-teal: #22939a;
   --subject-orange: #d4662a;
   --subject-indigo: #5b5fd6;
+  /* Séries des graphiques (J46) : ordre fixe validé (bande de luminosité, daltonisme, contraste). Jamais plus de 5. */
+  --serie-1: #3e7be6;
+  --serie-2: #b47b0e;
+  --serie-3: #2f9a68;
+  --serie-4: #7f63d1;
+  --serie-5: #d04f75;
   --subject-lime: #6a9420;
   --subject-fuchsia: #b04fc4;
   --subject-cyan: #1d8ab8;
@@ -134,6 +140,11 @@
   --subject-teal: #45b8bf;
   --subject-orange: #f0905a;
   --subject-indigo: #8a8df0;
+  --serie-1: #6e9af0;
+  --serie-2: #c68d2a;
+  --serie-3: #41a87a;
+  --serie-4: #a38bec;
+  --serie-5: #df6f90;
   --subject-lime: #9cc24a;
   --subject-fuchsia: #d07fe0;
   --subject-cyan: #52b5e0;

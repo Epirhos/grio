@@ -57,6 +57,36 @@ const ImagePlanche = memo(function ImagePlanche({ pieceId, alt }: { pieceId: str
   return src ? <img src={src} alt={alt} draggable={false} /> : <span className="t3">Image introuvable</span>;
 });
 
+/**
+ * Champ d'un texte ou d'un post-it en cours d'écriture. Enregistré au départ du champ, et aussi s'il
+ * disparaît sans perdre le focus (autre objet créé, raccourci, stylet) : jamais de texte perdu.
+ */
+function ChampObjet({ o, finEdition }: { o: ObjetPlanche & { type: "texte" | "postit" }; finEdition: (id: Id, texte: string) => void }) {
+  const champ = useRef<HTMLTextAreaElement>(null);
+  const fini = useRef(false);
+  const ouvert = useRef(Date.now());
+  const fin = useRef(finEdition);
+  fin.current = finEdition;
+  useEffect(() => {
+    // Le focus est repris à l'image suivante : l'appui qui a créé l'objet ne doit pas le lui voler.
+    const id = requestAnimationFrame(() => { const t = champ.current; if (t && document.activeElement !== t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } });
+    const el = champ.current;
+    return () => { cancelAnimationFrame(id); if (!fini.current && el) { fini.current = true; fin.current(o.id, el.value); } };
+  }, [o.id]);
+  return (
+    <textarea ref={champ} autoFocus defaultValue={o.texte} maxLength={o.type === "postit" ? 1000 : 5000} aria-label={o.type === "postit" ? "Texte du post-it" : "Texte"}
+      onBlur={(e) => {
+        const t = e.currentTarget;
+        const surface = (e.relatedTarget as Element | null)?.classList.contains("surface-planche") || !e.relatedTarget;
+        if (surface && Date.now() - ouvert.current < 300) { requestAnimationFrame(() => t.focus()); return; }
+        if (fini.current) return;
+        fini.current = true;
+        finEdition(o.id, t.value);
+      }}
+      onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); e.currentTarget.blur(); } }} />
+  );
+}
+
 const VueObjet = memo(function VueObjet({ o, choisi, edition, titre, lecture, editer, finEdition }: {
   o: ObjetPlanche; choisi: boolean; edition: boolean; titre: (id: Id) => string; lecture: boolean;
   editer: (id: Id) => void; finEdition: (id: Id, texte: string) => void;
@@ -69,11 +99,7 @@ const VueObjet = memo(function VueObjet({ o, choisi, edition, titre, lecture, ed
   if ((o.type === "texte" || o.type === "postit") && edition && !lecture) {
     return (
       <div {...commun}>
-        <textarea autoFocus defaultValue={o.texte}
-          // Le focus est repris à l'image suivante : l'appui qui a créé l'objet ne doit pas le lui voler.
-          ref={(t) => { if (t) requestAnimationFrame(() => { if (document.activeElement !== t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }); }} maxLength={o.type === "postit" ? 1000 : 5000} aria-label={o.type === "postit" ? "Texte du post-it" : "Texte"}
-          onBlur={(e) => finEdition(o.id, e.currentTarget.value)}
-          onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); e.currentTarget.blur(); } }} />
+        <ChampObjet o={o} finEdition={finEdition} />
       </div>
     );
   }
@@ -360,7 +386,7 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
   };
 
   const finEdition = useCallback((id: Id, texte: string) => {
-    setEdition(null);
+    setEdition((e) => (e === id ? null : e));
     const t = texte.trim();
     const o = pRef.current.objets.find((x) => x.id === id);
     if (!o) return;
