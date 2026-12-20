@@ -9,7 +9,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | --- | --- | --- | --- | --- |
 | J0 | Préparation | Dossier organisé, design system, ADR, prototype HTML | — | ✅ 19 déc. 2026 |
 | J1 | Squelette | App Tauri 2, tokens, coquille Large/Compact, Aujourd'hui, Classeur (Cours · Activités), Planning (vues, Répéter, créneaux), Réviser (questions « ? »), notes en texte brut | X3, C1, C1b | ✅ 19 déc. 2026 (fenêtre Windows à valider sur ta machine) |
-| J2 | Coffre + notes | Coffre Markdown, éditeur TipTap (LaTeX, code, tableaux), liste des notes | N1, N2, X5 | Notes écrites et relues après redémarrage · **fait le 19 déc. 2026** (ADR 0005). LaTeX et tableaux reportés |
+| J2 | Coffre + notes | Coffre Markdown, éditeur TipTap (LaTeX, code, tableaux), liste des notes | N1, N2, X5 | Notes écrites et relues après redémarrage · **fait le 19 déc. 2026** (ADR 0005). LaTeX et tableaux : faits en J18 |
 | J3 | Agenda | Import `.ics` (export CESI / Moodle), vue semaine (réf. 01) et frise du jour (réf. 02) | T1, T2 | **Import de fichier fait le 19 déc. 2026**, optionnel : pas d'export disponible, l'emploi du temps se saisit à la main (J6) |
 | J4 | Mes cours et activités | Premier lancement vide (démo sur demande) ; créer, renommer, recolorer, archiver un cours ou une activité | E1, E2 | Tes vrais cours et activités créés en moins de 2 min · **fait le 19 déc. 2026** ([cours-et-activites.md](../02-design/cours-et-activites.md)) |
 | J5 | Note en 2 clics | « Nouvelle note » = action principale (barre latérale, « + » téléphone, Ctrl N) ; puce de cours proposée (en cours → dernier/prochain → « À ranger »), changée d'un geste ; fin du rattachement imposé | N3, N3b | Note dans un cours qui n'a pas lieu maintenant en ≤ 2 clics, PC et téléphone · **fait le 20 déc. 2026** ([note-en-2-clics.md](../02-design/note-en-2-clics.md)) |
@@ -25,6 +25,7 @@ Critère de passage à la phase 1 : **4 semaines d'usage quotidien** avec notes,
 | J15 | S'abonner à un emploi du temps par lien · **fait le 20 déc. 2026** (ADR 0013) : commande native anti-SSRF, identifiants stables, actualisation toutes les 6 h, jamais d'effacement silencieux, lien secret | P1 | Plus aucune saisie d'emploi du temps |
 | J16 | Brancher l'assistant en un clic · **fait le 20 déc. 2026** (ADR 0014) : extension MCPB figée, sans Node.js à installer, premier contact confirmé par le journal | P2 | L'IA utilisable sans terminal |
 | J17 | Version de test · **faite le 20 déc. 2026** ([guide-de-test.md](guide-de-test.md)) : installateur Windows (NSIS, MSI) et APK Android signé, avec abonnement iCal et extension IA | P1 | Tester sur de vrais appareils |
+| J18 | Formules et tableaux · **fait le 20 déc. 2026** (ADR 0015) : KaTeX embarqué, `$` d'argent jamais converti, aides pour lycéens, tableaux GFM, cartes rendues | N2 | Un cours de maths pris en note sans quitter Grio |
 
 Ordre revu le 19 déc. 2026 après tes retours :
 - les cours par défaut n'étaient qu'une démonstration ;

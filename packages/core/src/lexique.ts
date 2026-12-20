@@ -3,6 +3,7 @@
  * Une définition : une ligne « Terme := définition » (« est défini par »). Pas « :: », déjà pris par
  * les cartes (« ? Q :: R ») et par les champs Dataview d'Obsidian (ADR 0010).
  */
+import { masquerFormules } from "./formules.js";
 import { normaliser } from "./liens.js";
 import { sansEncre } from "./encre.js";
 
@@ -15,7 +16,8 @@ export function definitionsDe(note: { id: string; texte: string; espaceId?: stri
   for (const brute of sansEncre(note.texte).split("\n")) {
     const l = brute.trim().replace(/^\\\?/, "?");
     if (l.startsWith("?")) continue;
-    const i = l.indexOf(":=");
+    // Un « := » à l'intérieur d'une formule ($f := x^2$) n'est pas une définition.
+    const i = masquerFormules(l).indexOf(":=");
     if (i <= 0) continue;
     const terme = nettoyer(l.slice(0, i));
     const definition = l.slice(i + 2).trim();

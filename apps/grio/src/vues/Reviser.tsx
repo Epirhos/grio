@@ -3,6 +3,7 @@
  * Écrire sa réponse avant de voir (récupération active), cours mélangés, jamais de série
  * ni de culpabilisation : un gros retard s'étale sur plusieurs jours.
  */
+import { TexteFormules } from "../formules/TexteFormules";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   aCompleter, apercu, debutJourRevision, entrelacer, fileDuJour, secondesParCarte, titreDeNote, type NoteFsrs,
@@ -94,7 +95,7 @@ export function Reviser({ aller }: { aller: Aller }) {
               const statut = aCompleter(c) ? "à compléter" : !m ? "nouvelle" : Date.parse(m.echeance) <= Date.now() ? "à revoir" : `revoir ${delaiJusque(m.echeance)}`;
               return (
                 <button key={c.id} className="ligne carte-ligne" onClick={() => aller({ nom: "note", id: c.noteId })}>
-                  <span className="titre"><Pastille espace={etat.espaces.find((e) => e.id === c.espaceId)} />{c.question}</span>
+                  <span className="titre"><Pastille espace={etat.espaces.find((e) => e.id === c.espaceId)} /><TexteFormules texte={c.question} /></span>
                   <span className="fin">{note ? titreDeNote(note) : ""} · {statut}{longue(c) ? " · longue" : ""}</span>
                 </button>
               );
@@ -162,7 +163,7 @@ function Seance({ file: depart, finir, aller }: { file: CarteApp[]; finir: (n: n
         <button className="btn discret" onClick={() => finir(faites)}>Arrêter</button>
       </div>
       <p className="meta-carte"><Pastille espace={espace} />{espace?.nom ?? "À ranger"}{!etats[c.id] && " · nouvelle"}</p>
-      <h2 className="question">{c.question}</h2>
+      <h2 className="question"><TexteFormules texte={c.question} /></h2>
 
       {!vue ? (
         <>
@@ -173,7 +174,7 @@ function Seance({ file: depart, finir, aller }: { file: CarteApp[]; finir: (n: n
         <>
           <div className={`comparaison${essai.trim() ? " deux" : ""}`}>
             {essai.trim() && <div><span className="etiquette">Ta réponse</span><p>{essai}</p></div>}
-            <div><span className="etiquette">Dans ta note</span><p>{c.reponse}</p>
+            <div><span className="etiquette">Dans ta note</span><p><TexteFormules texte={c.reponse} /></p>
               {longue(c) && <p className="t3">Carte longue : la découper en plusieurs questions aide à retenir.</p>}</div>
           </div>
           <div className="notes-fsrs" role="group" aria-label="Comment ça s'est passé ?">

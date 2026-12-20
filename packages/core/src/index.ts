@@ -21,3 +21,4 @@ export * from "./apparence.js";
 export * from "./abonnement.js";
 /** Version du serveur MCP embarqué dans l'extension de bureau (J16) : comparée à celle que le journal rapporte. */
 export const VERSION_SERVEUR_MCP = "0.1.0";
+export * from "./formules.js";

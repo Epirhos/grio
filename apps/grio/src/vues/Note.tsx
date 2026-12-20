@@ -3,7 +3,10 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, CircleHelp, Link2, Lock, LockOpen, NotebookPen, Signature } from "lucide-react";
+import { BookA, CircleHelp, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
+import { EditeurFormule } from "../formules/EditeurFormule";
+import { TexteFormules } from "../formules/TexteFormules";
 import { blocVide, encoder, idTrait, questionsDe, titreDeNote, type Papier } from "@grio/core";
 import { CodeEtEncre, LANGUE_ENCRE } from "../encre/extension";
 import { closeHistory } from "@tiptap/pm/history";
@@ -51,10 +54,16 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     return nid;
   };
 
+  const [formule, setFormule] = useState<Parameters<OuvrirFormule>[0] | null>(null);
+  const ouvrirFormule = useRef<OuvrirFormule>(() => {});
+  ouvrirFormule.current = setFormule;
+  const [dansTableau, setDansTableau] = useState(false);
+
   const editeur = useEditor({
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true }, codeBlock: false }),
       CodeEtEncre,
+      ...extensionsFormules((f) => ouvrirFormule.current(f)),
       Markdown,
       TermesLexique.configure({ cles: () => clesRef.current() }),
       Placeholder.configure({ placeholder: "Écris. Une ligne qui commence par « ? » devient une carte de révision, la réponse en dessous." }),
@@ -86,6 +95,8 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     // Nouvelle note : on écrit tout de suite, sans clic de plus.
     autofocus: texte ? false : "end",
     editorProps: { attributes: { class: "editeur riche", "aria-label": "Contenu de la note" } },
+    onCreate: ({ editor }) => proteger(editor),
+    onSelectionUpdate: ({ editor }) => setDansTableau(editor.isActive("table")),
     onUpdate: ({ editor }) => {
       changer(editor.getMarkdown());
       // Raccourci « [[ » : ouvre le choix de note à l'endroit du curseur.
@@ -234,11 +245,51 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={definir} title="Sélectionne un terme puis « Définir » : sa définition apparaîtra partout où il est écrit">
           <BookA className="ico" />Définir
         </button>
+        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => {
+          if (!editeur) return;
+          const { from, to } = editeur.state.selection;
+          setFormule({ latex: editeur.state.doc.textBetween(from, to, " "), bloc: false, pos: null });
+        }} title="Formule mathématique (Ctrl M), ou tape $x^2$">
+          <Sigma className="ico" />Formule
+        </button>
+        <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => editeur?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Tableau (Tab pour passer d'une cellule à l'autre)">
+          <Table2 className="ico" />Tableau
+        </button>
         {reformuler && <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={reformuler} title="Résumer ce cours de mémoire, puis comparer avec la note">
           <NotebookPen className="ico" />Reformuler
         </button>}
       </div>
+      {dansTableau && editeur && (
+        <div className="barre-tableau" role="toolbar" aria-label="Tableau">
+          {([["+ Ligne", () => editeur.chain().focus().addRowAfter().run()], ["+ Colonne", () => editeur.chain().focus().addColumnAfter().run()],
+            ["− Ligne", () => editeur.chain().focus().deleteRow().run()], ["− Colonne", () => editeur.chain().focus().deleteColumn().run()],
+            ["Supprimer le tableau", () => editeur.chain().focus().deleteTable().run()]] as const).map(([t, f]) => (
+            <button key={t} className="btn discret petit" onMouseDown={(e) => e.preventDefault()} onClick={f}>{t}</button>
+          ))}
+        </div>
+      )}
       <div {...evenements}><EditorContent editor={editeur} /></div>
+      {formule && editeur && (
+        <EditeurFormule initiale={formule.latex} bloc={formule.bloc} fermer={() => { setFormule(null); editeur.commands.focus(); }}
+          {...(formule.pos !== null ? { supprimer: () => {
+            const pos = formule.pos!;
+            if (formule.bloc) editeur.chain().deleteBlockMath({ pos }).focus().run(); else editeur.chain().deleteInlineMath({ pos }).focus().run();
+            setFormule(null);
+          } } : {})}
+          valider={(latex, bloc) => {
+            const c = editeur.chain();
+            if (formule.pos === null) {
+              (bloc ? c.insertBlockMath({ latex }) : c.insertInlineMath({ latex })).focus().run();
+            } else if (bloc === formule.bloc) {
+              (bloc ? c.updateBlockMath({ latex, pos: formule.pos }) : c.updateInlineMath({ latex, pos: formule.pos })).focus().run();
+            } else {
+              const pos = formule.pos;
+              (formule.bloc ? c.deleteBlockMath({ pos }) : c.deleteInlineMath({ pos }));
+              (bloc ? c.insertBlockMath({ latex, pos }) : c.insertInlineMath({ latex, pos })).focus().run();
+            }
+            setFormule(null);
+          }} />
+      )}
       {bulle && <BulleDefinition bulle={bulle} aller={aller} fermer={() => setBulle(null)} garder={(g) => { surBulle.current = g; if (!g) setBulle(null); }} />}
       {liaison && (
         <ChoixNote etiquette="Lier à une note" requete={liaison.requete} exclure={id}
@@ -326,7 +377,7 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
       {questions.length > 0 && (
         <section className="bloc">
           <span className="etiquette">Questions de cette note · à réviser</span>
-          <div className="lignes">{questions.map((q, i) => <div key={i} className="ligne">{q}</div>)}</div>
+          <div className="lignes">{questions.map((q, i) => <div key={i} className="ligne"><TexteFormules texte={q} /></div>)}</div>
         </section>
       )}
       <Suppression supprimer={() => { envoyer({ type: "supprimer_note", id }); aller(e ? { nom: "espace", id: e.id } : { nom: "classeur", onglet: "cours" }); }} />

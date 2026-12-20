@@ -5,6 +5,7 @@
  * ou sur une ligne : « ? Question :: Réponse ».
  * L'état de mémoire (FSRS) est rangé ailleurs, sous un id stable : note + empreinte de la question.
  */
+import { masquerFormules } from "./formules.js";
 import { normaliser } from "./liens.js";
 import { sansEncre } from "./encre.js";
 import { reviser, type Memoire, type NoteFsrs } from "./fsrs.js";
@@ -34,7 +35,7 @@ export function cartesDe(note: { id: string; texte: string }): CarteTiree[] {
     let question = l.replace(/^\?\s*/, "");
     if (!question) continue;
     let reponse = "";
-    const sep = question.indexOf("::");
+    const sep = masquerFormules(question).indexOf("::");
     if (sep >= 0) {
       reponse = question.slice(sep + 2).trim();
       question = question.slice(0, sep).trim();

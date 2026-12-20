@@ -610,3 +610,23 @@ body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left)
 .attente-ia{display:flex;flex-direction:column;gap:4px}
 .attente-ia ol{margin:0;padding-left:20px}
 .attente-ia .btn{align-self:flex-start}
+/* J18 — formules et tableaux */
+.editeur.riche .tiptap-mathematics-render{cursor:pointer;border-radius:4px;padding:0 2px}
+.editeur.riche .tiptap-mathematics-render:hover{background:var(--selected)}
+.editeur.riche [data-type="block-math"]{display:block;text-align:center;margin:var(--sp-3) 0;overflow-x:auto}
+.editeur.riche .katex-error{color:var(--text-2);border-bottom:1px dotted var(--text-2)}
+.editeur.riche table{border-collapse:collapse;margin:var(--sp-3) 0;display:block;overflow-x:auto;max-width:100%}
+.editeur.riche th,.editeur.riche td{border:1px solid var(--separator);padding:8px 10px;min-width:72px;min-height:44px;vertical-align:top}
+.editeur.riche th{background:var(--surface-raised);font-weight:600;text-align:left}
+.editeur.riche td p,.editeur.riche th p{margin:0}
+.editeur.riche .selectedCell{background:var(--selected)}
+.barre-tableau{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 var(--sp-2)}
+@media (pointer:coarse){.barre-tableau .btn.petit{height:44px}}
+.editeur-formule{display:flex;flex-direction:column;gap:var(--sp-3);max-width:560px;width:100%}
+.apercu-formule{min-height:64px;display:flex;align-items:center;justify-content:center;padding:var(--sp-3);border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface-raised);overflow-x:auto;color:var(--text);font-size:18px}
+.editeur-formule textarea{font-family:var(--font-mono,ui-monospace,monospace);font-size:var(--fs-15);padding:10px 12px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface);color:var(--text);resize:vertical}
+.editeur-formule textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.aides-formule{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
+.aides-formule button{min-height:44px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--surface-raised);color:var(--text);font-size:var(--fs-15);cursor:pointer}
+.aides-formule button:hover{background:var(--selected)}
+.formule.bloc{display:block;text-align:center;margin:var(--sp-2) 0;overflow-x:auto}

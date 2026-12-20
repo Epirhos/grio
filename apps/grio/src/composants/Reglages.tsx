@@ -62,7 +62,7 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <Transfert />
 
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>À propos</span>
-        <p className="t3 a-propos">Grio · tes données restent sur tes appareils. Polices : Inter, Literata et Lexend, sous licence SIL Open Font License 1.1. Icônes : Lucide (licence ISC).</p>
+        <p className="t3 a-propos">Grio · tes données restent sur tes appareils. Polices : Inter, Literata, Lexend et polices KaTeX, sous licence SIL Open Font License 1.1. Formules : KaTeX (licence MIT). Icônes : Lucide (licence ISC). Détail : licences-tierces.txt.</p>
 
         {/* Pas de serveur MCP sur téléphone ni tablette (ADR 0001, 0008). */}
         {!mobile && <>

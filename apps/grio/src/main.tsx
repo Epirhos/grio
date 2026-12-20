@@ -8,6 +8,8 @@ import "@fontsource/literata/latin-600.css";
 import "@fontsource/lexend/latin-400.css";
 import "@fontsource/lexend/latin-ext-400.css";
 import "@fontsource/lexend/latin-600.css";
+// Formules (J18) : KaTeX et ses polices, embarqués.
+import "katex/dist/katex.min.css";
 import "@grio/ui/tokens.css";
 import "./styles.css";
 import { App } from "./App";

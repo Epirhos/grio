@@ -9,7 +9,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 | # | Histoire | Critère d'acceptation | Prio |
 | --- | --- | --- | --- |
 | N1 | En cours, je capture une note en < 2 s sans choisir de dossier | `Ctrl/Cmd+N` ou bouton → éditeur focalisé en < 2 s | P0 |
-| N2 | J'écris en Markdown avec LaTeX, code coloré, tableaux | `$x^2$`, blocs ```` ``` ````, tableaux rendus dans l'éditeur | P0 |
+| N2 | J'écris en Markdown avec LaTeX, code coloré, tableaux | `$x^2$`, blocs ```` ``` ````, tableaux rendus dans l'éditeur · fait (J18) | P0 |
 | N3 | Ma note se range seule dans le cours en cours | Note créée pendant un créneau → rattachée à la séance | P0 |
 | N4 | Je relie une note à des notions et vois les rétroliens | `[[notion]]` crée le lien ; la notion liste ses notes | P1 |
 | N5 | Les définitions de mon lexique réapparaissent au survol | Terme défini une fois → souligné partout, popover au survol/appui | P1 |
@@ -18,7 +18,7 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
-| T1 | J'importe mon emploi du temps (iCal / fichier) | URL ou fichier `.ics` → créneaux affichés, rafraîchis | P0 · fichier fait (J3) ; URL à venir |
+| T1 | J'importe mon emploi du temps (iCal / fichier) | URL ou fichier `.ics` → créneaux affichés, rafraîchis | P0 · fichier (J3) et URL (J15) faits |
 | T2 | Je fusionne plusieurs agendas (école, travail, perso) | Plusieurs sources, une couleur par source, une vue | P1 |
 
 ## Tâches
