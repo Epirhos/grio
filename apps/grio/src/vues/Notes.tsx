@@ -3,9 +3,9 @@
  * - Liste : recherche instantanée sans accents, filtre par cours, groupes par date.
  * - Carte : les notes reliées et leurs liens, avec la même information en liste (accessibilité).
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
-import { disposer, fusionnerRecherche, titreDeNote, type Graphe } from "@grio/core";
+import { degres, disposer, fusionnerRecherche, titreDeNote, vueCarte, type Graphe } from "@grio/core";
 import { InviteSens, useEtatSens, useRechercheSens } from "../sens/sens";
 import { useEtat } from "../etat/magasin";
 import { useIndex } from "../etat/index";
@@ -78,6 +78,18 @@ function Liste({ q, garder, parId, aller, index }: {
   const { etat } = useEtat();
   const maintenant = Date.now();
   const { etat: sens } = useEtatSens();
+  // Liste progressive (J46) : 60 lignes, puis la suite à l'approche du bas. Des milliers de notes restent fluides.
+  const [montrees, setMontrees] = useState(60);
+  useEffect(() => setMontrees(60), [q]);
+  const sentinelle = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sentinelle.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((x) => { if (x.some((e) => e.isIntersecting)) setMontrees((m) => m + 120); }, { rootMargin: "800px" });
+    io.observe(el);
+    return () => io.disconnect();
+  });
+  const espaces = useMemo(() => new Map(etat.espaces.map((e) => [e.id, e])), [etat.espaces]);
   const filtrees = [...parId.values()].filter(garder);
   const cleCandidates = filtrees.map((n) => `${n.id}:${n.modifieLe}`).join("|");
   // Clé stable : la recherche par le sens ne se relance que si les notes changent vraiment.
@@ -100,11 +112,12 @@ function Liste({ q, garder, parId, aller, index }: {
   if (!notes.length) return <><p className="vide">{recherche ? `Aucune note ne contient « ${q.trim()} ».` : "Aucune note dans ce filtre."}</p>{invite}</>;
 
   let dernier = "";
+  const visibles = notes.slice(0, montrees);
   return (
     <div className="lignes liste-notes" role="list">
       {recherche && <p className="t3 compte-resultats">{notes.length} note{notes.length > 1 ? "s" : ""}, {parSens.length ? "par les mots puis par le sens" : "les titres d'abord"}</p>}
-      {notes.map(({ n, r, s }) => {
-        const e = etat.espaces.find((x) => x.id === n.espaceId);
+      {visibles.map(({ n, r, s }) => {
+        const e = espaces.get(n.espaceId ?? "");
         const g = recherche ? "" : groupe(n.modifieLe, maintenant);
         const entete = g && g !== dernier ? (dernier = g) : null;
         const passage = s ? s.passage.replace(`${titreDeNote(n)}. `, "") : "";
@@ -121,6 +134,7 @@ function Liste({ q, garder, parId, aller, index }: {
           </div>
         );
       })}
+      {montrees < notes.length && <div ref={sentinelle} className="suite-liste t3" aria-hidden="true">…</div>}
       {invite}
     </div>
   );
@@ -130,14 +144,25 @@ function Carte({ garder, parId, aller, graphe }: { garder: (n: NoteBrouillon) =>
   const { etat } = useEtat();
   const [choisi, setChoisi] = useState<string | null>(null);
   // Filtre : on garde les liens dont au moins une extrémité est dans le filtre.
+  const [centre, setCentre] = useState<string | null>(null);
+  const [chercheCentre, setChercheCentre] = useState("");
   const aretes = graphe.aretes.filter(([a, b]) => { const na = parId.get(a), nb = parId.get(b); return na && nb && (garder(na) || garder(nb)); });
-  const g: Graphe = { noeuds: graphe.noeuds.filter((id) => aretes.some(([a, b]) => a === id || b === id)), aretes };
+  const lies = new Set(aretes.flat());
+  const complet: Graphe = { noeuds: graphe.noeuds.filter((id) => lies.has(id)), aretes };
+  // Au-delà de 150 notes reliées : voisinage de la note au centre, ou les plus reliées (J46).
+  const cleComplet = complet.noeuds.length + "|" + aretes.map((x) => x.join(">")).join(",");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const vue = useMemo(() => vueCarte(complet, centre), [cleComplet, centre]);
+  const g = vue.graphe;
+  const deg = useMemo(() => degres(g), [g]);
   // La disposition ne se recalcule que si les liens affichés changent (pas à chaque toucher).
-  const cle = g.noeuds.join(",") + "|" + aretes.map((x) => x.join(">")).join(",");
+  const cle = g.noeuds.join(",") + "|" + g.aretes.map((x) => x.join(">")).join(",");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const pos = useMemo(() => disposer(g), [cle]);
+  const candidatsCentre = chercheCentre.trim()
+    ? complet.noeuds.filter((id) => { const n = parId.get(id); return n && titreDeNote(n).toLowerCase().includes(chercheCentre.trim().toLowerCase()); }).slice(0, 6) : [];
 
-  if (!g.noeuds.length) {
+  if (!complet.noeuds.length) {
     return (
       <div className="carte-vide">
         <p><b>Aucune note reliée pour l'instant.</b></p>
@@ -154,6 +179,22 @@ function Carte({ garder, parId, aller, graphe }: { garder: (n: NoteBrouillon) =>
 
   return (
     <div className="carte-liens">
+      {(vue.partielle || centre) && (
+        <div className="bandeau-carte">
+          <span className="t2">{vue.mode === "voisinage"
+            ? <>Autour de <b>{titreDeNote(parId.get(centre!)!)}</b> : {g.noeuds.length} notes à deux liens au plus.</>
+            : <>{complet.noeuds.length} notes reliées : voici les {g.noeuds.length} plus reliées. Choisis une note pour voir son voisinage.</>}</span>
+          <span className="choix-centre">
+            <input type="search" value={chercheCentre} onChange={(e) => setChercheCentre(e.target.value)} placeholder="Centrer sur une note…" aria-label="Centrer la carte sur une note" />
+            {candidatsCentre.length > 0 && (
+              <span className="flottant menu" role="listbox" aria-label="Notes">
+                {candidatsCentre.map((id) => <button key={id} role="option" aria-selected={false} onClick={() => { setCentre(id); setChoisi(id); setChercheCentre(""); }}>{titreDeNote(parId.get(id)!)}</button>)}
+              </span>
+            )}
+          </span>
+          {centre && <button className="btn discret" onClick={() => { setCentre(null); setChoisi(null); }}>Vue d'ensemble</button>}
+        </div>
+      )}
       <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={`Carte de ${g.noeuds.length} notes reliées par ${g.aretes.length} liens. La même information est listée dessous.`}
         onClick={() => setChoisi(null)}>
         {g.aretes.map(([a, b]) => {
@@ -166,7 +207,7 @@ function Carte({ garder, parId, aller, graphe }: { garder: (n: NoteBrouillon) =>
           const n = parId.get(id);
           if (!n) return null;
           const titre = titreDeNote(n);
-          const degre = g.aretes.filter(([a, b]) => a === id || b === id).length;
+          const degre = deg.get(id) ?? 0;
           return (
             <g key={id} className={`noeud${etatNoeud(id)}`} style={varCouleur(espaceDe(id)?.couleur)} transform={`translate(${p.x * L} ${p.y * H})`}
               tabIndex={0} role="button" aria-label={`${titre}, ${degre} lien${degre > 1 ? "s" : ""}`}
@@ -182,6 +223,7 @@ function Carte({ garder, parId, aller, graphe }: { garder: (n: NoteBrouillon) =>
       {note && (
         <div className="apercu-noeud">
           <span><Pastille espace={espaceDe(note.id)} /><b>{titreDeNote(note)}</b> · relié à {voisins.size} note{voisins.size > 1 ? "s" : ""}</span>
+          {(vue.partielle || centre) && centre !== note.id && <button className="btn" onClick={() => setCentre(note.id)}>Voisinage</button>}
           <button className="btn principal" onClick={() => aller({ nom: "note", id: note.id })}>Ouvrir</button>
         </div>
       )}

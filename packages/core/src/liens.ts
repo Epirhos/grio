@@ -168,8 +168,10 @@ export function grapheDesLiens(notes: readonly NoteLiable[]): Graphe {
 /**
  * Disposition par forces, déterministe (même graphe = même carte, pas de nœuds qui sautent).
  * Positions dans [0, 1] × [0, 1].
+ * J46 : la répulsion ne regarde que les cases voisines d'une grille (coût linéaire, pas quadratique),
+ * et le nombre d'itérations baisse avec la taille : 500 nœuds se disposent en quelques dizaines de ms.
  */
-export function disposer(g: Graphe, iterations = 250): Map<string, { x: number; y: number }> {
+export function disposer(g: Graphe, iterations = Math.max(60, Math.min(250, Math.round(30000 / Math.max(1, g.noeuds.length))))): Map<string, { x: number; y: number }> {
   const n = g.noeuds.length;
   const pos = g.noeuds.map((_, i) => {
     const a = (2 * Math.PI * i) / Math.max(1, n);
@@ -177,19 +179,30 @@ export function disposer(g: Graphe, iterations = 250): Map<string, { x: number; 
     return { x: 0.5 + r * Math.cos(a), y: 0.5 + r * Math.sin(a) };
   });
   const indice = new Map(g.noeuds.map((id, i) => [id, i]));
+  const aretes = g.aretes.map(([a, b]) => [indice.get(a), indice.get(b)] as const).filter((x): x is readonly [number, number] => x[0] !== undefined && x[1] !== undefined);
   const k = Math.sqrt(1 / Math.max(1, n)) * 0.6;
+  // Au-delà de 3k, la répulsion est négligeable : une grille de pas 3k suffit.
+  const pasGrille = Math.max(0.02, 3 * k), cotes = Math.ceil(1 / pasGrille) + 1;
+  const d = pos.map(() => ({ x: 0, y: 0 }));
   for (let t = 0; t < iterations; t++) {
     const temp = 0.08 * (1 - t / iterations) + 0.002;
-    const d = pos.map(() => ({ x: 0, y: 0 }));
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-      const dx = pos[i]!.x - pos[j]!.x, dy = pos[i]!.y - pos[j]!.y;
-      const dist = Math.max(0.01, Math.hypot(dx, dy));
-      const f = (k * k) / dist;
-      d[i]!.x += (dx / dist) * f; d[i]!.y += (dy / dist) * f;
-      d[j]!.x -= (dx / dist) * f; d[j]!.y -= (dy / dist) * f;
+    for (const v of d) { v.x = 0; v.y = 0; }
+    const grille = new Map<number, number[]>();
+    pos.forEach((p, i) => { const c = Math.floor(p.x / pasGrille) * cotes + Math.floor(p.y / pasGrille); const l = grille.get(c); if (l) l.push(i); else grille.set(c, [i]); });
+    for (let i = 0; i < n; i++) {
+      const gx = Math.floor(pos[i]!.x / pasGrille), gy = Math.floor(pos[i]!.y / pasGrille);
+      for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+        for (const j of grille.get((gx + ox) * cotes + gy + oy) ?? []) {
+          if (j <= i) continue;
+          const dx = pos[i]!.x - pos[j]!.x, dy = pos[i]!.y - pos[j]!.y;
+          const dist = Math.max(0.01, Math.hypot(dx, dy));
+          const f = (k * k) / dist;
+          d[i]!.x += (dx / dist) * f; d[i]!.y += (dy / dist) * f;
+          d[j]!.x -= (dx / dist) * f; d[j]!.y -= (dy / dist) * f;
+        }
+      }
     }
-    for (const [a, b] of g.aretes) {
-      const i = indice.get(a)!, j = indice.get(b)!;
+    for (const [i, j] of aretes) {
       const dx = pos[i]!.x - pos[j]!.x, dy = pos[i]!.y - pos[j]!.y;
       const dist = Math.max(0.01, Math.hypot(dx, dy));
       const f = (dist * dist) / k;
@@ -205,6 +218,48 @@ export function disposer(g: Graphe, iterations = 250): Map<string, { x: number; 
     }
   }
   return new Map(g.noeuds.map((id, i) => [id, pos[i]!]));
+}
+
+/** Nombre de liens de chaque note (calculé une fois, pas nœud par nœud). */
+export function degres(g: Graphe): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const [a, b] of g.aretes) { m.set(a, (m.get(a) ?? 0) + 1); m.set(b, (m.get(b) ?? 0) + 1); }
+  return m;
+}
+
+/** Au-delà de ce nombre de notes, la carte entière devient illisible : on montre une vue choisie. */
+export const NOEUDS_CARTE_MAX = 150;
+
+/**
+ * Ce que la carte montre (J46) : tout si le graphe est petit ; sinon le voisinage (à 2 liens) de la note
+ * choisie, ou à défaut les notes les plus reliées. Toujours au plus `max` nœuds.
+ */
+export function vueCarte(g: Graphe, centre: string | null, max = NOEUDS_CARTE_MAX): { graphe: Graphe; partielle: boolean; mode: "tout" | "voisinage" | "plus-reliees" } {
+  if (g.noeuds.length <= max && !centre) return { graphe: g, partielle: false, mode: "tout" };
+  const deg = degres(g);
+  let garde: Set<string>;
+  let mode: "voisinage" | "plus-reliees";
+  if (centre && g.noeuds.includes(centre)) {
+    mode = "voisinage";
+    const adj = new Map<string, string[]>();
+    for (const [a, b] of g.aretes) { (adj.get(a) ?? adj.set(a, []).get(a)!).push(b); (adj.get(b) ?? adj.set(b, []).get(b)!).push(a); }
+    garde = new Set([centre]);
+    let front = [centre];
+    for (let saut = 0; saut < 2 && garde.size < max; saut++) {
+      const suivant: string[] = [];
+      // Les voisins les plus reliés d'abord, si la place manque.
+      for (const id of front) for (const v of [...(adj.get(id) ?? [])].sort((x, y) => (deg.get(y) ?? 0) - (deg.get(x) ?? 0))) {
+        if (garde.size >= max) break;
+        if (!garde.has(v)) { garde.add(v); suivant.push(v); }
+      }
+      front = suivant;
+    }
+  } else {
+    mode = "plus-reliees";
+    garde = new Set([...g.noeuds].sort((a, b) => (deg.get(b) ?? 0) - (deg.get(a) ?? 0) || a.localeCompare(b)).slice(0, max));
+  }
+  const aretes = g.aretes.filter(([a, b]) => garde.has(a) && garde.has(b));
+  return { graphe: { noeuds: g.noeuds.filter((id) => garde.has(id)), aretes }, partielle: garde.size < g.noeuds.length, mode };
 }
 
 /* ------------------------------------------------------------------ */

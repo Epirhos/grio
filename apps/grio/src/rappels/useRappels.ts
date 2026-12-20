@@ -6,7 +6,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { cancel, isPermissionGranted, onAction, pending, Schedule, sendNotification, Visibility, createChannel, Importance } from "@tauri-apps/plugin-notification";
-import { cartesDe, planifierRappels, RAPPEL_MASQUE, type Rappel } from "@grio/core";
+import { planifierRappels, RAPPEL_MASQUE, type Rappel } from "@grio/core";
+import { cartesDeNote } from "../etat/memoire";
 import { useEtat } from "../etat/magasin";
 import { dansApp } from "../etat/stockage";
 import { dateLocale, isoLocal } from "../donnees/temps";
@@ -61,7 +62,7 @@ export function useRappels() {
       const notesParCours = new Map<string, Array<{ modifie: number; n: number }>>();
       for (const n of etat.notes) {
         if (!n.espaceId) continue;
-        const k = cartesDe(n).length;
+        const k = cartesDeNote(n).length;
         if (k) notesParCours.set(n.espaceId, [...(notesParCours.get(n.espaceId) ?? []), { modifie: Date.parse(n.modifieLe), n: k }]);
       }
       const seances = etat.focus ? [{ debut: Date.parse(etat.focus.debut), fin: Date.parse(etat.focus.debut) + etat.focus.minutes * 60_000 }] : [];

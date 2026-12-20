@@ -1312,3 +1312,12 @@ html.fenetre-compagnon,html.fenetre-compagnon body,html.fenetre-compagnon #racin
 .forme-reconnue{position:fixed;z-index:70;transform:translate(14px,-130%);padding:3px 10px;border-radius:999px;background:var(--text);color:var(--bg);font-size:var(--fs-12);pointer-events:none;animation:apparition-forme .16s ease-out}
 @keyframes apparition-forme{from{opacity:0;transform:translate(14px,-100%)}}
 @media (prefers-reduced-motion:reduce){.forme-reconnue{animation:none}}
+
+/* Tenue en charge (J46) */
+.liste-notes [role="listitem"]{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.suite-liste{height:40px;text-align:center}
+.bandeau-carte{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin-bottom:var(--sp-2);font-size:var(--fs-13)}
+.bandeau-carte .t2{flex:1 1 260px}
+.choix-centre{position:relative}
+.choix-centre input{height:34px;padding:0 10px;border:1px solid var(--separator);border-radius:var(--r-control);background:var(--bg);color:var(--text);font:inherit;width:220px}
+.choix-centre .flottant{position:absolute;top:calc(100% + 4px);left:0;z-index:5;min-width:220px}
