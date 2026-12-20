@@ -22,7 +22,9 @@ export function usePartage(): [PartageLu | null, () => void] {
     if (!("__TAURI_INTERNALS__" in window)) return;
     const lire = () => {
       if (document.visibilityState !== "visible") return;
-      void invoke<{ texte?: string; sujet?: string }>("plugin:partage|lire").then((p) => {
+      void invoke<{ texte?: string; sujet?: string; capture?: boolean }>("plugin:partage|lire").then((p) => {
+        // Tuile « Capturer » des Réglages rapides (J45) : la saisie rapide s'ouvre.
+        if (p?.capture === true) window.dispatchEvent(new Event("grio:saisie-rapide"));
         if (!p?.texte && !p?.sujet) return;
         const r = lirePartage({ texte: p.texte ?? "", ...(p.sujet ? { sujet: p.sujet } : {}) }, new Date().toISOString());
         if (r) setLu(r);

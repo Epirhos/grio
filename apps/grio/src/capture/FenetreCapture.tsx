@@ -7,6 +7,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { analyserSaisie, genreCapture } from "@grio/core";
 import { dateLocale, heureCourte, jourCourt } from "../donnees/temps";
+import { BoutonMicro, insererDansChamp } from "../voix/BoutonMicro";
 
 export function FenetreCapture() {
   const [texte, setTexte] = useState("");
@@ -41,6 +42,8 @@ export function FenetreCapture() {
       }}>
       <input ref={champ} autoFocus value={texte} maxLength={2000} spellCheck aria-label="Capturer"
         placeholder="Une idée, une tâche, un rappel…" onChange={(e) => setTexte(e.target.value)} />
+      <BoutonMicro className="micro-capture" champ={() => champ.current} avant={() => texte.slice(0, champ.current?.selectionStart ?? texte.length)}
+        inserer={(t) => insererDansChamp(champ.current, texte, t, setTexte)} />
       <div className="pied-capture">
         <div className="segments petit" role="radiogroup" aria-label="Ce que c'est (Tab pour changer)">
           <button type="button" role="radio" aria-checked={genre === "idee"} onClick={() => setChoix("idee")}>Idée</button>

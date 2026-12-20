@@ -13,6 +13,7 @@ import "katex/dist/katex.min.css";
 import "@grio/ui/tokens.css";
 import "./styles.css";
 import { FenetreCapture } from "./capture/FenetreCapture";
+import { Compagnon } from "./compagnon/Compagnon";
 import { Racine } from "./demo/Racine";
 import { appliquerDepuisCopie } from "./etat/apparence";
 
@@ -27,8 +28,6 @@ const etiquette = (window as unknown as { __TAURI_INTERNALS__?: { metadata?: { c
 
 createRoot(racine).render(
   <StrictMode>
-    {etiquette === "capture" ? <FenetreCapture /> : (
-      <Racine />
-    )}
+    {etiquette === "capture" ? <FenetreCapture /> : etiquette === "compagnon" ? <Compagnon /> : <Racine />}
   </StrictMode>,
 );

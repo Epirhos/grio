@@ -8,6 +8,8 @@ mod agenda;
 #[cfg(desktop)]
 mod capture;
 #[cfg(desktop)]
+mod compagnon;
+#[cfg(desktop)]
 mod sources;
 mod coffre;
 mod extension;
@@ -62,6 +64,14 @@ pub fn run() {
         })
         .on_window_event(|fenetre, ev| {
             // Fenêtre principale fermée sans « arrière-plan » : on quitte (la capture cachée ne retient pas l'app).
+            // Compagnon (J45) : position retenue à chaque déplacement, écrite à la fermeture.
+            if fenetre.label() == "compagnon" {
+                match ev {
+                    tauri::WindowEvent::Moved(p) => compagnon::deplace(p.x, p.y),
+                    tauri::WindowEvent::Destroyed => compagnon::garder_position(tauri::Manager::app_handle(fenetre)),
+                    _ => {}
+                }
+            }
             if fenetre.label() == "principale" && matches!(ev, tauri::WindowEvent::Destroyed)
                 && !capture::ARRIERE_PLAN.load(std::sync::atomic::Ordering::SeqCst) {
                 tauri::Manager::app_handle(fenetre).exit(0);
@@ -74,6 +84,9 @@ pub fn run() {
             capture::captures_en_attente,
             capture::regler_arriere_plan,
             capture::fermer_principale,
+            compagnon::compagnon_regler,
+            compagnon::compagnon_taille,
+            compagnon::compagnon_action,
             sources::sources_ouvrir,
             sources::sources_placer,
             sources::sources_visible,
@@ -107,6 +120,16 @@ pub fn run() {
         tauri::plugin::Builder::<tauri::Wry, ()>::new("partage")
             .setup(|_app, api| {
                 api.register_android_plugin("app.grio", "PartagePlugin")?;
+                Ok(())
+            })
+            .build(),
+    );
+    // Android : dictée sur l'appareil, hors ligne (J45, ADR 0042).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(
+        tauri::plugin::Builder::<tauri::Wry, ()>::new("voix")
+            .setup(|_app, api| {
+                api.register_android_plugin("app.grio", "VoixPlugin")?;
                 Ok(())
             })
             .build(),

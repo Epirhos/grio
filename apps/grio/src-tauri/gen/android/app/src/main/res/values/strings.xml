@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">"Grio"</string>
     <string name="main_activity_title">"Grio"</string>
+    <string name="tuile_capture">"Capturer"</string>
 </resources>

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-compagnon-taille"
+description = "Enables the compagnon_taille command without any pre-configured scope."
+commands.allow = ["compagnon_taille"]
+
+[[permission]]
+identifier = "deny-compagnon-taille"
+description = "Denies the compagnon_taille command without any pre-configured scope."
+commands.deny = ["compagnon_taille"]

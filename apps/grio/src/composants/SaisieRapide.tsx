@@ -4,19 +4,21 @@
  */
 import { viserSiAlors } from "./SiAlors";
 import { useOuvrirTache } from "../etat/fiche";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { analyserSaisie, repeterCreneaux, type SaisieAnalysee } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { estActivite } from "../etat/types";
 import { dateLocale, decalageLocal, heureCourte, isoLocal, jourAbrege, jourCourt } from "../donnees/temps";
 import { Pastille } from "./communs";
 import { annoncer } from "./Annonce";
+import { BoutonMicro, insererDansChamp } from "../voix/BoutonMicro";
 
 const EXEMPLES = ["Rendre CER cyber jeudi 18h 2h", "Basket mardi 19h-20h30 chaque semaine", "Exercices maths demain 45 min"];
 
 export function SaisieRapide({ fermer, nouvelleNote, initial }: { fermer: () => void; nouvelleNote: () => void; initial?: string }) {
   const { etat, envoyer } = useEtat();
   const [texte, setTexte] = useState(initial ?? "");
+  const champ = useRef<HTMLInputElement>(null);
   // Corrections de l'élève, prioritaires sur l'interprétation automatique.
   const [corr, setCorr] = useState<Partial<SaisieAnalysee>>({});
   /** undefined = choix automatique, "" = sans espace. */
@@ -70,8 +72,12 @@ export function SaisieRapide({ fermer, nouvelleNote, initial }: { fermer: () => 
     <div className="voile" onClick={(e) => { if (e.target === e.currentTarget) fermer(); }}>
       <form className="dialogue saisie" role="dialog" aria-label="Ajouter" onSubmit={(e) => { e.preventDefault(); valider(); }}
         onKeyDown={(e) => { if (e.key === "Escape") fermer(); }}>
-        <input className="ligne-saisie" autoFocus value={texte} onChange={(e) => { setTexte(e.target.value); setCorr({}); setEspaceChoisi(undefined); }}
-          placeholder="Ex. Rendre CER cyber jeudi 18h 2h" aria-label="Ce que tu veux ajouter" />
+        <div className="ligne-avec-micro">
+          <input ref={champ} className="ligne-saisie" autoFocus value={texte} onChange={(e) => { setTexte(e.target.value); setCorr({}); setEspaceChoisi(undefined); }}
+            placeholder="Ex. Rendre CER cyber jeudi 18h 2h" aria-label="Ce que tu veux ajouter" />
+          <BoutonMicro champ={() => champ.current} avant={() => texte.slice(0, champ.current?.selectionStart ?? texte.length)}
+            inserer={(t) => { insererDansChamp(champ.current, texte, t, setTexte); setCorr({}); setEspaceChoisi(undefined); }} />
+        </div>
 
         {texte.trim() ? (
           <div className="compris" aria-label="Ce que Grio a compris">

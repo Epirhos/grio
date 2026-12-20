@@ -13,6 +13,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `capture.ts` — Capture depuis n'importe où (J19, ADR 0016) : décider ce que devient une ligne tapée, et ranger les idées dans une seule note par jour (pas une not…
 - `cartes.ts` — Cartes de révision tirées des notes (J9).
 - `coffre.ts` — Format du coffre local : chaque note est un fichier Markdown lisible par n'importe quel éditeur (Obsidian, VS Code, Bloc-notes), avec un en-tête YA…
+- `compagnon.ts` — Compagnon (J45, ADR 0042) : la petite fenêtre toujours visible sur l'ordinateur.
 - `contexte.ts` — (sans en-tête)
 - `durees.ts` — Durées personnelles (P4, J30, ADR 0027) : facteur réel / estimé par type de tâche, appris des tâches faites.
 - `echauffement.ts` — Échauffement avant un cours (P5, J28, ADR 0025) : 3 questions du cours, non notées, proposées autour du début du créneau.
@@ -47,6 +48,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `surlignage.ts` — Surlignage → question (P6, J27, ADR 0024).
 - `taches.ts` — Tâches (J8) : sous-tâches en arbre, avancement, dépendances, groupes par échéance.
 - `transfert.ts` — Archive de transfert « .grio » (J11, ADR 0009) : un fichier JSON (pas de zip, donc aucun chemin à extraire), versionné, chiffré par défaut (Argon2i…
+- `voix.ts` — Saisie vocale (J45, ADR 0042) : la voix ne fait que transcrire.
 
 ## packages/mcp-server/src
 
@@ -68,6 +70,8 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `capture/Fermeture.tsx` — Fermer la fenêtre (J19) : par défaut, Grio se ferme vraiment.
 - `capture/ReglagesCapture.tsx` — Réglages › Capture rapide (J19, ordinateur) : raccourci, arrière-plan, astuce Linux.
 - `capture/useCaptures.ts` — Fenêtre principale (J19) : lit la file de capture au lancement et à chaque capture, revalide chaque ligne, crée la tâche ou ajoute l'idée à la note…
+- `compagnon/Compagnon.tsx` — Compagnon (J45, ADR 0042) : la petite fenêtre toujours visible pendant qu'on travaille.
+- `compagnon/useCompagnon.ts` — Côté fenêtre principale (J45, ADR 0042) : ouvre le compagnon si l'élève l'a choisi, lui envoie une vue réduite (jamais le coffre) et applique ses a…
 - `composants/ARanger.tsx` — Boîte « À ranger » : les notes prises sans cours.
 - `composants/Annonce.tsx` — (sans en-tête)
 - `composants/Apparence.tsx` — Réglages › Apparence (J14, ADR 0012).
@@ -148,6 +152,9 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `sources/pauses.tsx` — Sites en pause pendant un focus (S4, J33, ADR 0030).
 - `sources/resoudre.ts` — Ce que l'élève tape (adresse, mot-clé, recherche) → page à ouvrir.
 - `surlignage/Surlignage.tsx` — (sans en-tête)
+- `voix/BoutonMicro.tsx` — Bouton micro (J45, ADR 0042) : dicter dans un champ.
+- `voix/ReglagesVoix.tsx` — Réglages › Voix et compagnon (J45, ADR 0042) : où part la voix (dit en clair), l'accord pour le service en ligne (retirable à tout moment), et le c…
+- `voix/moteurs.ts` — Moteurs de dictée (J45, ADR 0042).
 - `vues/Aujourdhui.tsx` — (sans en-tête)
 - `vues/Classeur.tsx` — (sans en-tête)
 - `vues/Espace.tsx` — (sans en-tête)
@@ -166,6 +173,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `agenda.rs` — Abonnement à un emploi du temps (J15) : récupère un calendrier iCal par son lien.
 - `capture.rs` — Capture depuis n'importe où (J19, ADR 0016) — ordinateur seulement.
 - `coffre.rs` — Coffre local : `grio.json` (espaces, créneaux, tâches, vues) et `notes/<id>.md`.
+- `compagnon.rs` — Compagnon (J45, ADR 0042) — ordinateur seulement.
 - `extension.rs` — Extension de bureau de l'assistant (J16, ADR 0014).
 - `ia.rs` — Assistant IA (ADR 0008) : l'app ne parle jamais à une IA.
 - `lib.rs` — Point d'entrée de Grio, partagé par l'ordinateur et le mobile.

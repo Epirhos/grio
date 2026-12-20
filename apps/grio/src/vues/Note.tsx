@@ -31,6 +31,7 @@ import { useIndex } from "../etat/index";
 import { estActivite } from "../etat/types";
 import type { Aller } from "../navigation";
 import { CompteurMots, signalerCollage } from "../ecriture/ecriture";
+import { BoutonMicro } from "../voix/BoutonMicro";
 
 /** Où ouvrir le choix de note : « Lier » (sélection) ou raccourci « [[ » (plage à remplacer). */
 type Liaison = { de: number; a: number; requete: string; position?: { x: number; y: number } };
@@ -321,6 +322,18 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={ecrireALaMain} title="Ajouter un espace pour écrire ou dessiner au stylet (ou au doigt, à la souris)">
           <Signature className="ico" />Écrire à la main
         </button>
+        <BoutonMicro multiligne libelle="Dicter" avant={() => { if (!editeur) return ""; const { from } = editeur.state.selection; return editeur.state.doc.textBetween(Math.max(0, from - 200), from, "\n"); }}
+          champ={() => editeur?.view.dom ?? null}
+          inserer={(t) => {
+            if (!editeur) return;
+            const { from } = editeur.state.selection;
+            const avant = editeur.state.doc.textBetween(Math.max(0, from - 1), from, "\n");
+            const morceaux = t.split("\n");
+            const contenu: Array<{ type: string; text?: string }> = [];
+            morceaux.forEach((m, i) => { if (i) contenu.push({ type: "hardBreak" }); if (m) contenu.push({ type: "text", text: m }); });
+            if (avant && !/\s$/.test(avant) && !/^[,.…)]/.test(t)) contenu.unshift({ type: "text", text: " " });
+            editeur.chain().focus().insertContent(contenu).run();
+          }} />
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={definir} title="Sélectionne un terme puis « Définir » : sa définition apparaîtra partout où il est écrit">
           <BookA className="ico" />Définir
         </button>

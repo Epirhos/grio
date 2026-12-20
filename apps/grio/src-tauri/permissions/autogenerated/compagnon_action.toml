@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-compagnon-action"
+description = "Enables the compagnon_action command without any pre-configured scope."
+commands.allow = ["compagnon_action"]
+
+[[permission]]
+identifier = "deny-compagnon-action"
+description = "Denies the compagnon_action command without any pre-configured scope."
+commands.deny = ["compagnon_action"]

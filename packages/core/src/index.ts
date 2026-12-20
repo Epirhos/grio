@@ -41,3 +41,5 @@ export * from "./sens.js";
 export * from "./publications.js";
 export * from "./planche.js";
 export * from "./guide.js";
+export * from "./compagnon.js";
+export * from "./voix.js";

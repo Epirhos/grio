@@ -22,6 +22,7 @@ import { useEtat } from "../etat/magasin";
 import { PREFERENCES_PAR_DEFAUT, type Preferences } from "../etat/types";
 import { AssistantIA } from "./AssistantIA";
 import { Transfert } from "./Transfert";
+import { ReglagesVoix } from "../voix/ReglagesVoix";
 
 const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const ordre = [1, 2, 3, 4, 5, 6, 0];
@@ -105,6 +106,8 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         <ReglagesEcriture />
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Mes durées</span>
         <ReglagesDurees />
+        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Voix et compagnon</span>
+        <ReglagesVoix />
         <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Photos du tableau</span>
         <ReglagesPhotos />
         {!mobile && <>

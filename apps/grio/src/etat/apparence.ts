@@ -62,10 +62,17 @@ export function appliquer(identite: Identite = IDENTITE_PAR_DEFAUT, affichage: A
   try { localStorage.setItem(CLE, JSON.stringify({ identite, affichage })); } catch { /* stockage plein : sans copie */ }
 }
 
-/** Avant le premier rendu : la dernière apparence connue. */
-export function appliquerDepuisCopie() {
+/** La dernière apparence connue, revalidée (fenêtres sans magasin : capture, compagnon). */
+export function copieApparence(): { identite: Identite; affichage: Affichage } {
   try {
     const c = JSON.parse(localStorage.getItem(CLE) ?? "null") as { identite?: unknown; affichage?: unknown } | null;
-    appliquer(identiteValide(c?.identite ?? {}), affichageValide(c?.affichage ?? {}));
-  } catch { appliquer(); }
+    return { identite: identiteValide(c?.identite ?? {}), affichage: affichageValide(c?.affichage ?? {}) };
+  } catch { return { identite: identiteValide({}), affichage: affichageValide({}) }; }
+}
+export const CLE_APPARENCE = CLE;
+
+/** Avant le premier rendu : la dernière apparence connue. */
+export function appliquerDepuisCopie() {
+  const c = copieApparence();
+  appliquer(c.identite, c.affichage);
 }

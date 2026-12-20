@@ -17,6 +17,8 @@ import app.tauri.plugin.Plugin
 @TauriPlugin
 class PartagePlugin(private val activity: Activity) : Plugin(activity) {
   private var enAttente: Pair<String, String>? = null
+  /** Tuile « Capturer » (J45) : ouvrir la saisie rapide, une fois. */
+  private var capture = false
 
   override fun load(webView: WebView) {
     recevoir(activity.intent)
@@ -29,6 +31,7 @@ class PartagePlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   private fun recevoir(intent: Intent?) {
+    if (intent?.action == TuileCapture.ACTION_CAPTURER) { capture = true; return }
     if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("text/plain") != true) return
     val texte = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: ""
     val sujet = intent.getStringExtra(Intent.EXTRA_SUBJECT) ?: ""
@@ -42,6 +45,7 @@ class PartagePlugin(private val activity: Activity) : Plugin(activity) {
     val p = enAttente
     enAttente = null
     val r = JSObject()
+    if (capture) { r.put("capture", true); capture = false }
     if (p != null) {
       r.put("texte", p.first)
       r.put("sujet", p.second)

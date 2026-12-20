@@ -31,6 +31,7 @@ import { Classeur } from "./vues/Classeur";
 import { VueEspace } from "./vues/Espace";
 import { Planning } from "./vues/Planning";
 import { Reviser } from "./vues/Reviser";
+import { useCompagnon } from "./compagnon/useCompagnon";
 
 // L'éditeur riche (TipTap) n'est chargé qu'à l'ouverture d'une note.
 const VueNote = lazy(() => import("./vues/Note").then((m) => ({ default: m.VueNote })));
@@ -47,6 +48,12 @@ export function App() {
   const [saisie, setSaisie] = useState(false);
   const [saisieInitiale, setSaisieInitiale] = useState<string | undefined>(undefined);
   const [partage, finPartage] = usePartage();
+  useCompagnon();
+  useEffect(() => {
+    const ouvrir = () => setSaisie(true);
+    window.addEventListener("grio:saisie-rapide", ouvrir);
+    return () => window.removeEventListener("grio:saisie-rapide", ouvrir);
+  }, []);
   const [recherche, setRecherche] = useState(false);
   const [ficheId, setFicheId] = useState<string | null>(null);
   const [reglages, setReglages] = useState(false);

@@ -63,6 +63,18 @@ export const FICHES: Fiche[] = [
     raccourci: "Ctrl Maj N",
   },
   {
+    id: "compagnon", moment: "demarrer", titre: "Le compagnon (ordinateur)", vues: ["aujourdhui"],
+    resume: "Une petite fenêtre toujours visible : ton prochain pas, le minuteur de focus et une capture, pendant que tu travailles ailleurs.",
+    pourquoi: "Garder l'intention sous les yeux évite de revenir chercher quoi faire ; noter une idée sans changer de fenêtre protège la concentration.",
+    etapes: ["Réglages › Voix et compagnon : active « Afficher le compagnon ».", "Glisse-le où tu veux ; le tiret le replie en pastille qui montre les minutes restantes.", "Tape ou dicte une idée, Entrée : elle est gardée sans quitter ton travail."],
+  },
+  {
+    id: "voix", moment: "notes", titre: "Dicter à la voix", vues: ["note", "notes", "aujourdhui"], essai: "notes",
+    resume: "Le bouton micro écrit ce que tu dis dans une note, la capture ou le focus. Tu relis avant de valider.",
+    pourquoi: "Dire une idée tout de suite est plus rapide que l'écrire ; relire le texte dicté évite les erreurs de transcription.",
+    etapes: ["Touche le micro : sur téléphone, la dictée se fait sur l'appareil, hors ligne.", "Parle ; dis « virgule », « point à la ligne », « deux points » pour ponctuer. 8 s de silence arrêtent l'écoute.", "Relis et corrige : rien n'est enregistré tout seul. Sur ordinateur, Windows + H dicte sans rien envoyer depuis Grio."],
+  },
+  {
     id: "note", moment: "notes", titre: "Une note de cours", vues: ["note", "notes"], essai: "notes",
     resume: "L'action principale de Grio : écrire, au clavier ou au stylet, rangée dans son cours.",
     pourquoi: "Reformuler avec ses mots aide à comprendre et à retenir mieux que recopier mot à mot.",

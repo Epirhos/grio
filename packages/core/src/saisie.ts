@@ -193,6 +193,8 @@ export function analyserSaisie(texte: string, ctx: ContexteSaisie): SaisieAnalys
 function nettoyer(s: string): string {
   let t = s.replace(/\s+/g, " ").trim();
   const liaisons = /(?:^|\s)(pour|avant|le|la|de|du|à|a|d'ici|pendant|environ|vers)$/i;
-  while (liaisons.test(t)) t = t.replace(liaisons, "").trim();
+  // Ponctuation laissée en bout par une date retirée (souvent après une dictée : « …, vendredi »).
+  const bout = /[\s,;:–-]+$/;
+  while (liaisons.test(t) || bout.test(t)) t = t.replace(bout, "").replace(liaisons, "").trim();
   return t;
 }

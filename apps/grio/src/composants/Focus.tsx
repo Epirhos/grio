@@ -9,6 +9,7 @@ import { motsDuFocus } from "../ecriture/ecriture";
 import { useEffect, useRef, useState } from "react";
 import { useEtat, nouvelId } from "../etat/magasin";
 import type { SessionFocus } from "../etat/types";
+import { BoutonMicro, insererDansChamp } from "../voix/BoutonMicro";
 
 const DUREES = [25, 50, 90];
 
@@ -130,6 +131,8 @@ export function Focus() {
           <form className="champ-idee" onSubmit={(e) => { e.preventDefault(); parquer(); }}>
             <input ref={champ} value={idee} onChange={(e) => setIdee(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setIdee(null); }}
               placeholder="Une ligne, puis Entrée. Tu y reviendras après." aria-label="Idée à mettre de côté" />
+            <BoutonMicro ancre="haut" champ={() => champ.current} avant={() => (idee ?? "").slice(0, champ.current?.selectionStart ?? (idee ?? "").length)}
+              inserer={(t) => insererDansChamp(champ.current, idee ?? "", t, setIdee)} />
           </form>
         )}
         <p className="t3" aria-live="polite">{vu > 0 ? `${idees.length} idée${idees.length > 1 ? "s" : ""} de côté. Reviens à ton travail.` : "Une seule chose à la fois. Grio garde le reste."}</p>

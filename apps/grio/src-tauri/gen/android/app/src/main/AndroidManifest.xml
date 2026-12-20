@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Dictée sur l'appareil (J45, ADR 0042) : demandé au premier usage du micro, jamais en arrière-plan. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <queries>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+    </queries>
 
     <!-- INTERNET : seulement pour le serveur de développement et, plus tard, l'abonnement .ics choisi par l'élève.
          Aucune donnée du coffre n'est envoyée sur le réseau. -->
@@ -30,6 +35,19 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Tuile « Capturer » des Réglages rapides (J45). -->
+        <service
+            android:name=".TuileCapture"
+            android:exported="true"
+            android:icon="@drawable/ic_tuile_capture"
+            android:label="@string/tuile_capture"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
+        </service>
 
         <provider
           android:name="androidx.core.content.FileProvider"

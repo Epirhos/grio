@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "compagnon",
+  "description": "Compagnon (J45, ADR 0042) : aucun accès au coffre ni au réseau. Il écoute la vue que lui envoie la fenêtre principale, dépose une capture (commande de J19), envoie une action fermée, se replie et se déplace.",
+  "windows": ["compagnon"],
+  "platforms": ["windows", "macOS", "linux"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-capture-soumettre",
+    "allow-compagnon-taille",
+    "allow-compagnon-action"
+  ]
+}
