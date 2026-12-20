@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sources-naviguer"
+description = "Enables the sources_naviguer command without any pre-configured scope."
+commands.allow = ["sources_naviguer"]
+
+[[permission]]
+identifier = "deny-sources-naviguer"
+description = "Denies the sources_naviguer command without any pre-configured scope."
+commands.deny = ["sources_naviguer"]

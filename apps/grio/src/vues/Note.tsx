@@ -3,9 +3,10 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, CircleHelp, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
+import { BookA, CircleHelp, Globe, Link2, Lock, LockOpen, NotebookPen, Signature, Sigma, Table2 } from "lucide-react";
 import { extensionsFormules, proteger, type OuvrirFormule } from "../formules/extension";
 import { EditeurFormule } from "../formules/EditeurFormule";
+import { ouvrirSources, sourcesDisponible } from "../sources/etat";
 import { TexteFormules } from "../formules/TexteFormules";
 import { blocVide, encoder, idTrait, questionsDe, titreDeNote, type Papier } from "@grio/core";
 import { CodeEtEncre, LANGUE_ENCRE } from "../encre/extension";
@@ -113,6 +114,19 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
 
   // Le lexique a changé (définition ailleurs, terme masqué) : recalculer les soulignements.
   const signature = cles().join("|");
+
+  // Citation venue de Sources (J20) : insérée là où est le curseur, puis un paragraphe vide.
+  useEffect(() => {
+    if (!editeur) return;
+    const inserer = (e: Event) => {
+      const md = (e as CustomEvent<string>).detail;
+      if (typeof md !== "string") return;
+      const doc = editeur.markdown?.parse(md);
+      if (doc?.content) editeur.chain().focus().insertContent([...doc.content, { type: "paragraph" }]).run();
+    };
+    window.addEventListener("grio:inserer-markdown", inserer);
+    return () => window.removeEventListener("grio:inserer-markdown", inserer);
+  }, [editeur]);
   useEffect(() => {
     if (editeur && !editeur.isDestroyed) editeur.view.dispatch(editeur.state.tr.setMeta(cleTermes, true));
   }, [signature, editeur]);
@@ -255,6 +269,9 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
         <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => editeur?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Tableau (Tab pour passer d'une cellule à l'autre)">
           <Table2 className="ico" />Tableau
         </button>
+        {sourcesDisponible() && <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={() => ouvrirSources()} title="Ouvrir un site à côté de la note et citer un passage avec sa source">
+          <Globe className="ico" />Sources
+        </button>}
         {reformuler && <button className="btn discret" onMouseDown={(e) => e.preventDefault()} onClick={reformuler} title="Résumer ce cours de mémoire, puis comparer avec la note">
           <NotebookPen className="ico" />Reformuler
         </button>}

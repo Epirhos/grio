@@ -3,6 +3,7 @@
  * le thème et l'accès d'un assistant IA (lecture seule, désactivé par défaut). Chaque jour a ses heures ; un jour peut être sans travail.
  */
 import { ReglagesCapture } from "../capture/ReglagesCapture";
+import { ReglagesSources } from "../sources/ReglagesSources";
 import { Apparence } from "./Apparence";
 import { X } from "lucide-react";
 import { useEtat } from "../etat/magasin";
@@ -69,6 +70,8 @@ export function Reglages({ fermer }: { fermer: () => void }) {
         {!mobile && <>
           <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Capture rapide</span>
           <ReglagesCapture />
+          <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Sources</span>
+          <ReglagesSources />
           <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Assistant IA</span>
           <AssistantIA />
         </>}

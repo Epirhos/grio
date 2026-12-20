@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sources-ouvrir"
+description = "Enables the sources_ouvrir command without any pre-configured scope."
+commands.allow = ["sources_ouvrir"]
+
+[[permission]]
+identifier = "deny-sources-ouvrir"
+description = "Denies the sources_ouvrir command without any pre-configured scope."
+commands.deny = ["sources_ouvrir"]

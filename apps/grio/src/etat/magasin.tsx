@@ -45,6 +45,10 @@ function reduire(etat: Etat, action: Action): Etat {
         espaces: [...etat.espaces, ...action.espaces],
         creneaux: [...etat.creneaux.filter((c) => c.sourceId !== action.abonnement.id), ...action.creneaux],
       };
+    case "epingler_site":
+      return { ...etat, sites: [...(etat.sites ?? []).filter((s) => s.id !== action.site.id), action.site] };
+    case "retirer_site":
+      return { ...etat, sites: (etat.sites ?? []).filter((s) => s.id !== action.id) };
     case "oublier_abonnement":
       // Le lien est effacé ; les cours déjà importés restent (ils deviennent un import figé).
       return { ...etat, abonnements: (etat.abonnements ?? []).filter((a) => a.id !== action.id) };

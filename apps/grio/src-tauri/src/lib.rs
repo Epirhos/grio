@@ -7,6 +7,8 @@
 mod agenda;
 #[cfg(desktop)]
 mod capture;
+#[cfg(desktop)]
+mod sources;
 mod coffre;
 mod extension;
 mod ia;
@@ -60,7 +62,16 @@ pub fn run() {
             capture::cacher_capture,
             capture::captures_en_attente,
             capture::regler_arriere_plan,
-            capture::fermer_principale
+            capture::fermer_principale,
+            sources::sources_ouvrir,
+            sources::sources_placer,
+            sources::sources_visible,
+            sources::sources_aller,
+            sources::sources_naviguer,
+            sources::sources_capturer,
+            sources::sources_fermer,
+            sources::sources_navigateur,
+            sources::sources_effacer_donnees
         ]);
 
     #[cfg(mobile)]

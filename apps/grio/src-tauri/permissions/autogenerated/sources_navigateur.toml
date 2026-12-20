@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sources-navigateur"
+description = "Enables the sources_navigateur command without any pre-configured scope."
+commands.allow = ["sources_navigateur"]
+
+[[permission]]
+identifier = "deny-sources-navigateur"
+description = "Denies the sources_navigateur command without any pre-configured scope."
+commands.deny = ["sources_navigateur"]

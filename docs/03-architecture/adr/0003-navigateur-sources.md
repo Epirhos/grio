@@ -1,6 +1,6 @@
 # ADR 0003 — Navigateur intégré « Sources »
 
-- Statut : proposé
+- Statut : accepté pour l'ordinateur, précisé par l'ADR 0017 (J20)
 - Date : 2026-12-19
 - Contexte produit : [navigateur.md](../../02-design/navigateur.md), [productivite.md](../../01-produit/productivite.md)
 

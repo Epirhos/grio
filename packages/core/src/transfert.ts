@@ -4,6 +4,7 @@
  * Contient : cours, tâches, créneaux, notes, vues, journal de révision, alias, pierres tombales.
  * Ne contient JAMAIS : réglages de l'appareil, accès IA, thème.
  */
+import { siteValide } from "./sources.js";
 import { identiteValide } from "./apparence.js";
 import { argon2idAsync } from "@noble/hashes/argon2.js";
 import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
@@ -92,6 +93,7 @@ export function valider(x: unknown): Replique {
       if (col === "notes") {
         if (!ID_FICHIER.test(o.id as string) || typeof o.texte !== "string" || o.texte.length > 5 * 1024 * 1024 || typeof o.titre !== "string") throw new ErreurTransfert("contenu", "Archive abîmée (note invalide).");
       }
+      if (col === "sites" && !siteValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (site invalide).");
       if (col === "abonnements" && !abonnementValide(o)) throw new ErreurTransfert("contenu", "Archive abîmée (abonnement invalide).");
       for (const k of ["hlc", "sync"]) if (o[k] !== undefined && typeof o[k] !== "string") throw new ErreurTransfert("contenu", "Archive abîmée.");
     }

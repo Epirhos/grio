@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sources-placer"
+description = "Enables the sources_placer command without any pre-configured scope."
+commands.allow = ["sources_placer"]
+
+[[permission]]
+identifier = "deny-sources-placer"
+description = "Denies the sources_placer command without any pre-configured scope."
+commands.deny = ["sources_placer"]

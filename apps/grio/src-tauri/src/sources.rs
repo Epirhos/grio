@@ -1,0 +1,263 @@
+//! Sources (J20, ADR 0017) — ordinateur seulement.
+//!
+//! Une vue web enfant de la fenêtre principale, **sans aucune permission Tauri** (aucune
+//! capability ne vise le libellé « sources »). Elle ne parle à Grio que par deux navigations
+//! interceptées et annulées ici : `grio-raccourci://…` (Ctrl K, Ctrl Maj C remontés) et
+//! `grio-capture://…` (extrait demandé par un clic). Tout ce qui vient de la page est hostile :
+//! revalidé, borné, et l'URL citée est relue par Rust, pas fournie par la page.
+
+use std::process::Command;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+use tauri::webview::{DownloadEvent, NewWindowResponse, PermissionResponse, WebviewBuilder};
+use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Runtime, Url, WebviewUrl};
+
+const LIBELLE: &str = "sources";
+const MAX_EXTRAIT: usize = 1600; // le cœur coupe à 1 500 ; marge pour les espaces nettoyés
+const MAX_CHAMP: usize = 300;
+
+/// Jeton à usage unique d'une capture demandée par l'élève (10 s).
+static ATTENTE: Mutex<Option<(String, Instant)>> = Mutex::new(None);
+/// Dernière demande de raccourci (anti-rafale).
+static DERNIER_RACCOURCI: Mutex<Option<Instant>> = Mutex::new(None);
+
+const SCRIPT_INIT: &str = r#"(() => {
+  if (window.top !== window) return;
+  addEventListener("keydown", (e) => {
+    const k = (e.key || "").toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    let t = null;
+    if (mod && !e.shiftKey && !e.altKey && k === "k") t = "lanceur";
+    else if (mod && e.shiftKey && !e.altKey && k === "c") t = "capturer";
+    else if (mod && !e.shiftKey && !e.altKey && k === "w") t = "fermer";
+    if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    try { location.href = "grio-raccourci://r/" + t; } catch (_) {}
+  }, true);
+})();"#;
+
+fn script_capture(jeton: &str) -> String {
+    format!(r#"(() => {{
+  const s = String(getSelection() || "").slice(0, {MAX_EXTRAIT});
+  const m = (q) => {{ const el = document.querySelector(q); return (el && el.getAttribute("content")) || ""; }};
+  let auteur = m('meta[name="author"]') || m('meta[property="article:author"]');
+  let date = m('meta[property="article:published_time"]') || m('meta[name="date"]') || m('meta[name="dc.date"]') || m('meta[name="DC.date"]');
+  let titre = m('meta[property="og:title"]') || document.title || "";
+  const site = m('meta[property="og:site_name"]');
+  try {{
+    for (const el of document.querySelectorAll('script[type="application/ld+json"]')) {{
+      let j = JSON.parse(el.textContent || "null"); if (Array.isArray(j)) j = j[0]; if (!j) continue;
+      if (!auteur && j.author) {{ const a = Array.isArray(j.author) ? j.author[0] : j.author; auteur = (a && (a.name || (typeof a === "string" ? a : ""))) || ""; }}
+      if (!date && j.datePublished) date = String(j.datePublished);
+      if (!titre && j.headline) titre = String(j.headline);
+    }}
+  }} catch (_) {{}}
+  const d = JSON.stringify({{ jeton: "{jeton}", texte: s, titre: String(titre).slice(0, 300), auteur: String(auteur).slice(0, 300), date: String(date).slice(0, 40), site: String(site).slice(0, 300) }});
+  location.href = "grio-capture://c/?d=" + encodeURIComponent(d);
+}})();"#)
+}
+
+#[derive(serde::Serialize, Clone)]
+pub struct Extrait { texte: String, url: String, titre: String, auteur: String, date: String, site: String }
+
+#[derive(serde::Serialize, Clone)]
+struct EtatPage { url: String, titre: String, chargement: bool }
+
+fn web(url: &str) -> Result<Url, String> {
+    let u = Url::parse(url).map_err(|_| "Adresse non valable.".to_string())?;
+    if !matches!(u.scheme(), "http" | "https") || !u.username().is_empty() || u.password().is_some() || u.host_str().is_none() {
+        return Err("Seules les adresses web (http, https) s'ouvrent dans Sources.".into());
+    }
+    Ok(u)
+}
+
+fn borne(v: Option<&serde_json::Value>, n: usize) -> String {
+    let s = v.and_then(|x| x.as_str()).unwrap_or("");
+    s.chars().filter(|c| !c.is_control() || *c == '\n').take(n).collect::<String>().trim().to_string()
+}
+
+fn nouveau_jeton() -> String {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+    h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+    format!("{:016x}", h.finish())
+}
+
+/// Navigation demandée par la page (ou par l'élève dans la page).
+fn naviguer<R: Runtime>(app: &AppHandle<R>, url: &Url) -> bool {
+    match url.scheme() {
+        "http" | "https" => true,
+        "grio-raccourci" => {
+            let mut d = DERNIER_RACCOURCI.lock().unwrap_or_else(|e| e.into_inner());
+            if d.map(|t| t.elapsed() > Duration::from_millis(300)).unwrap_or(true) {
+                *d = Some(Instant::now());
+                let t = url.path().trim_matches('/');
+                if ["lanceur", "capturer", "fermer"].contains(&t) {
+                    let _ = app.emit_to("principale", "grio://sources-raccourci", t.to_string());
+                }
+            }
+            false
+        }
+        "grio-capture" => {
+            recevoir_capture(app, url);
+            false
+        }
+        _ => false, // file:, javascript:, mailto:, intent:… : refusés
+    }
+}
+
+fn recevoir_capture<R: Runtime>(app: &AppHandle<R>, url: &Url) {
+    let Some(d) = url.query_pairs().find(|(k, _)| k == "d").map(|(_, v)| v.into_owned()) else { return };
+    if d.len() > 64 * 1024 { return; }
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(&d) else { return };
+    // Le jeton n'est qu'un garde-fou d'usage unique : la page peut le lire. Il ne prouve rien.
+    let attendu = ATTENTE.lock().unwrap_or_else(|e| e.into_inner()).take();
+    let Some((jeton, quand)) = attendu else { return };
+    if quand.elapsed() > Duration::from_secs(10) || v.get("jeton").and_then(|j| j.as_str()) != Some(jeton.as_str()) { return; }
+    // L'URL citée est celle que la vue affiche, lue par Rust.
+    let Some(vue) = app.get_webview(LIBELLE) else { return };
+    let Ok(page) = vue.url() else { return };
+    if web(page.as_str()).is_err() { return; }
+    let e = Extrait {
+        texte: borne(v.get("texte"), MAX_EXTRAIT),
+        url: page.to_string(),
+        titre: borne(v.get("titre"), MAX_CHAMP),
+        auteur: borne(v.get("auteur"), 120),
+        date: borne(v.get("date"), 40),
+        site: borne(v.get("site"), 120),
+    };
+    let _ = app.emit_to("principale", "grio://sources-capture", e);
+}
+
+fn signaler<R: Runtime>(app: &AppHandle<R>, chargement: bool, titre: Option<String>) {
+    if let Some(v) = app.get_webview(LIBELLE) {
+        let url = v.url().map(|u| u.to_string()).unwrap_or_default();
+        let _ = app.emit_to("principale", "grio://sources-etat", EtatPage { url, titre: titre.unwrap_or_default(), chargement });
+    }
+}
+
+/// Ouvre (ou réutilise) la vue Sources à l'emplacement donné (pixels CSS de la fenêtre).
+#[tauri::command]
+pub async fn sources_ouvrir<R: Runtime>(app: AppHandle<R>, url: String, x: f64, y: f64, largeur: f64, hauteur: f64) -> Result<(), String> {
+    let cible = web(&url)?;
+    if let Some(v) = app.get_webview(LIBELLE) {
+        v.navigate(cible).map_err(|e| e.to_string())?;
+        return placer(&app, x, y, largeur, hauteur);
+    }
+    let fenetre = app.get_window("principale").ok_or("Fenêtre introuvable.")?;
+    let profil = app.path().app_local_data_dir().map_err(|e| e.to_string())?.join("sources-profil");
+    let (a1, a2, a3, a4, a5) = (app.clone(), app.clone(), app.clone(), app.clone(), app.clone());
+    let constructeur = WebviewBuilder::new(LIBELLE, WebviewUrl::External(cible))
+        .data_directory(profil)
+        .initialization_script(SCRIPT_INIT)
+        .on_navigation(move |u| naviguer(&a1, u))
+        .on_new_window(move |u, _| {
+            if web(u.as_str()).is_ok() { let _ = a2.emit_to("principale", "grio://sources-fenetre", u.to_string()); }
+            NewWindowResponse::Deny
+        })
+        .on_download(move |_, ev| {
+            if let DownloadEvent::Requested { url, .. } = ev {
+                if web(url.as_str()).is_ok() { let _ = a3.emit_to("principale", "grio://sources-telechargement", url.to_string()); }
+            }
+            false
+        })
+        .on_permission_request(|_, _| PermissionResponse::Deny)
+        .on_page_load(move |_, p| signaler(&a4, matches!(p.event(), tauri::webview::PageLoadEvent::Started), None))
+        .on_document_title_changed(move |_, t| signaler(&a5, false, Some(t.chars().take(MAX_CHAMP).collect())));
+    fenetre
+        .add_child(constructeur, LogicalPosition::new(x, y), LogicalSize::new(largeur.max(1.0), hauteur.max(1.0)))
+        .map_err(|e| format!("La vue Sources n'a pas pu s'ouvrir : {e}"))?;
+    Ok(())
+}
+
+fn placer<R: Runtime>(app: &AppHandle<R>, x: f64, y: f64, largeur: f64, hauteur: f64) -> Result<(), String> {
+    let v = app.get_webview(LIBELLE).ok_or("Sources fermé.")?;
+    v.set_position(LogicalPosition::new(x, y)).map_err(|e| e.to_string())?;
+    v.set_size(LogicalSize::new(largeur.max(1.0), hauteur.max(1.0))).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sources_placer<R: Runtime>(app: AppHandle<R>, x: f64, y: f64, largeur: f64, hauteur: f64) -> Result<(), String> {
+    placer(&app, x, y, largeur, hauteur)
+}
+
+#[tauri::command]
+pub fn sources_visible<R: Runtime>(app: AppHandle<R>, visible: bool) -> Result<(), String> {
+    let Some(v) = app.get_webview(LIBELLE) else { return Ok(()) };
+    if visible { v.show() } else { v.hide() }.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sources_aller<R: Runtime>(app: AppHandle<R>, url: String) -> Result<(), String> {
+    let v = app.get_webview(LIBELLE).ok_or("Sources fermé.")?;
+    v.navigate(web(&url)?).map_err(|e| e.to_string())
+}
+
+/// « retour », « avant » ou « recharger » : scripts fixes, aucun texte venant de l'interface.
+#[tauri::command]
+pub fn sources_naviguer<R: Runtime>(app: AppHandle<R>, action: String) -> Result<(), String> {
+    let v = app.get_webview(LIBELLE).ok_or("Sources fermé.")?;
+    match action.as_str() {
+        "retour" => v.eval("history.back()"),
+        "avant" => v.eval("history.forward()"),
+        "recharger" => v.reload(),
+        _ => return Err("Action inconnue.".into()),
+    }.map_err(|e| e.to_string())
+}
+
+/// L'élève a cliqué « Capturer » : jeton à usage unique, puis lecture de la sélection.
+#[tauri::command]
+pub fn sources_capturer<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    let v = app.get_webview(LIBELLE).ok_or("Sources fermé.")?;
+    let jeton = nouveau_jeton();
+    *ATTENTE.lock().unwrap_or_else(|e| e.into_inner()) = Some((jeton.clone(), Instant::now()));
+    v.eval(script_capture(&jeton)).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn sources_fermer<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    if let Some(v) = app.get_webview(LIBELLE) { v.close().map_err(|e| e.to_string())?; }
+    Ok(())
+}
+
+/// Ouvre une adresse web dans le navigateur du système (page actuelle si `url` est absente).
+#[tauri::command]
+pub fn sources_navigateur<R: Runtime>(app: AppHandle<R>, url: Option<String>) -> Result<(), String> {
+    let u = match url {
+        Some(u) => web(&u)?,
+        None => web(app.get_webview(LIBELLE).ok_or("Sources fermé.")?.url().map_err(|e| e.to_string())?.as_str())?,
+    };
+    let s = u.to_string();
+    #[cfg(target_os = "windows")] let mut c = { let mut c = Command::new("explorer.exe"); c.arg(&s); c };
+    #[cfg(target_os = "macos")] let mut c = { let mut c = Command::new("open"); c.arg(&s); c };
+    #[cfg(all(unix, not(target_os = "macos")))] let mut c = { let mut c = Command::new("xdg-open"); c.arg(&s); c };
+    c.spawn().map(|_| ()).map_err(|_| "Le navigateur n'a pas pu s'ouvrir.".to_string())
+}
+
+/// Efface cookies, cache et stockage du profil Sources (pas les notes).
+#[tauri::command]
+pub fn sources_effacer_donnees<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    if let Some(v) = app.get_webview(LIBELLE) {
+        return v.clear_all_browsing_data().map_err(|e| e.to_string());
+    }
+    let profil = app.path().app_local_data_dir().map_err(|e| e.to_string())?.join("sources-profil");
+    if profil.exists() { std::fs::remove_dir_all(&profil).map_err(|_| "Effacement impossible pour l'instant.".to_string())?; }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn adresses() {
+        assert!(web("https://fr.wikipedia.org/wiki/TCP").is_ok());
+        for u in ["file:///C:/x", "javascript:alert(1)", "https://a:b@x.fr", "data:text/html,x", "grio-capture://c/"] { assert!(web(u).is_err(), "{u}"); }
+    }
+    #[test]
+    fn bornes() {
+        let v = serde_json::json!({ "t": "a\u{0}b\u{7}c\nd", "n": 3 });
+        assert_eq!(borne(v.get("t"), 10), "abc\nd");
+        assert_eq!(borne(v.get("n"), 10), "");
+        assert_eq!(borne(v.get("t"), 2), "ab");
+        assert!(script_capture("abc").contains("jeton: \"abc\""));
+    }
+}

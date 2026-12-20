@@ -62,9 +62,9 @@ Légende priorité : **P0** = sans ça, pas de MVP · **P1** = MVP complet.
 
 | # | Histoire | Critère | Prio |
 | --- | --- | --- | --- |
-| S1 | J'ouvre un site à côté de ma note | Côte à côte sur ordinateur et tablette ; feuille du bas sur téléphone | P0 |
-| S2 | Je capture un extrait avec sa source | Citation + titre, auteur, date, lien, retour au passage | P0 |
-| S3 | J'accède à mes sites en 2 touches | Lanceur Ctrl K : mots-clés, raccourcis de matière, URL, recherche dans mes notes d'abord | P0 |
+| S1 | J'ouvre un site à côté de ma note | Côte à côte sur ordinateur et tablette ; feuille du bas sur téléphone | P0 — ordinateur fait en J20 |
+| S2 | Je capture un extrait avec sa source | Citation + titre, auteur, date, lien, retour au passage | P0 — ordinateur fait en J20 |
+| S3 | J'accède à mes sites en 2 touches | Lanceur Ctrl K : mots-clés, raccourcis de matière, URL, recherche dans mes notes d'abord | P0 — ordinateur fait en J20 |
 | S4 | Pendant une séance, mes sites de distraction sont en pause | Liste personnelle, contournable, seulement dans Grio | P1 |
 | S5 | Je lis une page en mode lecture et la garde hors ligne | Rendu propre + copie Markdown dans le coffre | P1 |
 

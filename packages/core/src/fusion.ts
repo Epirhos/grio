@@ -12,7 +12,7 @@ import { fusionnerTexteEncre } from "./encre.js";
 import { fusionnerIdentite, type Identite } from "./apparence.js";
 
 /** `abonnements` : liens d'emploi du temps (ADR 0013), transférés seulement dans une archive chiffrée. */
-export const COLLECTIONS = ["espaces", "taches", "creneaux", "notes", "vues", "abonnements"] as const;
+export const COLLECTIONS = ["espaces", "taches", "creneaux", "notes", "vues", "abonnements", "sites"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
 
 export interface Versionne { id: string; hlc?: string; sync?: string; titre?: string; nom?: string; texte?: string }
@@ -27,7 +27,7 @@ export interface Tombe {
   sync?: string;
 }
 
-export type Collections = { [K in Exclude<Collection, "abonnements">]: Versionne[] } & { abonnements?: Versionne[] };
+export type Collections = { [K in Exclude<Collection, "abonnements" | "sites">]: Versionne[] } & { abonnements?: Versionne[]; sites?: Versionne[] };
 
 export interface Replique extends Collections {
   journal: EntreeJournal[];

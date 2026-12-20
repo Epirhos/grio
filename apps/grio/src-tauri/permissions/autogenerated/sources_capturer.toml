@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sources-capturer"
+description = "Enables the sources_capturer command without any pre-configured scope."
+commands.allow = ["sources_capturer"]
+
+[[permission]]
+identifier = "deny-sources-capturer"
+description = "Denies the sources_capturer command without any pre-configured scope."
+commands.deny = ["sources_capturer"]

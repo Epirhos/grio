@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sources-visible"
+description = "Enables the sources_visible command without any pre-configured scope."
+commands.allow = ["sources_visible"]
+
+[[permission]]
+identifier = "deny-sources-visible"
+description = "Denies the sources_visible command without any pre-configured scope."
+commands.deny = ["sources_visible"]

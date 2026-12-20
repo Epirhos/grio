@@ -1,4 +1,4 @@
-import type { Abonnement, Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
+import type { SiteEpingle, Abonnement, Affichage, Identite, Alias, Creneau, EntreeJournal, Horloge, Tombe, EtatTache, Espace, Id, IsoDateTime, Tache, Vue, Changement } from "@grio/core";
 
 /**
  * Couleurs d'espace : uniquement les clés des tokens `--subject-*`.
@@ -57,6 +57,8 @@ export interface Etat {
   appareil?: { id: string; horloge: Horloge };
   /** Emplois du temps suivis par lien (ADR 0013). Le lien est un secret : jamais montré en entier ni lu par l'IA. */
   abonnements?: Abonnement[];
+  /** Sites épinglés dans Sources (J20), proposés dans Ctrl K. */
+  sites?: SiteEpingle[];
   /** Suppressions datées, transférées pour qu'un autre appareil les applique. */
   tombes?: Tombe[];
   /** Assistant IA (ADR 0008) : lu par le serveur MCP à chaque appel. Absent = désactivé. */
@@ -151,6 +153,8 @@ export type Action =
   | { type: "affichage"; modif: Partial<Affichage> }
   | { type: "abonner"; abonnement: Abonnement; creneaux: Creneau[]; espaces: Espace[] }
   | { type: "oublier_abonnement"; id: Id }
+  | { type: "epingler_site"; site: SiteEpingle }
+  | { type: "retirer_site"; id: Id }
   | { type: "reinitialiser"; etat: Etat };
 
 /** Une matière s'affiche avec un point plein, une activité avec un anneau. */

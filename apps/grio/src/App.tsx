@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useActualisation } from "./etat/abonnements";
 import { useCaptures } from "./capture/useCaptures";
+import { PanneauSources } from "./sources/PanneauSources";
 import { useFermeture } from "./capture/Fermeture";
 import { Annonce } from "./composants/Annonce";
 import { SaisieRapide } from "./composants/SaisieRapide";
@@ -127,8 +128,9 @@ export function App() {
       {ficheId && <FicheTache key={ficheId} id={ficheId} fermer={() => setFicheId(null)} aller={aller} />}
       {reglages && <Reglages fermer={() => setReglages(false)} />}
       {fermeture}
+      <PanneauSources noteId={route.nom === "note" ? route.id : undefined} />
       </FicheContexte.Provider>
-      {recherche && <ChoixNote etiquette="Retrouver une note" choisir={(id) => { setRecherche(false); aller({ nom: "note", id }); }} fermer={() => setRecherche(false)} />}
+      {recherche && <ChoixNote web etiquette="Retrouver une note" choisir={(id) => { setRecherche(false); aller({ nom: "note", id }); }} fermer={() => setRecherche(false)} />}
       <Focus />
       <Annonce />
     </>
