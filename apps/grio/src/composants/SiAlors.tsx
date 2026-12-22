@@ -2,6 +2,7 @@
  * « Si… alors » (C4, J31, ADR 0028 ; refait en J46, ADR 0043) : intention de mise en œuvre.
  * Rien n'est enregistré sans geste de l'élève.
  */
+import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LONGUEUR_MAX_SI_ALORS, siAlorsValide, type Tache } from "@grio/core";
 import { useEtat } from "../etat/magasin";
@@ -49,25 +50,25 @@ export function ChampSiAlors({ tache, enregistrer }: { tache: Tache; enregistrer
     else if (s && siAlorsValide(s)) enregistrer(s);
   };
 
+  // Une seule phrase à trous (J48) : « Je m'y mets [quand], en commençant par [geste]. »
+  // Propositions dans la liste du champ (pas de rangées de puces) : deux lignes au plus, rien d'imposé.
   if (!ouvert) return (
-    <button className="puce ajout si-alors-ouvrir" onClick={() => { setOuvert(true); setTimeout(() => champ.current?.focus(), 0); }}
-      title="Décider à l'avance du moment et du premier geste aide vraiment à s'y mettre">+ Décider quand je commence</button>
+    <button className="btn discret si-alors-ouvrir" onClick={() => { setOuvert(true); setTimeout(() => champ.current?.focus(), 0); }}
+      data-tip="Choisir à l'avance le moment et le premier geste aide à s'y mettre">+ Quand je m'y mets</button>
   );
   return (
-    <div className="champ si-alors" role="group" aria-labelledby={`sa-${tache.id}`}>
-      <span className="etiquette" id={`sa-${tache.id}`}>Quand je commence · facultatif</span>
-      <label className="ligne-si-alors-champ"><span>Quand</span>
-        <input ref={champ} value={quand} maxLength={LONGUEUR_MAX_SI_ALORS / 2} placeholder="mardi à 18 h" onChange={(e) => setQuand(e.target.value)} onBlur={() => sauver(quand, action)}
-          onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />
-      </label>
-      {!quand && <div className="puces propositions">{moments.map((m) => <button key={m} className="puce" onClick={() => { setQuand(m); sauver(m, action); }}>{m}</button>)}</div>}
-      <label className="ligne-si-alors-champ"><span>je</span>
-        <input value={action} maxLength={LONGUEUR_MAX_SI_ALORS / 2} placeholder="ouvre le sujet" onChange={(e) => setAction(e.target.value)} onBlur={() => sauver(quand, action)}
-          onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />
-      </label>
-      {!action && <div className="puces propositions">{gestes.map((g) => <button key={g} className="puce" onClick={() => { setAction(g); sauver(quand, g); }}>{g}</button>)}</div>}
-      <p className="t3 aide-si-alors">Un moment précis et un tout premier geste : Grio te le rappelle dans « Prochain pas » et au début du focus.</p>
-      {(quand || action) && <button className="btn discret retirer-si-alors" onClick={() => { setQuand(""); setAction(""); enregistrer(null); setOuvert(false); }}>Retirer</button>}
+    <div className="phrase-si-alors" role="group" aria-label="Quand je m'y mets (facultatif)">
+      <span>Je m'y mets</span>
+      <input ref={champ} list={`sa-q-${tache.id}`} value={quand} maxLength={LONGUEUR_MAX_SI_ALORS / 2} placeholder="mardi à 18 h" aria-label="Quand"
+        size={Math.max(12, quand.length + 1)} onChange={(e) => setQuand(e.target.value)} onBlur={() => sauver(quand, action)}
+        onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />
+      <span>en commençant par</span>
+      <input list={`sa-a-${tache.id}`} value={action} maxLength={LONGUEUR_MAX_SI_ALORS / 2} placeholder="ouvrir le sujet" aria-label="Premier geste"
+        size={Math.max(14, action.length + 1)} onChange={(e) => setAction(e.target.value)} onBlur={() => sauver(quand, action)}
+        onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }} />
+      <datalist id={`sa-q-${tache.id}`}>{moments.map((m) => <option key={m} value={m} />)}</datalist>
+      <datalist id={`sa-a-${tache.id}`}>{gestes.map((g) => <option key={g} value={g} />)}</datalist>
+      <button className="btn icone discret" aria-label="Retirer" data-tip="Retirer" onClick={() => { setQuand(""); setAction(""); enregistrer(null); setOuvert(false); }}><X className="ico" /></button>
     </div>
   );
 }

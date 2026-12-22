@@ -17,7 +17,8 @@ import { ChoixAmbiance } from "./Apparence";
 import { ouvrirAtelier } from "./Couverture";
 import { ouvrirGuide } from "../guide/Guide";
 import { lancerDemo } from "../demo/commandes";
-import { X, BookOpenCheck, Compass } from "lucide-react";
+import { X, BookOpenCheck, Compass, Bell, CalendarClock, PenLine, Palette, Globe, Smartphone } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useEtat } from "../etat/magasin";
 import { PREFERENCES_PAR_DEFAUT, type Preferences } from "../etat/types";
 import { AssistantIA } from "./AssistantIA";
@@ -30,22 +31,28 @@ const versHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}
 const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const versMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 
+type Rubrique = "journee" | "rappels" | "ecrire" | "apparence" | "web" | "appareils";
+const RUBRIQUES: { id: Rubrique; nom: string; Icone: typeof Bell }[] = [
+  { id: "journee", nom: "Journée et planning", Icone: CalendarClock },
+  { id: "rappels", nom: "Notifications", Icone: Bell },
+  { id: "ecrire", nom: "Écrire et parler", Icone: PenLine },
+  { id: "apparence", nom: "Apparence", Icone: Palette },
+  { id: "web", nom: "Web et assistant", Icone: Globe },
+  { id: "appareils", nom: "Appareils et aide", Icone: Smartphone },
+];
+
 export function Reglages({ fermer }: { fermer: () => void }) {
   const { etat, envoyer } = useEtat();
   const p: Preferences = etat.preferences ?? PREFERENCES_PAR_DEFAUT;
   const poser = (n: Preferences) => envoyer({ type: "preferences", preferences: n });
   const jour = (j: number, v: { debut: number; fin: number } | null) => poser({ ...p, journees: p.journees.map((x, i) => (i === j ? v : x)) });
 
-  return (
-    <div className="voile" onMouseDown={(e) => { if (e.target === e.currentTarget) fermer(); }}>
-      <div className="dialogue reglages" role="dialog" aria-label="Réglages">
-        <div className="entete-simple"><h2>Réglages</h2><button className="btn icone discret" onClick={fermer} aria-label="Fermer"><X className="ico" /></button></div>
-
-        <div className="guide-reglages">
-          <button className="btn" onClick={() => ouvrirGuide({})}><BookOpenCheck className="ico" />Guide des fonctionnalités</button>
-          <button className="btn" onClick={() => lancerDemo({ visite: true })}><Compass className="ico" />Visite guidée</button>
-        </div>
-        <span className="etiquette">Ma journée de travail</span>
+  const [rubrique, setRubrique] = useState<Rubrique>(() => (sessionStorage.getItem("grio.reglages.rubrique") as Rubrique | null) ?? "journee");
+  useEffect(() => { sessionStorage.setItem("grio.reglages.rubrique", rubrique); }, [rubrique]);
+  const T = ({ children }: { children: string }) => <h3 className="titre-rubrique">{children}</h3>;
+  const contenus: Record<Rubrique, ReactNode> = {
+    journee: <>
+        <T>Ma journée de travail</T>
         <p className="t2 aide">« Placer pour moi » ne propose des séances que dans ces heures.</p>
         <div className="journees">
           {ordre.map((j, k) => {
@@ -74,23 +81,53 @@ export function Reglages({ fermer }: { fermer: () => void }) {
           </>}
         </div>
 
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Agendas</span>
-        <ReglagesAgendas />
-
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Recherche par le sens</span>
-        <ReglagesSens />
-
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Apparence</span>
-        <div className="resume-atelier">
-          <p className="t2">Ta couverture, ta trame, tes couleurs, ton confort et ton accueil se règlent dans l'atelier, avec un aperçu en direct.</p>
-          <button className="btn principal" onClick={() => ouvrirAtelier()}>Ouvrir l'atelier « Chez moi »</button>
-        </div>
-        <ChoixAmbiance compact />
-
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Transférer entre appareils</span>
-        <Transfert />
-
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>À propos</span>
+      <T>Agendas</T>
+      <ReglagesAgendas />
+      <T>Mes durées</T>
+      <ReglagesDurees />
+    </>,
+    rappels: <>
+      <T>Notifications et rappels</T>
+      <ReglagesRappels />
+      <ReglagesRevue />
+      <ReglagesEchauffement />
+    </>,
+    ecrire: <>
+      <ReglagesEcriture />
+      <T>Voix et compagnon</T>
+      <ReglagesVoix />
+      <T>Photos du tableau</T>
+      <ReglagesPhotos />
+      <T>Recherche par le sens</T>
+      <ReglagesSens />
+    </>,
+    apparence: <>
+      <T>Apparence</T>
+      <div className="resume-atelier">
+        <p className="t2">Ta couverture, ta trame, tes couleurs, ton confort et ton accueil se règlent dans l'atelier, avec un aperçu en direct.</p>
+        <button className="btn principal" onClick={() => ouvrirAtelier()}>Ouvrir l'atelier « Chez moi »</button>
+      </div>
+      <ChoixAmbiance compact />
+    </>,
+    web: <>
+      <T>Capture rapide</T>
+      <ReglagesCapture />
+      <T>Sources</T>
+      <ReglagesSources />
+      <T>Sites en pause pendant un focus</T>
+      <ReglagesPauses />
+      <T>Assistant IA</T>
+      <AssistantIA />
+    </>,
+    appareils: <>
+      <T>Transférer entre appareils</T>
+      <Transfert />
+      <T>Aide</T>
+      <div className="guide-reglages">
+        <button className="btn" onClick={() => ouvrirGuide({})}><BookOpenCheck className="ico" />Guide des fonctionnalités</button>
+        <button className="btn" onClick={() => lancerDemo({ visite: true })}><Compass className="ico" />Visite guidée</button>
+      </div>
+      <T>À propos</T>
         <p className="t3 a-propos">Grio · tes données restent sur tes appareils. Polices : Inter, Literata, Lexend et polices KaTeX, sous licence SIL Open Font License 1.1. Formules : KaTeX (licence MIT). Icônes : Lucide (licence ISC). Recherche par le sens : potion-multilingual-128M de Minish Lab (licence MIT), téléchargé à la demande. Détail : licences-tierces.txt.</p>
         <details className="accessibilite">
           <summary className="t2">Accessibilité</summary>
@@ -98,28 +135,24 @@ export function Reglages({ fermer }: { fermer: () => void }) {
           <p className="t3">Limites connues : le contenu écrit à la main n'a pas encore d'équivalent lu par un lecteur d'écran (la légende et le texte reconnu en tiennent lieu) ; la carte des liens est doublée par la liste des liens ; l'usage avec TalkBack et VoiceOver reste à vérifier.</p>
         </details>
 
-        {/* Pas de serveur MCP sur téléphone ni tablette (ADR 0001, 0008). */}
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Rappels</span>
-        <ReglagesRappels />
-        <ReglagesRevue />
-        <ReglagesEchauffement />
-        <ReglagesEcriture />
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Mes durées</span>
-        <ReglagesDurees />
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Voix et compagnon</span>
-        <ReglagesVoix />
-        <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Photos du tableau</span>
-        <ReglagesPhotos />
-        {!mobile && <>
-          <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Capture rapide</span>
-          <ReglagesCapture />
-          <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Sources</span>
-          <ReglagesSources />
-          <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Sites en pause pendant un focus</span>
-          <ReglagesPauses />
-          <span className="etiquette" style={{ marginTop: "var(--sp-4)" }}>Assistant IA</span>
-          <AssistantIA />
-        </>}
+    </>,
+  };
+  const rubriques = RUBRIQUES.filter((r) => !(mobile && r.id === "web"));
+
+  // Réglages en deux colonnes (J48) : des rubriques à gauche, une seule à la fois à droite.
+  return (
+    <div className="voile" onMouseDown={(e) => { if (e.target === e.currentTarget) fermer(); }}>
+      <div className="dialogue reglages" role="dialog" aria-label="Réglages">
+        <nav className="rubriques-reglages" aria-label="Rubriques">
+          <h2>Réglages</h2>
+          {rubriques.map((r) => (
+            <button key={r.id} aria-current={rubrique === r.id ? "page" : undefined} onClick={() => setRubrique(r.id)}><r.Icone className="ico" />{r.nom}</button>
+          ))}
+        </nav>
+        <div className="contenu-reglages">
+          <button className="btn icone discret fermer-reglages" onClick={fermer} aria-label="Fermer"><X className="ico" /></button>
+          {contenus[rubrique]}
+        </div>
       </div>
     </div>
   );

@@ -38,6 +38,7 @@ export function Taches({ ajouter }: { ajouter: () => void }) {
           {utilises.map((e) => <button key={e.id} className="puce" aria-pressed={filtre === e.id} onClick={() => setFiltre(filtre === e.id ? null : e.id)}><Pastille espace={e} />{e.nom}</button>)}
         </div>
       )}
+      <p className="t3 aide-taches">Clic droit (ou appui long) sur une tâche : ouvrir, marquer faite, placer, supprimer.</p>
       {!principales.length && <p className="vide">Aucune tâche. « Tâche ou créneau » (Ctrl Maj N) : « CER prosit 3 pour jeudi 18h ».</p>}
       {GROUPES.map(({ cle, libelle }) => {
         const liste = par(cle);
@@ -50,8 +51,8 @@ export function Taches({ ajouter }: { ajouter: () => void }) {
         );
       })}
       {faites.length > 0 && (
-        <details className="bloc faites">
-          <summary className="etiquette">Faites · {faites.length}</summary>
+        <details className="bloc faites" open={faites.length <= 8}>
+          <summary className="etiquette">Faites · {faites.length} · bravo</summary>
           <div className="lignes">{faites.map((t) => <TacheLigne key={t.id} tache={t} />)}</div>
         </details>
       )}

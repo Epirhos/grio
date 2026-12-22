@@ -10,7 +10,7 @@ import { echeanceLisible, ouverte, TacheLigne } from "../composants/TacheLigne";
 import { useFileDuJour } from "./Reviser";
 import { focusPour } from "../composants/Focus";
 import { Couverture } from "../composants/Couverture";
-import { nomSection, sectionsAccueil, type IdSection } from "@grio/core";
+import { estPresence, nomSection, sectionsAccueil, type IdSection } from "@grio/core";
 import { useApparence } from "../composants/Apparence";
 import { nouvelId } from "../etat/magasin";
 import { CarteRevue, ouvrirRevue, useSemaineARevoir } from "../revue/Revue";
@@ -28,12 +28,19 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
   const espace = (id?: string) => etat.espaces.find((e) => e.id === id);
 
   const duJour = etat.creneaux
-    .filter((c) => dateLocaleDe(c.debut) === aujourdhui)
+    // Aussi ce qui a commencé hier soir et dure encore (travail de nuit, soirée qui déborde).
+    .filter((c) => dateLocaleDe(c.debut) === aujourdhui || (Date.parse(c.debut) <= maintenant && Date.parse(c.fin) > maintenant))
     .sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
   const prochain = duJour.find((c) => Date.parse(c.fin) > maintenant);
   const ensuite = duJour.filter((c) => c !== prochain && Date.parse(c.fin) > maintenant);
   const ceSoir = duJour.filter((c) => heureDecimale(c.debut) >= 17 && estActivite(espace(c.espaceId) ?? { type: "matiere" }));
 
+  // En cours ou à venir (J48) : « Prochain pas » ne doit pas mentir sur ce qui se passe maintenant.
+  const enCours = !!prochain && Date.parse(prochain.debut) <= maintenant;
+  const presence = !!prochain && estPresence(prochain, espace(prochain.espaceId));
+  const avancement = prochain && enCours ? Math.min(1, (maintenant - Date.parse(prochain.debut)) / Math.max(1, Date.parse(prochain.fin) - Date.parse(prochain.debut))) : 0;
+  const resteMin = prochain ? Math.max(0, Math.round((Date.parse(prochain.fin) - maintenant) / 60000)) : 0;
+  const reste = resteMin >= 60 ? `${Math.floor(resteMin / 60)} h${resteMin % 60 ? ` ${String(resteMin % 60).padStart(2, "0")}` : ""}` : `${resteMin} min`;
   const tacheDuProchain = prochain?.tacheId ? etat.taches.find((t) => t.id === prochain.tacheId) : undefined;
   // Les tâches à rendre dans les 7 jours, ou sans échéance : jamais de rouge, juste l'ordre.
   const dans7j = new Date(Date.now() + 7 * 86400000).toISOString();
@@ -49,21 +56,28 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
     echauffement: <BlocEchauffement aller={aller} />,
     prochain: (
       <section className="bloc">
-        <span className="etiquette">{nom("prochain")}</span>
+        <span className="etiquette">{prochain && enCours ? "En ce moment" : nom("prochain")}</span>
         {prochain ? (
           <div className="prochain" style={varCouleur(espace(prochain.espaceId)?.couleur)}>
             <div className="meta">
               <span><Pastille espace={espace(prochain.espaceId)} />{espace(prochain.espaceId)?.nom ?? "Sans espace"}</span>
               <span><Clock className="ico" />{heureCourte(prochain.debut)} – {heureCourte(prochain.fin)}</span>
             </div>
-            <h3>{prochain.titre}</h3>
+            <h3>{presence && enCours ? <>Tu es en {espace(prochain.espaceId)?.nom ?? prochain.titre}</> : prochain.titre}</h3>
+            {enCours && (
+              <div className="avancement-creneau" role="progressbar" aria-label="Temps écoulé" aria-valuenow={Math.round(avancement * 100)} aria-valuemin={0} aria-valuemax={100}>
+                <i style={{ width: `${avancement * 100}%` }} /><span className="t3">Encore {reste} · jusqu'à {heureCourte(prochain.fin)}</span>
+              </div>
+            )}
             {tacheDuProchain && <p className="t3" style={{ fontSize: "var(--fs-13)", marginTop: 4 }}>{echeanceLisible(tacheDuProchain)}</p>}
             <LigneSiAlors texte={tacheDuProchain?.siAlors} />
             {etat.reprise && (
               <div className="reprise"><span className="etiquette" style={{ display: "block" }}>Où tu en étais</span>« {etat.reprise} »</div>
             )}
             <div className="actions">
-              <button className="btn principal" onClick={() => envoyer({ type: "focus_demarrer", focus: focusPour(prochain.titre, { ...(tacheDuProchain ? { tacheId: tacheDuProchain.id } : {}), ...(prochain.espaceId ? { espaceId: prochain.espaceId } : {}) }) })}>Commencer · focus 25 min</button>
+              {presence ? (
+                <span className="t3" style={{ fontSize: "var(--fs-13)" }}>{enCours ? "Une idée pendant ce temps ? Alt + Maj + Espace la garde pour plus tard." : `Rien à démarrer : tu y seras à ${heureCourte(prochain.debut)}.`}</span>
+              ) : <button className="btn principal" onClick={() => envoyer({ type: "focus_demarrer", focus: focusPour(prochain.titre, { ...(tacheDuProchain ? { tacheId: tacheDuProchain.id } : {}), ...(prochain.espaceId ? { espaceId: prochain.espaceId } : {}) }) })}>{estActivite(espace(prochain.espaceId) ?? { type: "matiere" }) ? "C'est parti" : "Commencer · focus 25 min"}</button>}
               <button className="btn discret" onClick={() => aller({ nom: "planning" })}>Voir la semaine</button>
             </div>
           </div>
@@ -80,7 +94,7 @@ export function Aujourdhui({ aller, ajouter }: { aller: Aller; ajouter: () => vo
           <div className="lignes">
             {aFaire.map((t) => <TacheLigne key={t.id} tache={t} actions={<button className="btn discret" onClick={() => aller({ nom: "planning" })}>Planifier</button>} />)}
           </div>
-        ) : <p className="vide">Rien à rendre cette semaine. <button className="btn discret" onClick={ajouter}>Ajouter une tâche</button></p>}
+        ) : <p className="vide">Aucune tâche cette semaine. Une tâche, c'est ce que tu dois faire ou rendre (un DM, un exposé, réviser un contrôle) ; Grio lui trouve du temps entre tes créneaux. <button className="btn discret" onClick={ajouter}>Ajouter une tâche</button></p>}
       </section>
     ),
     reviser: revision.file.length > 0 && (

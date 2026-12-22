@@ -220,6 +220,11 @@ export interface Espace {
   publications?: boolean;
   /** Sous-activité (J47) : rattachée à une activité (un seul niveau), ex. Sport › Basket. */
   parentId?: Id;
+  /**
+   * Activité « de présence » (J48) : travail, stage, alternance… On y est de telle à telle heure,
+   * on ne la « commence » pas. Absent : Grio devine d'après le nom (`estPresence`).
+   */
+  presence?: boolean;
 }
 
 /**

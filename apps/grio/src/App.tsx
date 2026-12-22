@@ -21,6 +21,7 @@ import { ChoixNote } from "./composants/ChoixNote";
 import { FicheTache } from "./composants/FicheTache";
 import { Reglages } from "./composants/Reglages";
 import { Atelier } from "./composants/Atelier";
+import { MenuContexte } from "./composants/MenuContexte";
 import { Infobulles } from "./composants/Infobulles";
 import { AideContextuelle, Guide, type DemandeGuide } from "./guide/Guide";
 import { Focus } from "./composants/Focus";
@@ -163,6 +164,7 @@ export function App() {
       <Coquille route={route} aller={aller} ajouter={() => setSaisie(true)} nouvelleNote={() => nouvelleNote()}>{contenu}</Coquille>
       {saisie && <SaisieRapide fermer={() => { setSaisie(false); setSaisieInitiale(undefined); }} nouvelleNote={() => nouvelleNote()} {...(saisieInitiale ? { initial: saisieInitiale } : {})} />}
       <Infobulles />
+      <MenuContexte />
       {atelier && <Atelier section={atelier.section} fermer={() => setAtelier(null)} />}
       {guide && (guide.panneau && guide.vue ? <AideContextuelle vue={guide.vue} fermer={() => setGuide(null)} /> : <Guide fiche={guide.fiche} fermer={() => setGuide(null)} />)}
       {partage && <FeuillePartage lu={partage} fermer={finPartage} ouvrirNote={(id) => aller({ nom: "note", id })} saisir={(t) => { setSaisieInitiale(t); setSaisie(true); }} />}

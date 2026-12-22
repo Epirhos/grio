@@ -9,6 +9,7 @@ import { TacheLigne } from "../composants/TacheLigne";
 import { titreDeNote } from "@grio/core";
 import { CeQueJeSais } from "../bilan/CeQueJeSais";
 import { seanceDemandee } from "../navigation";
+import { Pastille, varCouleur } from "../composants/communs";
 
 export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Aller; nouvelleNote: (espaceId: string) => void }) {
   const { etat } = useEtat();
@@ -16,8 +17,12 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
   if (!e) return <div className="page"><p className="vide">Cet espace n'existe plus.</p></div>;
 
   const jours = new Set(joursDeLaSemaine(lundiCourant()));
+  // Une activité regroupe ses sous-activités (J48) : leur semaine s'affiche avec la sienne.
+  const sous = etat.espaces.filter((x) => x.parentId === id && !x.archive);
+  const famille = new Set([id, ...sous.map((x) => x.id)]);
+  const parent = e.parentId ? etat.espaces.find((x) => x.id === e.parentId) : undefined;
   const creneaux = etat.creneaux
-    .filter((c) => c.espaceId === id && jours.has(dateLocaleDe(c.debut)))
+    .filter((c) => !!c.espaceId && famille.has(c.espaceId) && jours.has(dateLocaleDe(c.debut)))
     .sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut));
   const notes = etat.notes.filter((n) => n.espaceId === id);
   const a = avancementHebdo(e, etat.creneaux, etat.ecritures ?? [], etat.publications ?? []);
@@ -27,6 +32,7 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
     <div className="page">
       <p className="fil">
         <button onClick={() => aller({ nom: "classeur", onglet: activite ? "activites" : "cours" })}>Classeur</button> / {activite ? "Activités" : "Cours"}
+        {parent && <> / <button onClick={() => aller({ nom: "espace", id: parent.id })}>{parent.nom}</button></>}
       </p>
       <EnteteEspace e={e} nouvelleNote={() => nouvelleNote(id)} apresSuppression={() => aller({ nom: "classeur", onglet: activite ? "activites" : "cours" })} />
       {e.archive && <p className="t3" style={{ fontSize: "var(--fs-13)" }}>Archivé : masqué du Classeur et de la barre latérale. « ··· » puis « Restaurer » pour le retrouver.</p>}
@@ -36,12 +42,37 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
 
       {activite && e.publications && <SectionPublications e={e} aller={aller} />}
 
+      {sous.length > 0 && (
+        <section className="bloc">
+          <span className="etiquette">Sous-activités · {sous.length}</span>
+          <div className="cartes-sous">
+            {sous.map((x) => {
+              const cs = etat.creneaux.filter((c) => c.espaceId === x.id);
+              const semaine = cs.filter((c) => jours.has(dateLocaleDe(c.debut)));
+              const minutes = semaine.reduce((m, c) => m + Math.max(0, (Date.parse(c.fin) - Date.parse(c.debut)) / 60000), 0);
+              const prochain = cs.filter((c) => Date.parse(c.debut) > Date.now()).sort((a, b) => a.debut.localeCompare(b.debut))[0];
+              const ax = avancementHebdo(x, etat.creneaux, etat.ecritures ?? [], etat.publications ?? []);
+              const nbNotes = etat.notes.filter((n) => n.espaceId === x.id).length;
+              const nbTaches = etat.taches.filter((t) => t.espaceId === x.id && !t.parentId && t.etat !== "fait" && t.etat !== "abandonne").length;
+              return (
+                <button key={x.id} className="carte-sous" style={varCouleur(x.couleur)} onClick={() => aller({ nom: "espace", id: x.id })}>
+                  <span className="tete-sous"><Pastille espace={x} /><b>{x.nom}</b></span>
+                  <span className="t2">{minutes ? `${Math.floor(minutes / 60) ? `${Math.floor(minutes / 60)} h` : ""}${minutes % 60 ? ` ${Math.round(minutes % 60)} min` : ""} cette semaine`.trim() : "Rien cette semaine"}</span>
+                  {ax && ax.total > 0 && <span className="jauge-sous" aria-label={ax.libelle}><i style={{ width: `${Math.min(100, (ax.fait / ax.total) * 100)}%` }} /></span>}
+                  <span className="t3">{prochain ? `Prochaine fois : ${jourAbrege(dateLocaleDe(prochain.debut))} ${heureCourte(prochain.debut)}` : "Pas de prochaine séance"}{nbTaches ? ` · ${nbTaches} tâche${nbTaches > 1 ? "s" : ""}` : ""}{nbNotes ? ` · ${nbNotes} note${nbNotes > 1 ? "s" : ""}` : ""}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section className="bloc">
         <span className="etiquette">Cette semaine</span>
         {creneaux.length ? (
           <div className="lignes">
             {creneaux.map((c) => (
-              <div key={c.id} className="ligne"><span className="t3" style={{ width: 36, textTransform: "capitalize" }}>{jourAbrege(dateLocaleDe(c.debut))}</span>{c.titre}<span className="fin">{heureCourte(c.debut)} – {heureCourte(c.fin)}</span></div>
+              <div key={c.id} className="ligne"><span className="t3" style={{ width: 36, textTransform: "capitalize" }}>{jourAbrege(dateLocaleDe(c.debut))}</span>{c.espaceId !== id && <Pastille espace={etat.espaces.find((x) => x.id === c.espaceId)} />}{c.titre}<span className="fin">{heureCourte(c.debut)} – {heureCourte(c.fin)}</span></div>
             ))}
           </div>
         ) : <p className="vide">Rien de prévu cette semaine.</p>}

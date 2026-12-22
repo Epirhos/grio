@@ -5,6 +5,7 @@ import { estActivite } from "../etat/types";
 import { etatVide } from "../donnees/demo";
 import { CreationEnLigne } from "./CreationEnLigne";
 import { ArbreEspaces } from "./ArbreEspaces";
+import { NotesRecentes } from "./NotesRecentes";
 import { useState } from "react";
 import type { Aller, Route } from "../navigation";
 import { Marque, Pastille } from "./communs";
@@ -58,7 +59,7 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
         <div className="bandeau-trame"><Trame identite={apparence.identite} affichage={apparence.affichage} /></div>
         <div className="marque"><Marque />grio</div>
         <button className="marque-ajout" onClick={nouvelleNote}><PenLine className="ico" />Nouvelle note<span className="kbd">Ctrl N</span></button>
-        <button className="ajout-secondaire" onClick={ajouter}><Plus className="ico" />Tâche ou créneau<span className="kbd">Ctrl Maj N</span></button>
+        <button className="ajout-secondaire" onClick={ajouter} data-tip="Une tâche à faire ou rendre, ou un créneau de ton agenda, en une phrase"><Plus className="ico" />Tâche ou créneau<span className="kbd">Ctrl Maj N</span></button>
         <nav className="nav">
           {PRINCIPALES.map(({ nom, libelle, Icone }) => (
             <button key={nom} onClick={() => aller(routePour(nom))} aria-current={courant === nom && !espaceCourant ? "page" : undefined}>
@@ -67,6 +68,7 @@ export function Coquille({ route, aller, ajouter, nouvelleNote, children }: { ro
             </button>
           ))}
         </nav>
+        <NotesRecentes route={route} aller={aller} />
         <div className="etiquette groupe">
           <button onClick={() => aller({ nom: "classeur", onglet: "cours" })}>Cours</button>
           <button className="ajout-groupe" onClick={() => setCreation("cours")} aria-label="Nouveau cours"><Plus className="ico" style={{ width: 14, height: 14 }} /></button>

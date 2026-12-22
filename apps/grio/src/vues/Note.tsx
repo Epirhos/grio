@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, BookOpen, Camera, ChartColumn, CircleHelp, Highlighter, Download, Globe, Heading2, Italic, LayoutDashboard, Link2, List, Lock, LockOpen, NotebookPen, Signature, Sigma, Strikethrough, Table2, Underline } from "lucide-react";
+import { BookA, BookOpen, Camera, ChartColumn, CircleHelp, Highlighter, Download, Globe, Heading2, Italic, LayoutDashboard, Link2, List, Lock, LockOpen, NotebookPen, Signature, Sigma, Strikethrough, Table2, Underline, Trash2, ListChecks } from "lucide-react";
 import { Outil, BarreTableau, insererGraphique } from "../editeur/Outils";
 import { FormulesTableau } from "../editeur/tableur";
 import { ApercuPlanche, Planche } from "../planche/Planche";
@@ -113,6 +114,8 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
       FormulesTableau,
       Highlight.configure({ multicolor: false }),
       ...extensionsFormules((f) => ouvrirFormule.current(f)),
+      TaskList,
+      TaskItem.configure({ nested: true }),
       Markdown,
       TermesLexique.configure({ cles: () => clesRef.current() }),
       Placeholder.configure({ placeholder: "Écris. Une ligne qui commence par « ? » devient une carte de révision, la réponse en dessous." }),
@@ -315,9 +318,9 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     editor: editeur,
     selector: ({ editor: e }) => ({
       gras: !!e?.isActive("bold"), italique: !!e?.isActive("italic"), souligne: !!e?.isActive("underline"), barre: !!e?.isActive("strike"),
-      surligne: !!e?.isActive("highlight"), intertitre: !!e?.isActive("heading", { level: 2 }), liste: !!e?.isActive("bulletList"),
+      surligne: !!e?.isActive("highlight"), intertitre: !!e?.isActive("heading", { level: 2 }), liste: !!e?.isActive("bulletList"), coches: !!e?.isActive("taskList"),
     }),
-  }) ?? { gras: false, italique: false, souligne: false, barre: false, surligne: false, intertitre: false, liste: false };
+  }) ?? { gras: false, italique: false, souligne: false, barre: false, surligne: false, intertitre: false, liste: false, coches: false };
 
   return (
     <>
@@ -330,6 +333,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
           <Outil tip="Surligner (touche un surlignage pour en faire une question)" touches="Ctrl Maj H" actif={marques.surligne} faire={() => editeur?.chain().focus().toggleHighlight().run()}><Highlighter className="ico" /></Outil>
           <Outil tip="Intertitre" touches="Ctrl Alt 2" actif={marques.intertitre} faire={() => editeur?.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 className="ico" /></Outil>
           <Outil tip="Liste" actif={marques.liste} faire={() => editeur?.chain().focus().toggleBulletList().run()}><List className="ico" /></Outil>
+          <Outil tip="Liste à cocher" touches="[ ] + espace" actif={marques.coches} faire={() => editeur?.chain().focus().toggleTaskList().run()}><ListChecks className="ico" /></Outil>
         </div>
         <div className="groupe-outils" role="group" aria-label="Apprendre">
           <Outil tip="Question : sélectionne la réponse, écris la question au-dessus" libelle="Question" faire={question}><CircleHelp className="ico" /></Outil>
@@ -411,12 +415,10 @@ function Liens({ id, aller }: { id: string; aller: Aller }) {
   const index = useIndex();
   const retro = index.retroliens(id);
   const sortants = index.sortants(id);
-  if (!retro.length && !sortants.length) {
-    return <p className="t3 indice-liens">Aucun lien. Sélectionne un mot puis « Lier » (ou tape [[) pour relier cette note à une autre.</p>;
-  }
+  if (!retro.length && !sortants.length) return null;
   const note = (nid: string) => etat.notes.find((n) => n.id === nid);
   return (
-    <section className="bloc liens-note" aria-label="Liens">
+    <section className="bloc liens-note" id="liens-note" aria-label="Liens">
       {retro.length > 0 && <>
         <span className="etiquette">Renvoient ici · {retro.length}</span>
         <div className="lignes">
@@ -507,23 +509,35 @@ export function VueNote({ id, aller }: { id: string; aller: Aller }) {
           <div className="lignes">{questions.map((q, i) => <div key={i} className="ligne"><TexteFormules texte={q} /></div>)}</div>
         </section>
       )}
-      <Suppression supprimer={() => { envoyer({ type: "supprimer_note", id }); aller(e ? { nom: "espace", id: e.id } : { nom: "classeur", onglet: "cours" }); }} />
-      {n.creeLe && <p className="t3 contexte-note">Créée le {new Date(n.creeLe).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}{contexte ? ` · pendant « ${contexte} »` : ""}</p>}
+      <PiedNote id={id} creeLe={n.creeLe} contexte={contexte}
+        supprimer={() => { envoyer({ type: "supprimer_note", id }); aller(e ? { nom: "espace", id: e.id } : { nom: "classeur", onglet: "cours" }); }} />
     </div>
   );
 }
 
-function Suppression({ supprimer }: { supprimer: () => void }) {
+/**
+ * Pied de note fixe (J48) : deux lignes au plus, toujours visibles.
+ * Ligne 1 : les liens (ou comment en créer). Ligne 2 : création · supprimer.
+ */
+function PiedNote({ id, creeLe, contexte, supprimer }: { id: string; creeLe?: string | undefined; contexte?: string | null | undefined; supprimer: () => void }) {
+  const index = useIndex();
   const [confirmer, setConfirmer] = useState(false);
+  const nr = index.retroliens(id).length, ns = index.sortants(id).length;
   return (
-    <div className="actions" style={{ marginTop: "var(--sp-6)" }}>
-      {confirmer ? (
-        <>
-          <span className="t3" style={{ fontSize: "var(--fs-13)" }}>Le fichier de la note sera supprimé du coffre.</span>
-          <button className="btn" onClick={supprimer}>Supprimer</button>
-          <button className="btn discret" onClick={() => setConfirmer(false)}>Garder</button>
-        </>
-      ) : <button className="btn discret" onClick={() => setConfirmer(true)}>Supprimer la note</button>}
-    </div>
+    <footer className="pied-note" aria-label="Pied de la note">
+      <p className="ligne-pied">
+        {nr + ns === 0
+          ? <span className="t3">Aucun lien · sélectionne un mot puis « Lier », ou tape [[</span>
+          : <button className="btn discret lien-pied" onClick={() => document.getElementById("liens-note")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              {nr > 0 && `${nr} renvoi${nr > 1 ? "s" : ""} ici`}{nr > 0 && ns > 0 && " · "}{ns > 0 && `${ns} lien${ns > 1 ? "s" : ""} vers d'autres notes`}</button>}
+      </p>
+      <p className="ligne-pied">
+        <span className="t3">{creeLe ? `Créée le ${new Date(creeLe).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}${contexte ? ` · pendant « ${contexte} »` : ""}` : ""}</span>
+        {confirmer ? (
+          <span className="confirmer-pied"><span className="t3">Supprimer le fichier du coffre ?</span>
+            <button className="btn discret" onClick={supprimer}>Supprimer</button><button className="btn discret" onClick={() => setConfirmer(false)}>Garder</button></span>
+        ) : <button className="btn discret supprimer-pied" onClick={() => setConfirmer(true)}><Trash2 className="ico" />Supprimer la note</button>}
+      </p>
+    </footer>
   );
 }

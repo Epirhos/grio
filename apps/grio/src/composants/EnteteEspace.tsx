@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DialogueExport } from "../export/DialogueExport";
 import { Ban, MoreHorizontal, Plus, SmilePlus } from "lucide-react";
-import type { Espace } from "@grio/core";
+import { estPresence, type Espace } from "@grio/core";
 import { useEtat } from "../etat/magasin";
 import { COULEURS, estActivite } from "../etat/types";
 import { Pastille, varCouleur } from "./communs";
@@ -105,6 +105,22 @@ export function EnteteEspace({ e, nouvelleNote, apresSuppression }: { e: Espace;
                 envoyer(e.publications ? { type: "remplacer_espace", espace: garde } : { type: "maj_espace", id: e.id, modif: { publications: true } });
                 setMenu(false);
               }}>{e.publications ? "Ne plus suivre de publications" : "Suivre des publications"}</button>}
+              {activite && <button role="menuitem" onClick={() => { envoyer({ type: "maj_espace", id: e.id, modif: { presence: !estPresence({ type: "activite", titre: e.nom }, e) } }); setMenu(false); }}>
+                {estPresence({ type: "activite", titre: e.nom }, e) ? "À démarrer (sport, écriture…)" : "On y est sur place (travail, stage…)"}
+              </button>}
+              {activite && !etat.espaces.some((x) => x.parentId === e.id) && (
+                <label className="menu-ranger">Ranger sous
+                  <select value={e.parentId ?? ""} onChange={(ev) => {
+                    const v = ev.target.value;
+                    if (v) envoyer({ type: "maj_espace", id: e.id, modif: { parentId: v } });
+                    else { const { parentId: _p, ...reste } = e; envoyer({ type: "remplacer_espace", espace: reste }); }
+                    setMenu(false);
+                  }}>
+                    <option value="">Aucune activité</option>
+                    {etat.espaces.filter((x) => x.id !== e.id && !x.archive && x.type !== "matiere" && !x.parentId).map((x) => <option key={x.id} value={x.id}>{x.nom}</option>)}
+                  </select>
+                </label>
+              )}
               <button role="menuitem" onClick={() => { envoyer({ type: "maj_espace", id: e.id, modif: { type: activite ? "matiere" : "activite" } }); setMenu(false); }}>
                 {activite ? "Passer en cours" : "Passer en activité"}
               </button>

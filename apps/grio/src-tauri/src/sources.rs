@@ -375,7 +375,9 @@ pub fn sources_navigateur<R: Runtime>(app: AppHandle<R>, url: Option<String>) ->
         None => web(app.get_webview(LIBELLE).ok_or("Sources fermé.")?.url().map_err(|e| e.to_string())?.as_str())?,
     };
     let s = u.to_string();
-    #[cfg(target_os = "windows")] let mut c = { let mut c = Command::new("explorer.exe"); c.arg(&s); c };
+    // explorer.exe ouvrait parfois l'Explorateur de fichiers (adresse avec « ? » ou « & ») : le gestionnaire
+    // d'URL de Windows ouvre toujours le navigateur par défaut, sans passer par un shell.
+    #[cfg(target_os = "windows")] let mut c = { let mut c = Command::new("rundll32.exe"); c.arg("url.dll,FileProtocolHandler").arg(&s); c };
     #[cfg(target_os = "macos")] let mut c = { let mut c = Command::new("open"); c.arg(&s); c };
     #[cfg(all(unix, not(target_os = "macos")))] let mut c = { let mut c = Command::new("xdg-open"); c.arg(&s); c };
     c.spawn().map(|_| ()).map_err(|_| "Le navigateur n'a pas pu s'ouvrir.".to_string())

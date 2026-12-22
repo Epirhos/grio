@@ -2,10 +2,8 @@
 # Aucun secret : pas de signature ni de publication. Les paquets sont joints au run (14 jours).
 name: Builds
 
+# Suspendu à la demande (23 déc.) : plus de build à chaque push ; lancement à la main (onglet Actions › Run workflow).
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
     inputs:
       ios:

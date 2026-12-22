@@ -2,11 +2,11 @@ import { useBesoin } from "../durees/durees";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ReperesDuJour } from "../publications/Publications";
 import type { Aller } from "../navigation";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, CalendarCheck, Copy, LayoutTemplate, Repeat, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, CalendarCheck, CalendarSearch, Pencil, Copy, LayoutTemplate, Repeat, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
 import {
   ajouterJours, appliquer as appliquerChangement, changement, etendreAuxSuivantes, suivantesDeSerie, collerJour, collerSemaine, conflits, copier, deplacer, dureeMinutes as dureeMurale, equilibre,
   agendasDe, chevauchementsSignales, filtrerParAgendas, plusieursAgendas, AGENDA_MANUEL,
-  filtrerParVue, lundiDe, pasAvant, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
+  filtrerParVue, vueEtendue, vueDEspace, lundiDe, pasAvant, placerTache, redimensionner, repeterCreneaux, voies, vuesParDefaut,
   type Changement, type Creneau, type PressePapier, type Vue,
 } from "@grio/core";
 import { useGlisser, useHistorique, type Depot } from "./editionPlanning";
@@ -24,17 +24,41 @@ import {
   joursDeLaSemaine, lundiCourant, numeroDuJour,
 } from "../donnees/temps";
 
-const DEBUT = 7, FIN = 23, PX_HEURE = 40;
+// Journée entière (J48) : 0 h – 24 h, assez compacte pour tenir sans défiler.
+const DEBUT = 0, FIN = 24;
+/** Hauteur d'une heure : la journée tient dans la fenêtre (entre 22 et 40 px). */
+function usePxHeure() {
+  const calc = () => Math.max(20, Math.min(40, Math.floor((window.innerHeight - 290) / 24)));
+  const [px, setPx] = useState(calc);
+  useEffect(() => { const f = () => setPx(calc()); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  return px;
+}
+/** Heure courante qui avance d'elle-même (repère « maintenant »). */
+function useMinuteCourante() {
+  const [m, setM] = useState(() => new Date());
+  useEffect(() => { const t = setInterval(() => setM(new Date()), 60000); return () => clearInterval(t); }, []);
+  return m;
+}
 const JOURS_SEMAINE = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const jourLongSemaine = (iso: string) => JOURS_SEMAINE[new Date(`${dateLocaleDe(iso)}T12:00:00`).getDay()]!;
 type Faire = (ch: Changement, texte?: string, repeter?: string[]) => void;
 /** Une occurrence de série avant et après un geste (après absent = supprimée). */
 interface Paire { avant: Creneau; apres: Creneau | null }
+/** « dans 3 semaines », « il y a 2 semaines » : on sait où l'on est dans le temps. */
+const ecartSemaines = (lundi: string) => {
+  const n = Math.round((Date.parse(`${lundi}T12:00:00`) - Date.parse(`${lundiCourant()}T12:00:00`)) / (7 * 86400000));
+  const a = Math.abs(n);
+  return n > 0 ? `dans ${a} semaine${a > 1 ? "s" : ""}` : `il y a ${a} semaine${a > 1 ? "s" : ""}`;
+};
 const heureMin = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));
 const minHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 export function Planning({ aller }: { aller: Aller }) {
   const { etat, envoyer } = useEtat();
   const [lundi, setLundi] = useState(lundiCourant());
+  const PX_HEURE = usePxHeure();
+  const maintenant = useMinuteCourante();
+  /** Créneau en cours de modification (sélection unique, double-clic ou « Modifier »). */
+  const [edite, setEdite] = useState<Creneau | null>(null);
   const [vueId, setVueId] = useState<string | null>(null);
   const [selection, setSelection] = useState<Set<string>>(new Set());
   const [panneau, setPanneau] = useState<null | "repeter" | "vue" | "creneau" | "type">(null);
@@ -81,7 +105,11 @@ export function Planning({ aller }: { aller: Aller }) {
   const jours = joursDeLaSemaine(lundi);
   const fournies = useMemo(() => vuesParDefaut(etat.espaces), [etat.espaces]);
   const toutesVues: Vue[] = [...fournies, ...etat.vues];
-  const vue = toutesVues.find((v) => v.id === vueId) ?? null;
+  // Filtre par espace (J48) : un cours, une activité (avec ses sous-activités) ou une sous-activité.
+  const vueBrute = vueId?.startsWith("espace:")
+    ? (() => { const e = etat.espaces.find((x) => `espace:${x.id}` === vueId); return e ? vueDEspace(e, etat.espaces) : null; })()
+    : toutesVues.find((v) => v.id === vueId) ?? null;
+  const vue = vueEtendue(vueBrute, etat.espaces);
   const espace = (id?: string) => etat.espaces.find((e) => e.id === id);
 
   const semaine = etat.creneaux.filter((c) => jours.includes(dateLocaleDe(c.debut)));
@@ -102,6 +130,8 @@ export function Planning({ aller }: { aller: Aller }) {
       return s;
     });
   const changerSemaine = (n: number) => { setLundi(ajouterJours(lundi, 7 * n)); setSelection(new Set()); };
+  /** Un mois plus tôt ou plus tard (4 ou 5 semaines selon le calendrier). */
+  const changerMois = (n: number) => { const d = new Date(`${lundi}T12:00:00`); d.setMonth(d.getMonth() + n); setLundi(lundiDe(dateLocale(d))); setSelection(new Set()); };
 
   const selectionnes = etat.creneaux.filter((c) => selection.has(c.id));
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? (mot.endsWith("eau") ? "x" : "s") : ""}`;
@@ -180,6 +210,9 @@ export function Planning({ aller }: { aller: Aller }) {
       else if (!mod && selection.size && e.key === "ArrowRight") decalerSelection(1, 0);
       else if (!mod && selection.size && e.key === "ArrowUp") decalerSelection(0, -15);
       else if (!mod && selection.size && e.key === "ArrowDown") decalerSelection(0, 15);
+      else if (!mod && !selection.size && e.key === "PageUp") changerSemaine(-1);
+      else if (!mod && !selection.size && e.key === "PageDown") changerSemaine(1);
+      else if (!mod && selection.size === 1 && e.key === "Enter") setEdite(selectionnes[0] ?? null);
       else if (e.key === "Escape" && (collage || selection.size)) { setCollage(false); setSelection(new Set()); }
       else fait = false;
       if (fait) e.preventDefault();
@@ -248,12 +281,18 @@ export function Planning({ aller }: { aller: Aller }) {
     <div className="page large">
       <div className="entete">
         <h1>Planning</h1>
-        <span className="sous-titre">Semaine du {jourCourt(lundi)}{enVacances ? " · vacances" : ""}
+        <span className="sous-titre">Semaine du {jourCourt(lundi)}{lundi !== lundiCourant() && <> · {ecartSemaines(lundi)}</>}{enVacances ? " · vacances" : ""}
           {chevauches.size > 0 && <span className="chevauchements"> · {pluriel(chevauches.size, "créneau")} se chevauchent</span>}</span>
         <div className="droite">
-          <button className="btn icone discret" onClick={() => changerSemaine(-1)} aria-label="Semaine précédente"><ChevronLeft className="ico" /></button>
-          <button className="btn discret" onClick={() => { setLundi(lundiCourant()); setSelection(new Set()); }}>Aujourd'hui</button>
-          <button className="btn icone discret" onClick={() => changerSemaine(1)} aria-label="Semaine suivante"><ChevronRight className="ico" /></button>
+          <span className="nav-temps" role="group" aria-label="Se déplacer dans le temps">
+            <button className="btn icone discret" onClick={() => changerMois(-1)} aria-label="Mois précédent" data-tip="Mois précédent"><ChevronsLeft className="ico" /></button>
+            <button className="btn icone discret" onClick={() => changerSemaine(-1)} aria-label="Semaine précédente" data-tip="Semaine précédente" data-touches="Page préc."><ChevronLeft className="ico" /></button>
+            <button className="btn discret" onClick={() => { setLundi(lundiCourant()); setSelection(new Set()); }} disabled={lundi === lundiCourant()}>Aujourd'hui</button>
+            <button className="btn icone discret" onClick={() => changerSemaine(1)} aria-label="Semaine suivante" data-tip="Semaine suivante" data-touches="Page suiv."><ChevronRight className="ico" /></button>
+            <button className="btn icone discret" onClick={() => changerMois(1)} aria-label="Mois suivant" data-tip="Mois suivant"><ChevronsRight className="ico" /></button>
+            <label className="aller-date" data-tip="Aller à une date"><CalendarSearch className="ico" /><input type="date" aria-label="Aller à une date" value={lundi}
+              onChange={(e) => { if (e.target.value) { setLundi(lundiDe(e.target.value)); setSelection(new Set()); } }} /></label>
+          </span>
           <button className="btn discret" onClick={() => ouvrirRevue(lundi)} title="Revue de cette semaine"><CalendarCheck className="ico" />Revue</button>
           <button className="btn" onClick={() => setPanneau("creneau")}><Plus className="ico" />Créneau</button>
           <button className="btn" onClick={() => setPanneau("type")}><LayoutTemplate className="ico" />Semaine type</button>
@@ -282,6 +321,17 @@ export function Planning({ aller }: { aller: Aller }) {
           </button>
         ))}
         <button className="puce ajout" onClick={() => setPanneau("vue")}><Plus className="ico" style={{ width: 14, height: 14 }} />Vue</button>
+        <label className={`puce filtre-espace${vueId?.startsWith("espace:") ? " actif" : ""}`}>
+          <select aria-label="Afficher un seul cours ou une seule activité" value={vueId?.startsWith("espace:") ? vueId : ""}
+            onChange={(e) => setVueId(e.target.value || null)}>
+            <option value="">Un cours ou une activité…</option>
+            <optgroup label="Cours">{etat.espaces.filter((e) => !e.archive && e.type === "matiere").map((e) => <option key={e.id} value={`espace:${e.id}`}>{e.nom}</option>)}</optgroup>
+            <optgroup label="Activités">{etat.espaces.filter((e) => !e.archive && e.type !== "matiere" && !e.parentId).flatMap((e) => [
+              <option key={e.id} value={`espace:${e.id}`}>{e.nom}</option>,
+              ...etat.espaces.filter((s) => !s.archive && s.parentId === e.id).map((s) => <option key={s.id} value={`espace:${s.id}`}>{"\u00a0\u00a0› "}{s.nom}</option>),
+            ])}</optgroup>
+          </select>
+        </label>
       </div>
       {multi && (
         <div className="puces agendas" role="group" aria-label="Agendas affichés">
@@ -295,8 +345,9 @@ export function Planning({ aller }: { aller: Aller }) {
       )}
 
       {aPlanifier.length > 0 && (
-        <section className="a-planifier" aria-label="À planifier">
-          <span className="etiquette">À planifier · touche une tâche puis une heure, ou laisse Grio proposer</span>
+        // Repliable (J48) : la journée entière doit tenir à l'écran sans défiler.
+        <details className="a-planifier" aria-label="À planifier" open={!!tacheChoisie || !!propositions || undefined}>
+          <summary className="etiquette">À planifier · {aPlanifier.length} tâche{aPlanifier.length > 1 ? "s" : ""} · touche une tâche puis une heure, ou laisse Grio proposer</summary>
           {aPlanifier.map((t) => (
             <div key={t.id}>
               <TacheLigne tache={t} choisie={tacheChoisie === t.id}
@@ -321,7 +372,7 @@ export function Planning({ aller }: { aller: Aller }) {
               )}
             </div>
           ))}
-        </section>
+        </details>
       )}
 
       {collage && pp ? (
@@ -336,6 +387,7 @@ export function Planning({ aller }: { aller: Aller }) {
       ) : selection.size > 0 && (
         <div className="barre-edition" role="toolbar" aria-label="Créneaux sélectionnés">
           <span className="compte">{pluriel(selection.size, "sélectionné")}</span>
+          {selection.size === 1 && <button className="btn discret" onClick={() => setEdite(selectionnes[0] ?? null)} title="Entrée · ou double-clic sur le créneau"><Pencil className="ico" />Modifier</button>}
           <button className="btn discret" onClick={copierSelection} title="Ctrl C"><Copy className="ico" />Copier</button>
           <button className="btn icone discret" onClick={() => decalerSelection(-1, 0)} aria-label="Jour précédent" title="Flèche gauche"><ArrowLeft className="ico" /></button>
           <button className="btn icone discret" onClick={() => decalerSelection(1, 0)} aria-label="Jour suivant" title="Flèche droite"><ArrowRight className="ico" /></button>
@@ -354,18 +406,19 @@ export function Planning({ aller }: { aller: Aller }) {
             {jourAbrege(j)}<b>{numeroDuJour(j)}</b>
           </button>
         ) : (
-          <div key={j} className={`jour${j === dateLocale() ? " aujourdhui" : ""}`}>{jourAbrege(j)}<b>{numeroDuJour(j)}</b>
+          <div key={j} className={`jour${j === dateLocale() ? " aujourdhui" : ""}`} aria-current={j === dateLocale() ? "date" : undefined}>{jourAbrege(j)}<b>{numeroDuJour(j)}</b>
             <ReperesDuJour jour={j} aller={aller} espacesVisibles={(id) => (!vue || vue.espaceIds.includes(id))} /></div>
         ))}
         <div className="heures" style={{ height: (FIN - DEBUT) * PX_HEURE }}>
-          {Array.from({ length: (FIN - DEBUT) / 2 + 1 }, (_, i) => DEBUT + 1 + i * 2).filter((h) => h < FIN).map((h) => (
+          {Array.from({ length: (FIN - DEBUT) / 3 }, (_, i) => DEBUT + 3 + i * 3).filter((h) => h < FIN).map((h) => (
             <span key={h} style={{ top: (h - DEBUT) * PX_HEURE }}>{String(h).padStart(2, "0")}:00</span>
           ))}
         </div>
         {jours.map((j) => (
-          <div key={j} data-jour={j} className={`colonne${enVacances ? " vacances" : ""}${tacheChoisie ? " cible" : ""}`} style={{ height: (FIN - DEBUT) * PX_HEURE }}
+          <div key={j} data-jour={j} className={`colonne${enVacances ? " vacances" : ""}${tacheChoisie ? " cible" : ""}${j === dateLocale() ? " aujourdhui" : ""}`} style={{ height: (FIN - DEBUT) * PX_HEURE }}
             onClick={(ev) => { if (tacheChoisie) placerIci(j, ev.clientY - ev.currentTarget.getBoundingClientRect().top); }}>
-            {Array.from({ length: (FIN - DEBUT) / 2 }, (_, i) => <div key={i} className="trait" style={{ top: (1 + i * 2) * PX_HEURE }} />)}
+            {Array.from({ length: (FIN - DEBUT) / 3 - 1 }, (_, i) => <div key={i} className="trait" style={{ top: (3 + i * 3) * PX_HEURE }} />)}
+            {j === dateLocale(maintenant) && <div className="ligne-maintenant" style={{ top: (maintenant.getHours() + maintenant.getMinutes() / 60 - DEBUT) * PX_HEURE }} aria-hidden="true" />}
             {(() => { const duJour = visibles.filter((c) => dateLocaleDe(c.debut) === j); const v = voies(duJour); return duJour.map((c) => {
               const e = espace(c.espaceId);
               const ag = multi ? agendaDe(c) : undefined;
@@ -380,7 +433,8 @@ export function Planning({ aller }: { aller: Aller }) {
                   // La couleur du cours prime ; un événement non rangé prend celle de son agenda.
                   style={{ ...varCouleur(e?.couleur ?? ag?.couleur), ...(ag ? { "--a": couleurCss(ag.couleur) } : {}), top: haut + 1, height: hauteur, ...voie } as CSSProperties}
                   onClick={(ev) => { ev.stopPropagation(); if (!glisser.vientDeGlisser.current) basculer(c.id); }}
-                  onContextMenu={(ev) => ev.preventDefault()}
+                  onDoubleClick={(ev) => { ev.stopPropagation(); setEdite(c); }}
+                  onContextMenu={(ev) => { ev.preventDefault(); setSelection(new Set([c.id])); setEdite(c); }}
                   title={`${c.titre} · ${heureCourte(c.debut)} – ${heureCourte(c.fin)}${c.serieId ? ` · série, chaque ${jourLongSemaine(c.debut)}` : ""}${ag ? ` · agenda ${ag.nom}` : ""}${chevauches.has(c.id) ? " · chevauche un autre créneau" : ""}`}>
                   <b>{c.serieId && <Repeat className="ico serie" aria-label="Série" />}{c.titre}</b><span>{heureCourte(c.debut)} – {heureCourte(c.fin)}</span>
                   {selection.has(c.id) && <span className="poignee" aria-hidden="true" {...glisser.proprietes(c.id, "taille", j)} />}
@@ -435,6 +489,8 @@ export function Planning({ aller }: { aller: Aller }) {
       )}
       {panneau === "vue" && <DialogueVue fermer={() => setPanneau(null)} creee={(id) => { setVueId(id); setPanneau(null); }} />}
       {panneau === "creneau" && <DialogueCreneau lundi={lundi} fermer={() => setPanneau(null)} faire={faire} />}
+      {edite && <DialogueCreneau lundi={lundi} existant={edite} fermer={() => setEdite(null)} faire={faire}
+        supprimer={() => { faire(changement("Supprimé", { retires: [edite] }), `« ${edite.titre} » supprimé${sortSerie([edite])}`, undefined, edite.serieId ? [{ avant: edite, apres: null }] : undefined); setSelection(new Set()); setEdite(null); }} />}
     </div>
   );
 }
@@ -532,41 +588,53 @@ function DialogueVue({ fermer, creee }: { fermer: () => void; creee: (id: string
 
 /* ---------- Nouveau créneau ---------- */
 
-function DialogueCreneau({ lundi, fermer, faire }: { lundi: string; fermer: () => void; faire: Faire }) {
+function DialogueCreneau({ lundi, fermer, faire, existant, supprimer }: { lundi: string; fermer: () => void; faire: Faire; existant?: Creneau; supprimer?: () => void }) {
   const { etat } = useEtat();
   const actifs = etat.espaces.filter((e) => !e.archive);
-  const [titre, setTitre] = useState("");
-  const [espaceId, setEspaceId] = useState(actifs[0]?.id ?? "");
-  const [jour, setJour] = useState(dateLocale() >= lundi && dateLocale() <= ajouterJours(lundi, 6) ? dateLocale() : lundi);
-  const [debut, setDebut] = useState("14:00");
-  const [fin, setFin] = useState("15:00");
-  const ok = titre.trim() && fin > debut;
+  const [titre, setTitre] = useState(existant?.titre ?? "");
+  const [espaceId, setEspaceId] = useState(existant ? existant.espaceId ?? "" : actifs[0]?.id ?? "");
+  const [jour, setJour] = useState(existant ? dateLocaleDe(existant.debut) : dateLocale() >= lundi && dateLocale() <= ajouterJours(lundi, 6) ? dateLocale() : lundi);
+  const [debut, setDebut] = useState(existant ? heureCourte(existant.debut) : "14:00");
+  const [fin, setFin] = useState(existant ? heureCourte(existant.fin) : "15:00");
+  const ok = titre.trim() && fin > debut && !!jour;
+  const nom = existant ? "Modifier le créneau" : "Nouveau créneau";
   return (
     <div className="voile" onClick={(e) => { if (e.target === e.currentTarget) fermer(); }}>
-      <form className="dialogue" role="dialog" aria-label="Nouveau créneau"
+      <form className="dialogue" role="dialog" aria-label={nom}
         onSubmit={(e) => {
           e.preventDefault();
           if (!ok) return;
           const esp = actifs.find((x) => x.id === espaceId);
-          faire(changement("Créneau ajouté", { ajoutes: [{
-            id: nouvelId(), titre: titre.trim(), debut: isoLocal(jour, debut), fin: isoLocal(jour, fin),
-            type: esp && estActivite(esp) ? "activite" : "cours", sourceId: "manuel", ...(esp ? { espaceId: esp.id } : {}),
-          }] }), `« ${titre.trim()} » ajouté ${jourAbrege(jour)} ${debut}`);
+          if (existant) {
+            const { espaceId: _ancien, ...reste } = existant;
+            const apres: Creneau = { ...reste, titre: titre.trim(), debut: isoLocal(jour, debut), fin: isoLocal(jour, fin), ...(esp ? { espaceId: esp.id } : {}) };
+            if (JSON.stringify(apres) !== JSON.stringify(existant))
+              faire(changement("Créneau modifié", { modifies: [{ avant: existant, apres }] }), `« ${apres.titre} » modifié${existant.serieId ? " · cette fois seulement" : ""}`);
+          } else {
+            faire(changement("Créneau ajouté", { ajoutes: [{
+              id: nouvelId(), titre: titre.trim(), debut: isoLocal(jour, debut), fin: isoLocal(jour, fin),
+              type: esp && estActivite(esp) ? "activite" : "cours", sourceId: "manuel", ...(esp ? { espaceId: esp.id } : {}),
+            }] }), `« ${titre.trim()} » ajouté ${jourAbrege(jour)} ${debut}`);
+          }
           fermer();
         }}>
-        <h2>Nouveau créneau</h2>
+        <h2>{nom}</h2>
         <label className="champ"><span className="etiquette">Titre</span><input autoFocus value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Ex. Révision réseaux" /></label>
-        <label className="champ"><span className="etiquette">Espace</span>
-          <select value={espaceId} onChange={(e) => setEspaceId(e.target.value)}>{actifs.map((e) => <option key={e.id} value={e.id}>{e.nom}</option>)}</select></label>
-        <label className="champ"><span className="etiquette">Jour</span>
-          <select value={jour} onChange={(e) => setJour(e.target.value)}>{joursDeLaSemaine(lundi).map((j) => <option key={j} value={j}>{jourAbrege(j)} {jourCourt(j)}</option>)}</select></label>
+        <label className="champ"><span className="etiquette">Cours ou activité</span>
+          <select value={espaceId} onChange={(e) => setEspaceId(e.target.value)}>
+            {existant && <option value="">Sans espace</option>}
+            {actifs.map((e) => <option key={e.id} value={e.id}>{e.parentId ? `› ${e.nom}` : e.nom}</option>)}
+          </select></label>
+        <label className="champ"><span className="etiquette">Jour</span><input type="date" value={jour} onChange={(e) => setJour(e.target.value)} /></label>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--sp-3)" }}>
           <label className="champ"><span className="etiquette">Début</span><input type="time" step={900} value={debut} onChange={(e) => setDebut(e.target.value)} /></label>
           <label className="champ"><span className="etiquette">Fin</span><input type="time" step={900} value={fin} onChange={(e) => setFin(e.target.value)} /></label>
         </div>
+        {existant?.serieId && <p className="t3" style={{ fontSize: "var(--fs-12)", margin: 0 }}>Créneau d'une série : seule cette séance change. « Aussi les suivantes » reste proposé après.</p>}
         <div className="actions" style={{ marginTop: 0, justifyContent: "flex-end" }}>
+          {supprimer && <button type="button" className="btn discret" style={{ marginRight: "auto" }} onClick={supprimer}><Trash2 className="ico" />Supprimer</button>}
           <button type="button" className="btn discret" onClick={fermer}>Annuler</button>
-          <button type="submit" className="btn principal" disabled={!ok}>Ajouter</button>
+          <button type="submit" className="btn principal" disabled={!ok}>{existant ? "Enregistrer" : "Ajouter"}</button>
         </div>
       </form>
     </div>

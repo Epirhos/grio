@@ -8,6 +8,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { annoncer } from "../composants/Annonce";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Markdown } from "@tiptap/markdown";
 import { titreDeNote } from "@grio/core";
 import { extensionsFormules } from "../formules/extension";
@@ -49,6 +50,8 @@ function NoteImprimee({ note, toutes, options }: { note: NoteBrouillon; toutes: 
       ImagePiece,
       Highlight,
       ...extensionsFormules(() => {}),
+      TaskList,
+      TaskItem.configure({ nested: true }),
       Markdown,
       LienNote.configure({
         titreDe: (cible) => {

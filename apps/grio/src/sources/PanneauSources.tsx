@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { ArrowLeft, ArrowRight, BookmarkPlus, ExternalLink, Globe, Quote, RotateCw, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookmarkPlus, ExternalLink, Globe, Maximize2, Minimize2, Plus, Quote, RotateCw, Star, X } from "lucide-react";
 import { extraitValide, pageEnMarkdown, sourcesDeNote, type BlocPage, type Extrait, type Moteur } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { annoncer } from "../composants/Annonce";
@@ -30,6 +30,11 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
   const [proposition, setProposition] = useState<{ genre: "fenetre" | "telechargement"; url: string } | null>(null);
   const [siteEnPause, setPauseSite] = useState<{ domaine: string; url: string } | null>(null);
   const zone = useRef<HTMLDivElement>(null);
+  /** Onglets (J48) : une seule vue native, chaque onglet garde son adresse et son titre. */
+  const [onglets, setOnglets] = useState<{ id: number; url: string; titre: string }[]>([{ id: 1, url: "", titre: "" }]);
+  const [actif, setActif] = useState(1);
+  /** Agrandi (J48) : le site prend la place de la note ; la note reste en bas pour continuer d'écrire. */
+  const [agrandi, setAgrandi] = useState(false);
   const cree = useRef(false);
   const note = etat.notes.find((n) => n.id === noteId);
   const noteRef = useRef(note);
@@ -39,6 +44,38 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
 
   useEffect(() => { largeurRef.current = largeur; document.documentElement.style.setProperty("--largeur-sources", `${(largeur * 100).toFixed(1)}vw`); }, [largeur]);
   useEffect(() => { if (!s.chargement) setAdresse(s.url); }, [s.url, s.chargement]);
+  // L'onglet actif suit la page affichée.
+  useEffect(() => { setOnglets((os) => os.map((o) => (o.id === actif ? { ...o, url: s.url, titre: s.titre } : o))); }, [s.url, s.titre, actif]);
+  useEffect(() => {
+    document.body.classList.toggle("sources-agrandi", s.ouvert && agrandi);
+    if (!(s.ouvert && agrandi)) return;
+    // La bande de la note s'ouvre quand on y écrit, se fait discrète sinon.
+    const dedans = (e: FocusEvent) => document.body.classList.toggle("saisie-active", !!(e.target as Element | null)?.closest?.(".principal-zone"));
+    // Clic dans la page web : la fenêtre Grio perd le focus, la bande se replie.
+    const dehors = () => document.body.classList.remove("saisie-active");
+    window.addEventListener("focusin", dedans);
+    window.addEventListener("blur", dehors);
+    return () => { window.removeEventListener("focusin", dedans); window.removeEventListener("blur", dehors); document.body.classList.remove("sources-agrandi", "saisie-active"); };
+  }, [s.ouvert, agrandi]);
+  const choisirOnglet = (id: number) => {
+    const o = onglets.find((x) => x.id === id);
+    if (!o || id === actif) return;
+    setActif(id);
+    if (o.url) ouvrirSources(o.url); else majSources({ url: "", titre: "", chargement: false });
+  };
+  const nouvelOnglet = (url = "") => {
+    const id = Math.max(...onglets.map((o) => o.id)) + 1;
+    setOnglets((os) => [...os, { id, url, titre: "" }].slice(-8));
+    setActif(id);
+    if (url) ouvrirSources(url); else majSources({ url: "", titre: "", chargement: false });
+  };
+  const fermerOnglet = (id: number) => {
+    if (onglets.length === 1) { fermer(); return; }
+    const i = onglets.findIndex((o) => o.id === id);
+    const reste = onglets.filter((o) => o.id !== id);
+    setOnglets(reste);
+    if (id === actif) { const o = reste[Math.max(0, i - 1)]!; setActif(o.id); if (o.url) ouvrirSources(o.url); else majSources({ url: "", titre: "", chargement: false }); }
+  };
 
   // Rectangle de l'emplacement, en pixels CSS de la fenêtre.
   const rect = () => {
@@ -71,7 +108,8 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
   // Pause pendant un dialogue Grio (la vue native passerait au-dessus).
   useEffect(() => {
     if (!s.ouvert) return;
-    const verifier = () => setPause(!!document.querySelector(".voile, .voile-transparent"));
+    // Tout ce qui passe au-dessus (dialogue, impression, menu) met la page native en pause.
+    const verifier = () => setPause(!!document.querySelector(".voile, .voile-transparent, .impression, .menu-contexte, .flottant.menu"));
     const o = new MutationObserver(verifier);
     o.observe(document.body, { childList: true, subtree: true });
     verifier();
@@ -140,6 +178,7 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
     void invoke("sources_fermer").catch(() => {});
     cree.current = false;
     majSources({ ouvert: false, url: "", titre: "" });
+    setOnglets([{ id: 1, url: "", titre: "" }]); setActif(1); setAgrandi(false);
   }
   const aller = (q: string, m?: Moteur) => {
     const r = resoudre(q, m);
@@ -179,7 +218,17 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
         </form>
         <button className="btn icone discret" title={epingle ? "Désépingler" : "Épingler (proposé dans Ctrl K)"} aria-pressed={!!epingle} disabled={!s.url} onClick={basculerEpingle}><Star className="ico" /></button>
         <button className="btn icone discret" title="Ouvrir dans le navigateur" disabled={!s.url} onClick={() => void invoke("sources_navigateur", { url: null }).catch(erreur)}><ExternalLink className="ico" /></button>
+        <button className="btn icone discret" title={agrandi ? "Réduire : la note reprend sa place" : "Agrandir : le site au centre, la note en bas"} aria-pressed={agrandi} onClick={() => setAgrandi(!agrandi)}>{agrandi ? <Minimize2 className="ico" /> : <Maximize2 className="ico" />}</button>
         <button className="btn icone discret" title="Fermer Sources (Ctrl W dans la page)" onClick={fermer}><X className="ico" /></button>
+      </div>
+      <div className="onglets-sources" role="tablist" aria-label="Onglets">
+        {onglets.map((o) => (
+          <span key={o.id} className="onglet-source" role="tab" aria-selected={o.id === actif}>
+            <button className="nom-onglet" onClick={() => choisirOnglet(o.id)} title={o.url || "Nouvel onglet"}>{o.titre || (o.url ? new URL(o.url).hostname : "Nouvel onglet")}</button>
+            <button className="fermer-onglet" aria-label="Fermer l'onglet" onClick={() => fermerOnglet(o.id)}><X className="ico" /></button>
+          </span>
+        ))}
+        {onglets.length < 8 && <button className="btn icone discret" aria-label="Nouvel onglet" title="Nouvel onglet" onClick={() => nouvelOnglet()}><Plus className="ico" /></button>}
       </div>
       <div className="barre-sources secondaire">
         <button className="btn principal petit" disabled={!s.url} onClick={capturer} title="Sélectionne un passage dans la page, puis Citer (Ctrl Maj C)">
@@ -193,7 +242,8 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
       {proposition && (
         <div className="bandeau-sources" role="status">
           <span>{proposition.genre === "fenetre" ? "Ce lien veut s'ouvrir dans une nouvelle fenêtre." : "Grio ne télécharge pas depuis Sources."}</span>
-          {proposition.genre === "fenetre" && <button className="btn petit" onClick={() => { ouvrirSources(proposition.url); setProposition(null); }}>Ouvrir ici</button>}
+          {proposition.genre === "fenetre" && <button className="btn petit" onClick={() => { nouvelOnglet(proposition.url); setProposition(null); }}>Nouvel onglet</button>}
+          {proposition.genre === "fenetre" && <button className="btn petit discret" onClick={() => { ouvrirSources(proposition.url); setProposition(null); }}>Ouvrir ici</button>}
           <button className="btn petit" onClick={() => { void invoke("sources_navigateur", { url: proposition.url }).catch(erreur); setProposition(null); }}>Avec le navigateur</button>
           <button className="btn icone discret" title="Fermer" onClick={() => setProposition(null)}><X className="ico" /></button>
         </div>

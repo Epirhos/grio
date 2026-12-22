@@ -6,7 +6,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as EvPointeur } from "react";
 import {
   ArrowUpRight, Download, Eraser, FileText, Image as IconeImage, Link2, List, Minus, MousePointer2, Pen, Plus, Quote,
-  StickyNote, Type, Undo2, X,
+  StickyNote, Type, Undo2, X, Lasso, ListChecks,
 } from "lucide-react";
 import {
   ajouterObjet, boiteObjet, bornesPlanche, cheminTrace, deplacerObjet, idTrait, majObjet, OBJETS_MAX, plancheEnMarkdown,
@@ -23,13 +23,15 @@ import { plancheEnPng } from "./png";
 import { useRedressement } from "../encre/redressement";
 import { COULEURS, varCouleur } from "../encre/couleurs";
 
-type Outil = "selection" | "texte" | "postit" | "stylo" | "gomme" | "fleche";
+type Outil = "selection" | "lasso" | "texte" | "postit" | "stylo" | "gomme" | "fleche";
 type Camera = { x: number; y: number; z: number };
 type Geste =
   | { type: "pan"; sx: number; sy: number; cam: Camera }
   | { type: "pinch"; d0: number; m0: { x: number; y: number }; cam: Camera }
   | { type: "trait"; points: PointEncre[]; forme?: boolean }
-  | { type: "deplacer"; id: Id; x: number; y: number }
+  | { type: "deplacer"; id: Id; x: number; y: number; ids?: Id[] }
+  | { type: "lasso"; points: { x: number; y: number }[] }
+  | { type: "poser"; x: number; y: number; genre: "texte" | "postit"; pointeur: string }
   | { type: "fleche"; de: Id; x: number; y: number }
   | { type: "gomme" };
 
@@ -61,6 +63,46 @@ const ImagePlanche = memo(function ImagePlanche({ pieceId, alt }: { pieceId: str
  * Champ d'un texte ou d'un post-it en cours d'écriture. Enregistré au départ du champ, et aussi s'il
  * disparaît sans perdre le focus (autre objet créé, raccourci, stylet) : jamais de texte perdu.
  */
+/** Point dans un polygone (lasso) : règle pair-impair. */
+const dansPolygone = (x: number, y: number, poly: { x: number; y: number }[]) => {
+  let dedans = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!, b = poly[j]!;
+    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y || 1e-9) + a.x) dedans = !dedans;
+  }
+  return dedans;
+};
+/** Centre d'un objet, tracés compris (boîte des points). */
+const centreObjet = (o: ObjetPlanche) => {
+  if (o.type === "trace") {
+    const xs = o.trait.points.map((q) => q.x), ys = o.trait.points.map((q) => q.y);
+    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  }
+  const b = boiteObjet(o);
+  return { x: b.x + b.l / 2, y: b.y + b.h / 2 };
+};
+const COCHE = /^\[( |x|X)\] ?/;
+/** Texte avec lignes « [ ] » / « [x] » : des cases qu'on coche d'une touche (J48). */
+function TexteACocher({ texte, cocher }: { texte: string; cocher?: ((ligne: number) => void) | undefined }) {
+  if (!texte) return <p><span className="t3">Écrire…</span></p>;
+  if (!texte.split("\n").some((l) => COCHE.test(l))) return <p>{texte}</p>;
+  return (
+    <div className="texte-cases">
+      {texte.split("\n").map((l, i) => {
+        const m = l.match(COCHE);
+        if (!m) return <p key={i}>{l || "\u00a0"}</p>;
+        const fait = m[1] !== " ";
+        return (
+          <label key={i} className={`case-planche${fait ? " faite" : ""}`} onPointerDown={(e) => e.stopPropagation()}>
+            <input type="checkbox" checked={fait} disabled={!cocher} onChange={() => cocher?.(i)} />
+            <span>{l.slice(m[0].length)}</span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
 function ChampObjet({ o, finEdition }: { o: ObjetPlanche & { type: "texte" | "postit" }; finEdition: (id: Id, texte: string) => void }) {
   const champ = useRef<HTMLTextAreaElement>(null);
   const fini = useRef(false);
@@ -87,9 +129,9 @@ function ChampObjet({ o, finEdition }: { o: ObjetPlanche & { type: "texte" | "po
   );
 }
 
-const VueObjet = memo(function VueObjet({ o, choisi, edition, titre, lecture, editer, finEdition }: {
+const VueObjet = memo(function VueObjet({ o, choisi, edition, titre, lecture, editer, finEdition, cocher }: {
   o: ObjetPlanche; choisi: boolean; edition: boolean; titre: (id: Id) => string; lecture: boolean;
-  editer: (id: Id) => void; finEdition: (id: Id, texte: string) => void;
+  editer: (id: Id) => void; finEdition: (id: Id, texte: string) => void; cocher: (id: Id, ligne: number) => void;
 }) {
   if (o.type === "trace") return null;
   const b = boiteObjet(o);
@@ -105,7 +147,7 @@ const VueObjet = memo(function VueObjet({ o, choisi, edition, titre, lecture, ed
   }
   switch (o.type) {
     case "texte": case "postit":
-      return <div {...commun} onDoubleClick={() => !lecture && editer(o.id)}><p>{o.texte || <span className="t3">Écrire…</span>}</p></div>;
+      return <div {...commun} onDoubleClick={() => !lecture && editer(o.id)}><TexteACocher texte={o.texte} cocher={lecture ? undefined : (l) => cocher(o.id, l)} /></div>;
     case "image":
       return <figure {...commun}><ImagePlanche pieceId={o.pieceId} alt={o.legende ?? ""} />{o.legende && <figcaption className="t3">{o.legende}</figcaption>}</figure>;
     case "source":
@@ -125,6 +167,9 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
   const [outil, setOutil] = useState<Outil>("selection");
   const [teinte, setTeinte] = useState(0);
   const [choisi, setChoisi] = useState<Id | null>(null);
+  /** Plusieurs éléments pris au lasso (J48) : se déplacent et se suppriment ensemble. */
+  const [groupe, setGroupe] = useState<Id[]>([]);
+  const [lasso, setLasso] = useState<{ x: number; y: number }[] | null>(null);
   const [edition, setEdition] = useState<Id | null>(null);
   const [enCours, setEnCours] = useState<PointEncre[] | null>(null);
   const [flecheEnCours, setFlecheEnCours] = useState<{ de: Id; x: number; y: number } | null>(null);
@@ -249,13 +294,14 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
     const bas = (e: KeyboardEvent) => {
       const saisie = (e.target as HTMLElement | null)?.closest?.("textarea,input,select,.voile");
       if (e.key === "Escape" && !saisie) {
-        if (menu) setMenu(null); else if (liste) setListe(false); else if (choisi) setChoisi(null); else fermer();
+        if (menu) setMenu(null); else if (liste) setListe(false); else if (groupe.length) setGroupe([]); else if (choisi) setChoisi(null); else fermer();
         e.preventDefault(); e.stopPropagation(); return;
       }
       if (saisie) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); annuler(); return; }
       if (e.key === " ") { espace.current = true; return; }
       if (lecture) return;
+      if (groupe.length && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); faire(retirerObjets(pRef.current, groupe, maintenant())); setGroupe([]); return; }
       const id = (document.activeElement as HTMLElement | null)?.dataset?.objet;
       if (!id) return;
       if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); faire(retirerObjets(pRef.current, [id], maintenant())); setChoisi(null); surface.current?.focus(); return; }
@@ -268,7 +314,7 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
     window.addEventListener("keydown", bas, true);
     window.addEventListener("keyup", haut);
     return () => { window.removeEventListener("keydown", bas, true); window.removeEventListener("keyup", haut); };
-  }, [aller, annuler, choisi, faire, fermer, lecture, liste, menu]);
+  }, [aller, annuler, choisi, faire, fermer, groupe, lecture, liste, menu]);
 
   const gommerEn = useCallback((m: { x: number; y: number }) => {
     const rayon = 8 / cam.z;
@@ -305,23 +351,37 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
     if (lecture) return pan();
     if (outil === "texte" || outil === "postit") {
       if (cible) { setChoisi(cible); return; }
-      e.preventDefault(); // pas de mousedown : la surface ne reprend pas le focus au champ qui s'ouvre
-      const id = nouvelId();
-      poser(outil === "texte" ? { id, type: "texte", x: m.x, y: m.y - 12, l: 240, texte: "" } : { id, type: "postit", x: m.x - 90, y: m.y - 30, texte: "", teinte });
-      setEdition(id); setOutil("selection");
+      // Création au LÂCHER (J48) : tout l'appui (souris, doigt, stylet) est fini quand le champ s'ouvre,
+      // plus rien ne peut lui voler le focus. Pas de mousedown non plus.
+      e.preventDefault();
+      geste.current = { type: "poser", x: m.x, y: m.y, genre: outil, pointeur: e.pointerType };
+      return;
+    }
+    if (outil === "lasso") {
+      setChoisi(null); setGroupe([]);
+      geste.current = { type: "lasso", points: [m] };
+      setLasso([m]);
       return;
     }
     if (outil === "fleche") {
       if (cible) { geste.current = { type: "fleche", de: cible, x: m.x, y: m.y }; setFlecheEnCours({ de: cible, ...m }); }
       return;
     }
+    if (cible && groupe.includes(cible)) {
+      historique.current = [...historique.current.slice(-49), pRef.current];
+      geste.current = { type: "deplacer", id: cible, x: m.x, y: m.y, ids: groupe };
+      return;
+    }
     if (cible) {
-      setChoisi(cible);
+      // Deuxième touche sur un texte ou un post-it déjà choisi : on écrit (le double-clic est dur au stylet).
+      const o = pRef.current.objets.find((x) => x.id === cible);
+      if (choisi === cible && (o?.type === "texte" || o?.type === "postit")) { e.preventDefault(); setEdition(cible); return; }
+      setChoisi(cible); setGroupe([]);
       historique.current = [...historique.current.slice(-49), pRef.current];
       geste.current = { type: "deplacer", id: cible, x: m.x, y: m.y };
       return;
     }
-    setChoisi(null);
+    setChoisi(null); setGroupe([]);
     pan();
   };
 
@@ -351,10 +411,13 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
     const m = versMonde(e.clientX, e.clientY);
     if (g.type === "gomme") { for (const ev of evs) gommerEn(versMonde(ev.clientX, ev.clientY)); return; }
     if (g.type === "fleche") { setFlecheEnCours({ de: g.de, ...m }); return; }
+    if (g.type === "lasso") { g.points.push(m); setLasso([...g.points]); return; }
+    if (g.type === "poser") return;
     if (g.type === "deplacer") {
       const dx = m.x - g.x, dy = m.y - g.y;
       g.x = m.x; g.y = m.y;
-      setP((q) => majObjet(q, g.id, (o) => deplacerObjet(o, dx, dy), maintenant()));
+      if (g.ids) setP((q) => g.ids!.reduce((acc, id) => majObjet(acc, id, (o) => deplacerObjet(o, dx, dy), maintenant()), q));
+      else setP((q) => majObjet(q, g.id, (o) => deplacerObjet(o, dx, dy), maintenant()));
     }
   };
 
@@ -370,6 +433,18 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
       const id = idTrait(Date.now(), nouvelId());
       poser({ id, type: "trace", x: 0, y: 0, trait: { id, outil: "stylo", couleur: encre, e: EPAISSEUR, points: g.points } });
       setChoisi(null);
+    } else if (g.type === "poser") {
+      if (e.type === "pointercancel") return;
+      const id = nouvelId();
+      poser(g.genre === "texte" ? { id, type: "texte", x: g.x, y: g.y - 12, l: 240, texte: "" } : { id, type: "postit", x: g.x - 90, y: g.y - 30, texte: "", teinte });
+      setChoisi(id); setEdition(id); setOutil("selection");
+    } else if (g.type === "lasso") {
+      setLasso(null);
+      if (g.points.length < 3) return;
+      const ids = pRef.current.objets.filter((o) => { const c = centreObjet(o); return dansPolygone(c.x, c.y, g.points); }).map((o) => o.id);
+      setGroupe(ids);
+      setOutil("selection");
+      if (!ids.length) annoncer("Rien dans le lasso.");
     } else if (g.type === "fleche") {
       setFlecheEnCours(null);
       const vers = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest<HTMLElement>("[data-objet]")?.dataset.objet;
@@ -394,6 +469,25 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
     if ((o.type === "texte" || o.type === "postit") && o.texte !== t) faire(majObjet(pRef.current, id, (x) => ({ ...x, texte: t }) as ObjetPlanche, maintenant()));
   }, [faire]);
 
+  const cocher = useCallback((id: Id, ligne: number) => {
+    faire(majObjet(pRef.current, id, (o) => {
+      if (o.type !== "texte" && o.type !== "postit") return o;
+      const ls = o.texte.split("\n");
+      const l = ls[ligne] ?? "";
+      ls[ligne] = l.replace(COCHE, (m) => (m.startsWith("[ ]") ? "[x] " : "[ ] "));
+      return { ...o, texte: ls.join("\n") } as ObjetPlanche;
+    }, maintenant()));
+  }, [faire]);
+  /** Transforme le texte choisi en liste à cocher (ou l'inverse). */
+  const basculerListe = (id: Id) => {
+    faire(majObjet(pRef.current, id, (o) => {
+      if (o.type !== "texte" && o.type !== "postit") return o;
+      const ls = (o.texte || "").split("\n");
+      const deja = ls.every((l) => !l.trim() || COCHE.test(l));
+      return { ...o, texte: ls.map((l) => (!l.trim() ? l : deja ? l.replace(COCHE, "") : `[ ] ${l}`)).join("\n") || "[ ] " } as ObjetPlanche;
+    }, maintenant()));
+  };
+
   const exporter = async (format: "png" | "md") => {
     setMenu(null);
     const nom = (note ? titreDeNote(note) : "planche").replace(/[\\/:*?"<>|]/g, "-").slice(0, 80) || "planche";
@@ -411,7 +505,7 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
   const outils: { id: Outil; nom: string; ico: typeof Pen; touche?: string }[] = lecture
     ? [{ id: "selection", nom: "Se déplacer", ico: MousePointer2 }, { id: "stylo", nom: "Stylo", ico: Pen }, { id: "gomme", nom: "Gomme", ico: Eraser }]
     : [
-        { id: "selection", nom: "Sélection", ico: MousePointer2 }, { id: "texte", nom: "Texte", ico: Type }, { id: "postit", nom: "Post-it", ico: StickyNote },
+        { id: "selection", nom: "Sélection", ico: MousePointer2 }, { id: "lasso", nom: "Lasso : entoure plusieurs éléments", ico: Lasso }, { id: "texte", nom: "Texte", ico: Type }, { id: "postit", nom: "Post-it", ico: StickyNote },
         { id: "stylo", nom: "Stylo", ico: Pen }, { id: "gomme", nom: "Gomme", ico: Eraser }, { id: "fleche", nom: "Flèche (d'un élément à un autre)", ico: ArrowUpRight },
       ];
 
@@ -469,14 +563,15 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
         onDrop={(e) => { const f = Array.from(e.dataTransfer.files).find((x) => x.type.startsWith("image/")); if (f && !lecture) { e.preventDefault(); void importerImage(f, versMonde(e.clientX, e.clientY)); } }}>
         <div className="monde" style={{ transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.z})` }}>
           {p.objets.map((o) => (
-            <VueObjet key={o.id} o={o} choisi={choisi === o.id} edition={edition === o.id} titre={titre} lecture={lecture}
-              editer={setEdition} finEdition={finEdition} />
+            <VueObjet key={o.id} o={o} choisi={choisi === o.id || groupe.includes(o.id)} edition={edition === o.id} titre={titre} lecture={lecture}
+              editer={setEdition} finEdition={finEdition} cocher={cocher} />
           ))}
           <svg className="calque-planche" aria-hidden="true">
             <defs><marker id="pointe-planche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" /></marker></defs>
             {segments.map(({ f, s }) => <line key={f.id} x1={s!.x1} y1={s!.y1} x2={s!.x2} y2={s!.y2} markerEnd="url(#pointe-planche)" />)}
             {boiteOrigine && flecheEnCours && <line className="provisoire" x1={boiteOrigine.x + boiteOrigine.l / 2} y1={boiteOrigine.y + boiteOrigine.h / 2} x2={flecheEnCours.x} y2={flecheEnCours.y} markerEnd="url(#pointe-planche)" />}
-            {traces.map((o) => <path key={o.id} className={`trace${choisi === o.id ? " choisie" : ""}`} data-objet={o.id} d={cheminTrace(o)} style={{ fill: varCouleur(o.trait.couleur) }} />)}
+            {lasso && <polyline className="lasso-planche" points={lasso.map((q) => `${q.x},${q.y}`).join(" ")} />}
+            {traces.map((o) => <path key={o.id} className={`trace${choisi === o.id || groupe.includes(o.id) ? " choisie" : ""}`} data-objet={o.id} d={cheminTrace(o)} style={{ fill: varCouleur(o.trait.couleur) }} />)}
             {enCours && <path className="trace" d={cheminTrace({ id: "_", type: "trace", x: 0, y: 0, trait: { id: "_", outil: "stylo", couleur: encre, e: EPAISSEUR, points: enCours } })} style={{ fill: varCouleur(encre) }} />}
           </svg>
         </div>
@@ -508,7 +603,15 @@ export function Planche({ noteId, fermer, aller }: { noteId: Id; fermer: () => v
             </span>
           )}
           {(objetChoisi.type === "texte" || objetChoisi.type === "postit") && <button className="btn discret" onClick={() => setEdition(objetChoisi.id)}>Écrire</button>}
+          {(objetChoisi.type === "texte" || objetChoisi.type === "postit") && <button className="btn discret" onClick={() => basculerListe(objetChoisi.id)} data-tip="Chaque ligne devient une case à cocher"><ListChecks className="ico" />Liste</button>}
           <button className="btn discret" onClick={supprimerChoisi}>Supprimer</button>
+        </div>
+      )}
+      {groupe.length > 0 && !lecture && !edition && (
+        <div className="choix-planche" role="toolbar" aria-label="Éléments pris au lasso">
+          <span className="t2" style={{ fontSize: "var(--fs-13)", padding: "0 8px" }}>{groupe.length} élément{groupe.length > 1 ? "s" : ""} · glisse l'un d'eux pour tout déplacer</span>
+          <button className="btn discret" onClick={() => { faire(retirerObjets(pRef.current, groupe, maintenant())); setGroupe([]); }}>Supprimer</button>
+          <button className="btn discret" onClick={() => setGroupe([])}>Fini</button>
         </div>
       )}
       {redresse.vue}

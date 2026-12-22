@@ -182,6 +182,36 @@ export function vuesParDefaut(espaces: readonly Espace[]): Vue[] {
   ];
 }
 
+/**
+ * Une vue qui nomme une activité montre aussi ses sous-activités (J48) :
+ * « Sport » affiche Basket, Étirements… même si la vue a été créée avant elles.
+ */
+export function vueEtendue(vue: Vue | null, espaces: readonly Pick<Espace, "id" | "parentId">[]): Vue | null {
+  if (!vue) return null;
+  const ids = new Set(vue.espaceIds);
+  for (const e of espaces) if (e.parentId && ids.has(e.parentId)) ids.add(e.id);
+  return ids.size === vue.espaceIds.length ? vue : { ...vue, espaceIds: [...ids] };
+}
+
+/** Vue d'un seul espace (et de ses sous-activités), pour filtrer le Planning sans créer de vue. */
+export function vueDEspace(e: Pick<Espace, "id" | "nom">, espaces: readonly Pick<Espace, "id" | "parentId">[]): Vue {
+  return vueEtendue({ id: `espace:${e.id}`, nom: e.nom, espaceIds: [e.id] }, espaces)!;
+}
+
+const MOTS_PRESENCE = /\b(travail|boulot|job|stage|alternance|entreprise|service|cours|école|ecole|lycée|lycee|fac|université|universite|amphi|td|tp)\b/i;
+
+/**
+ * Un créneau « de présence » se vit, il ne se démarre pas (J48) : un cours de l'emploi du temps,
+ * le travail, le stage. De 11 h à 15 h 30, l'élève EST au travail : pas de bouton « Commencer ».
+ * Le sport, l'écriture, une révision restent « à démarrer » (Focus, motivation).
+ */
+export function estPresence(c: Pick<Creneau, "type" | "titre">, e?: Pick<Espace, "type" | "nom" | "presence">): boolean {
+  if (e?.presence !== undefined) return e.presence;
+  if (c.type === "cours" || c.type === "entreprise") return true;
+  if (c.type === "revision" || c.type === "travail") return false;
+  return MOTS_PRESENCE.test(e?.nom ?? c.titre);
+}
+
 /** Créneaux visibles dans une vue ; `null` = « Tout ». */
 export function filtrerParVue<T extends Pick<Creneau, "espaceId">>(creneaux: readonly T[], vue: Vue | null): T[] {
   if (!vue) return [...creneaux];

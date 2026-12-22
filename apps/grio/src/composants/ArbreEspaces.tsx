@@ -13,6 +13,8 @@ import type { Aller, Route } from "../navigation";
 import { Pastille } from "./communs";
 import { IconeEspace } from "./icones";
 import { CreationEnLigne } from "./CreationEnLigne";
+import { ouvrirMenu } from "./MenuContexte";
+import { useActionsTache } from "./TacheLigne";
 
 const CLE = "grio.arbre";
 const lireOuverts = (): string[] => { try { const v = JSON.parse(localStorage.getItem(CLE) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string").slice(0, 200) : []; } catch { return []; } };
@@ -21,6 +23,7 @@ const MAX = 5;
 export function ArbreEspaces({ espaces, route, aller }: { espaces: Espace[]; route: Route; aller: Aller }) {
   const { etat } = useEtat();
   const ouvrirTache = useOuvrirTache();
+  const actionsTache = useActionsTache();
   const [ouverts, setOuverts] = useState<string[]>(lireOuverts);
   const [creerSous, setCreerSous] = useState<string | null>(null);
   useEffect(() => { localStorage.setItem(CLE, JSON.stringify(ouverts)); }, [ouverts]);
@@ -59,7 +62,7 @@ export function ArbreEspaces({ espaces, route, aller }: { espaces: Espace[]; rou
               ? <CreationEnLigne genre="activite" parentId={e.id} {...(e.couleur ? { couleurParent: e.couleur } : {})} className="sous" fermer={() => setCreerSous(null)} />
               : <button className="feuille ajout-feuille" onClick={() => setCreerSous(e.id)}><Plus className="ico" />Sous-activité</button>)}
             {taches.slice(0, MAX).map((t) => (
-              <button key={t.id} className="feuille" onClick={() => ouvrirTache(t.id)} title={t.titre}><Circle className="ico" /><span className="nom-lien">{t.titre}</span></button>
+              <button key={t.id} className="feuille" onClick={() => ouvrirTache(t.id)} title={t.titre} onContextMenu={(ev) => ouvrirMenu(ev, actionsTache(t, aller))}><Circle className="ico" /><span className="nom-lien">{t.titre}</span></button>
             ))}
             {notes.slice(0, MAX).map((n) => (
               <button key={n.id} className="feuille" onClick={() => aller({ nom: "note", id: n.id })} aria-current={courantNote === n.id ? "page" : undefined} title={titreDeNote(n)}>

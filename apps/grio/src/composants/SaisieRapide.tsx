@@ -2,7 +2,6 @@
  * Ajouter : une seule ligne pour une tâche ou un créneau.
  * Grio montre ce qu'il a compris (puces modifiables) ; Entrée valide.
  */
-import { viserSiAlors } from "./SiAlors";
 import { useOuvrirTache } from "../etat/fiche";
 import { useMemo, useRef, useState } from "react";
 import { analyserSaisie, repeterCreneaux, type SaisieAnalysee } from "@grio/core";
@@ -47,7 +46,7 @@ export function SaisieRapide({ fermer, nouvelleNote, initial }: { fermer: () => 
         ...(r.echeance ? { echeance: isoLocal(r.echeance.date, r.echeance.heure) } : {}),
         ...(r.dureeMinutes ? { dureeEstimee: r.dureeMinutes } : {}),
       } });
-      annoncer("Tâche ajoutée, à placer dans le Planning.", { libelle: "Ajouter un si… alors", faire: () => { viserSiAlors.id = idTache; ouvrirTache(idTache); } });
+      annoncer("Tâche ajoutée : Grio lui trouvera du temps dans le Planning.", { libelle: "Ouvrir", faire: () => ouvrirTache(idTache) });
     } else {
       const date = r.date ?? dateLocale();
       const c = {
@@ -70,7 +69,7 @@ export function SaisieRapide({ fermer, nouvelleNote, initial }: { fermer: () => 
 
   return (
     <div className="voile" onClick={(e) => { if (e.target === e.currentTarget) fermer(); }}>
-      <form className="dialogue saisie" role="dialog" aria-label="Ajouter" onSubmit={(e) => { e.preventDefault(); valider(); }}
+      <form className="dialogue saisie" role="dialog" aria-label="Ajouter une tâche ou un créneau" onSubmit={(e) => { e.preventDefault(); valider(); }}
         onKeyDown={(e) => { if (e.key === "Escape") fermer(); }}>
         <div className="ligne-avec-micro">
           <input ref={champ} className="ligne-saisie" autoFocus value={texte} onChange={(e) => { setTexte(e.target.value); setCorr({}); setEspaceChoisi(undefined); }}
@@ -82,8 +81,8 @@ export function SaisieRapide({ fermer, nouvelleNote, initial }: { fermer: () => 
         {texte.trim() ? (
           <div className="compris" aria-label="Ce que Grio a compris">
             <div className="choix" role="group" aria-label="Genre">
-              <button type="button" aria-pressed={r.genre === "tache"} onClick={() => setCorr({ ...corr, genre: "tache" })}>Tâche</button>
-              <button type="button" aria-pressed={r.genre === "creneau"} onClick={() => setCorr({ ...corr, genre: "creneau", date: r.date ?? r.echeance?.date ?? dateLocale(), debut: r.debut ?? r.echeance?.heure ?? "18:00", fin: r.fin ?? "19:00" })}>Créneau</button>
+              <button type="button" aria-pressed={r.genre === "tache"} onClick={() => setCorr({ ...corr, genre: "tache" })} data-tip="Quelque chose à faire ou à rendre : Grio lui trouve du temps">Tâche</button>
+              <button type="button" aria-pressed={r.genre === "creneau"} onClick={() => setCorr({ ...corr, genre: "creneau", date: r.date ?? r.echeance?.date ?? dateLocale(), debut: r.debut ?? r.echeance?.heure ?? "18:00", fin: r.fin ?? "19:00" })} data-tip="Un moment fixe de ton agenda (cours, sport, travail)">Créneau</button>
             </div>
             <label className="puce-champ"><Pastille espace={espace} />
               <select value={r.espaceId ?? ""} onChange={(e) => setEspaceChoisi(e.target.value)} aria-label="Espace">
@@ -91,15 +90,23 @@ export function SaisieRapide({ fermer, nouvelleNote, initial }: { fermer: () => 
                 {actifs.map((e) => <option key={e.id} value={e.id}>{e.nom}</option>)}
               </select>
             </label>
+            {/* Tout ce que Grio a compris se corrige sur place (J48). */}
             {r.genre === "tache" ? (
               <>
-                <span className="puce-info">{r.echeance ? `Pour ${jourAbrege(r.echeance.date)} ${jourCourt(r.echeance.date)}${r.echeance.heure !== "23:59" ? `, ${r.echeance.heure}` : ""}` : "Sans échéance"}</span>
-                <span className="puce-info">{r.dureeMinutes ? `≈ ${r.dureeMinutes >= 60 ? `${Math.floor(r.dureeMinutes / 60)} h${r.dureeMinutes % 60 ? ` ${r.dureeMinutes % 60}` : ""}` : `${r.dureeMinutes} min`}` : "Durée : 1 h par défaut"}</span>
+                <label className="puce-champ" data-tip="Pour quand ? (vide : sans échéance)">Pour
+                  <input type="date" value={r.echeance?.date ?? ""} aria-label="Échéance"
+                    onChange={(e) => setCorr({ ...corr, ...(e.target.value ? { echeance: { date: e.target.value, heure: r.echeance?.heure ?? "23:59" } } : { echeance: undefined }) } as Partial<SaisieAnalysee>)} /></label>
+                <label className="puce-champ" data-tip="Temps de travail estimé">≈
+                  <select value={r.dureeMinutes ?? 60} aria-label="Durée estimée" onChange={(e) => setCorr({ ...corr, dureeMinutes: Number(e.target.value) })}>
+                    {[15, 30, 45, 60, 90, 120, 180, 240, 360].map((m) => <option key={m} value={m}>{m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ""}` : `${m} min`}</option>)}
+                  </select></label>
               </>
             ) : (
               <>
-                <span className="puce-info">{jourAbrege(r.date ?? dateLocale())} {jourCourt(r.date ?? dateLocale())}, {r.debut} – {r.fin}</span>
-                {r.hebdomadaire && <span className="puce-info">Chaque semaine</span>}
+                <input className="puce-champ" type="date" aria-label="Jour" value={r.date ?? dateLocale()} onChange={(e) => setCorr({ ...corr, date: e.target.value })} />
+                <input className="puce-champ" type="time" step={900} aria-label="Début" value={r.debut ?? "18:00"} onChange={(e) => setCorr({ ...corr, debut: e.target.value })} />
+                <input className="puce-champ" type="time" step={900} aria-label="Fin" value={r.fin ?? "19:00"} onChange={(e) => setCorr({ ...corr, fin: e.target.value })} />
+                <label className="puce-champ"><input type="checkbox" checked={!!r.hebdomadaire} onChange={(e) => setCorr({ ...corr, hebdomadaire: e.target.checked })} />Chaque semaine</label>
               </>
             )}
             <span className="t3 titre-compris">« {r.titre} »</span>
