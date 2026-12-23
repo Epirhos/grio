@@ -61,9 +61,9 @@ export function useChoixFichiers(recu: (lus: Awaited<ReturnType<typeof lireFichi
 }
 
 /** Bouton « Importer » de la liste des notes : une note par fichier, rangée dans le cours filtré s'il y en a un. */
-export function BoutonImporterNotes({ espaceId, ouvrir }: { espaceId?: string | undefined; ouvrir: (id: string) => void }) {
+export function useCreerNotesImportees(ouvrir: (id: string) => void, espaceId?: string) {
   const { envoyer } = useEtat();
-  const { ouvrir: choisir, element, lecture } = useChoixFichiers((lus) => {
+  return (lus: Awaited<ReturnType<typeof lireFichiers>>) => {
     const maintenant = new Date().toISOString();
     const crees: string[] = [];
     for (const l of lus) {
@@ -77,10 +77,15 @@ export function BoutonImporterNotes({ espaceId, ouvrir }: { espaceId?: string | 
     }
     if (crees.length === 1) ouvrir(crees[0]!);
     if (crees.length > 1) annoncer(`${crees.length} notes importées${espaceId ? "" : " dans « À ranger »"}.`);
-  });
+  };
+}
+
+export function BoutonImporterNotes({ espaceId, ouvrir }: { espaceId?: string | undefined; ouvrir: (id: string) => void }) {
+  const creer = useCreerNotesImportees(ouvrir, espaceId);
+  const { ouvrir: choisir, element, lecture } = useChoixFichiers(creer);
   return (
     <>
-      <button className="btn" onClick={choisir} disabled={lecture} data-tip="Markdown, texte, Word (.docx) ou PDF : le texte devient une note modifiable">
+      <button className="btn" onClick={choisir} disabled={lecture} data-tip="Markdown, texte, Word (.docx), PDF ou CSV : le contenu devient une note modifiable (un CSV devient un tableau)">
         <FileUp className="ico" />{lecture ? "Lecture…" : "Importer"}
       </button>
       {element}

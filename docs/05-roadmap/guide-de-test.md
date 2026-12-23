@@ -30,5 +30,13 @@ Ce qu'aucun test automatique ne peut vérifier, à faire à la main. Une case pa
 - [ ] Archive avec mot de passe, case « lien d'emploi du temps » cochée, import sur le téléphone : le Planning se met à jour tout seul sur le téléphone.
 - [ ] Même identité (trame, encre, police) ; thème propre à chaque appareil.
 
+## 6. Pistes de J51 (ADR 0048)
+- [ ] Planning › « Mois » : le mois entier, aujourd'hui marqué ; toucher un jour ouvre sa semaine.
+- [ ] Glisser un PDF, un Word, un CSV ou une image sur une note ouverte : ils s'y ajoutent. Ailleurs : une note par fichier.
+- [ ] Carte d'un PDF › « Annoter » : écrire et surligner au stylet sur les pages ; « Terminer » ; la carte dit « annoté sur N pages ».
+- [ ] Dessin manuscrit › « En texte » : le texte reconnu apparaît sous le dessin (écrire lisiblement, en lettres détachées).
+- [ ] Barre latérale : glisser une activité sur une autre la range dessous ; la page de l'activité regroupe les objectifs.
+- [ ] Dessin : une flèche tracée d'un geste, maintenue 400 ms à la fin, devient une flèche nette.
+
 ## Remonter un problème
 Ce qui a été fait, ce qui était attendu, ce qui s'est passé, l'appareil. Jamais de capture contenant le lien d'emploi du temps.

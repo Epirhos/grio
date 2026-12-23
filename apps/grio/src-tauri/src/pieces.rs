@@ -205,9 +205,42 @@ pub async fn reconnaitre_texte<R: Runtime>(app: AppHandle<R>, id: String) -> Res
     }
 }
 
+/// Image PNG à reconnaître sans la garder (J51 : écriture manuscrite rendue en noir sur blanc).
+/// Fichier temporaire supprimé aussitôt ; 12 Mo au plus ; signature PNG vérifiée.
+pub fn verifier_png(o: &[u8]) -> Result<(), String> {
+    if o.len() > 12 * 1024 * 1024 { return Err("image trop lourde".into()); }
+    if !o.starts_with(b"\x89PNG\r\n\x1a\n") { return Err("image PNG attendue".into()); }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn reconnaitre_image(request: tauri::ipc::Request<'_>) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(octets) = request.body() else { return Err("corps attendu : octets".into()) };
+    verifier_png(octets)?;
+    let n = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let chemin = std::env::temp_dir().join(format!("grio-ocr-{}-{n}.png", std::process::id()));
+    fs::write(&chemin, octets).map_err(|e| e.to_string())?;
+    let tache = tauri::async_runtime::spawn_blocking(move || {
+        let r = ocr(&chemin);
+        let _ = fs::remove_file(&chemin);
+        r
+    });
+    match tokio::time::timeout(Duration::from_secs(15), tache).await {
+        Ok(Ok(r)) => r,
+        Ok(Err(_)) => Err("la reconnaissance a échoué".into()),
+        Err(_) => Err("la reconnaissance a pris trop de temps".into()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn png_seulement() {
+        assert!(verifier_png(b"\x89PNG\r\n\x1a\n....").is_ok());
+        assert!(verifier_png(b"\xFF\xD8\xFF").is_err());
+    }
 
     fn jpeg(l: u16, h: u16) -> Vec<u8> {
         let mut o = vec![0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x04, 0x00, 0x00, 0xFF, 0xC0, 0x00, 0x11, 0x08];

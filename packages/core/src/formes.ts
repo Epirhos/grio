@@ -1,13 +1,13 @@
 /**
  * Formes parfaites (J46, ADR 0043) : on garde le trait appuyé 400 ms à la fin, Grio le redresse.
- * Trait droit, ligne brisée, cercle, ellipse, triangle, rectangle. Le résultat reste un trait ordinaire
+ * Trait droit, ligne brisée, flèche (J51), cercle, ellipse, triangle, rectangle. Le résultat reste un trait ordinaire
  * (mêmes points, même format) : rien de nouveau à stocker, à synchroniser ou à valider.
  */
 import type { PointEncre } from "./encre.js";
 
-export type Forme = "trait" | "ligne" | "cercle" | "ellipse" | "triangle" | "rectangle" | "polygone";
+export type Forme = "trait" | "ligne" | "fleche" | "cercle" | "ellipse" | "triangle" | "rectangle" | "polygone";
 export const NOMS_FORME: Record<Forme, string> = {
-  trait: "Trait droit", ligne: "Ligne brisée", cercle: "Cercle", ellipse: "Ellipse", triangle: "Triangle", rectangle: "Rectangle", polygone: "Polygone",
+  trait: "Trait droit", ligne: "Ligne brisée", fleche: "Flèche", cercle: "Cercle", ellipse: "Ellipse", triangle: "Triangle", rectangle: "Rectangle", polygone: "Polygone",
 };
 /** Durée d'immobilité qui déclenche le redressement, et tolérance de mouvement (px écran). */
 export const MAINTIEN_FORME_MS = 400;
@@ -39,6 +39,32 @@ function densifier(coins: P[], pas: number): PointEncre[] {
   out.push({ x: z.x, y: z.y, p: 0.5 });
   return out;
 }
+/**
+ * Flèche d'un seul geste : la hampe, puis les deux barbes de la pointe (aller-retour depuis la pointe,
+ * ou d'une barbe à l'autre). Les barbes sont redressées : même longueur, ±30° de part et d'autre de la hampe.
+ */
+function fleche(s: P[], pas: number): PointEncre[] | null {
+  if (s.length < 4 || s.length > 6) return null;
+  const a = s[0]!, b = s[1]!, hampe = dist(a, b);
+  if (hampe < 20) return null;
+  const ux = (a.x - b.x) / hampe, uy = (a.y - b.y) / hampe; // de la pointe vers l'arrière
+  const reste = s.slice(2);
+  const barbes: { p: P; cote: number }[] = [];
+  for (const p of reste) {
+    const d = dist(p, b);
+    if (d < 0.12 * hampe) continue; // retour sur la pointe
+    if (d > 0.6 * hampe) return null;
+    const cos = ((p.x - b.x) * ux + (p.y - b.y) * uy) / d;
+    const angle = (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI;
+    if (angle < 10 || angle > 75) return null;
+    barbes.push({ p, cote: Math.sign(ux * (p.y - b.y) - uy * (p.x - b.x)) });
+  }
+  if (barbes.length !== 2 || barbes[0]!.cote === barbes[1]!.cote) return null;
+  const l = (dist(barbes[0]!.p, b) + dist(barbes[1]!.p, b)) / 2;
+  const t = Math.PI / 6;
+  const barbe = (sg: number) => ({ x: b.x + l * (ux * Math.cos(t) - sg * uy * Math.sin(t)), y: b.y + l * (uy * Math.cos(t) + sg * ux * Math.sin(t)) });
+  return densifier([a, b, barbe(1), b, barbe(-1)], pas);
+}
 const longueur = (pts: P[]) => pts.reduce((s, p, i) => (i ? s + dist(pts[i - 1]!, p) : 0), 0);
 
 /** Reconnaît la forme voulue ; null si le geste ne ressemble à rien de net (on garde alors le trait tel quel). */
@@ -58,6 +84,8 @@ export function reconnaitreForme(points: readonly PointEncre[]): { forme: Forme;
     const ecart = Math.max(...pts.map((p) => distSeg(p, a, b)));
     if (ecart < 0.08 * dist(a, b)) return { forme: "trait", points: densifier([a, b], pas) };
     const s = sommets(pts, 0.06 * diag);
+    const f = fleche(s, pas);
+    if (f) return { forme: "fleche", points: f };
     if (s.length <= 5 && s.every((p) => pts.some((q) => dist(p, q) < 1e-9))) {
       const erreur = pts.reduce((m, p) => Math.max(m, Math.min(...s.slice(1).map((q, i) => distSeg(p, s[i]!, q)))), 0);
       if (erreur < 0.07 * diag) return { forme: "ligne", points: densifier(s, pas) };

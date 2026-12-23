@@ -42,6 +42,29 @@ export function VueEspace({ id, aller, nouvelleNote }: { id: string; aller: Alle
 
       {activite && e.publications && <SectionPublications e={e} aller={aller} />}
 
+      {(() => {
+        // Objectifs regroupés (J51) : l'activité et ses sous-activités, d'un seul coup d'œil.
+        if (!sous.length) return null;
+        const lignes = [e, ...sous].map((x) => ({ x, av: avancementHebdo(x, etat.creneaux, etat.ecritures ?? [], etat.publications ?? []) }))
+          .filter((l): l is { x: typeof e; av: NonNullable<typeof l.av> } => !!l.av && l.av.total > 0);
+        if (!lignes.length) return null;
+        const atteints = lignes.filter((l) => l.av.fait >= l.av.total).length;
+        return (
+          <section className="bloc objectifs-groupe">
+            <span className="etiquette">Objectifs de la semaine · {atteints} sur {lignes.length} atteint{atteints > 1 ? "s" : ""}</span>
+            <div className="lignes">
+              {lignes.map(({ x, av }) => (
+                <button key={x.id} className="ligne ligne-objectif" style={varCouleur(x.couleur)} onClick={() => x.id !== id && aller({ nom: "espace", id: x.id })} disabled={x.id === id}>
+                  <Pastille espace={x} /><span className="nom">{x.id === id ? `${x.nom} (ensemble)` : x.nom}</span>
+                  <span className="jauge-sous" aria-hidden="true"><i style={{ width: `${Math.min(100, (av.fait / av.total) * 100)}%` }} /></span>
+                  <span className="fin">{av.libelle}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
+
       {sous.length > 0 && (
         <section className="bloc">
           <span className="etiquette">Sous-activités · {sous.length}</span>

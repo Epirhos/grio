@@ -119,11 +119,13 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `durees/durees.tsx` — Durées personnelles (P4, J30, ADR 0027).
 - `echauffement/Echauffement.tsx` — Échauffement avant un cours (P5, J28, ADR 0025) : 3 questions du cours, non notées, 15 min avant à 5 min après le début du créneau.
 - `ecriture/ecriture.tsx` — Mots écrits pendant un focus (A4, J38, ADR 0035).
+- `editeur/AnnoterPdf.tsx` — Annoter un PDF au stylet (J51, ADR 0048).
 - `editeur/Document.tsx` — Document joint dans une note (J50, ADR 0047) : un bloc « grio-document » (JSON d'une ligne) rendu en carte.
 - `editeur/Graphique.tsx` — Bloc graphique d'une note (J46, ADR 0043) : barres, courbe, camembert, nuage de points.
 - `editeur/Outils.tsx` — Outils de l'éditeur (J46, ADR 0043) : boutons-icônes groupés avec infobulle, et barre flottante du tableau posée juste au-dessus du tableau en cour…
 - `editeur/tableur.ts` — Formules dans les tableaux des notes (J46, ADR 0043).
 - `encre/VueBlocEncre.tsx` — Vue d'un bloc d'encre (J13).
+- `encre/convertir.ts` — « Convertir en texte » (J51) : l'écriture manuscrite d'un dessin devient du texte tapé.
 - `encre/couleurs.ts` — Couleurs d'encre : liste fermée de tokens (jamais de valeur libre dans le style).
 - `encre/extension.ts` — Bloc d'encre (J13, ADR 0011) : un bloc de code clôturé « grio-encre » rendu par une vue dédiée.
 - `encre/redressement.tsx` — Geste « garder appuyé pour redresser » (J46, ADR 0043), commun à la planche et aux blocs d'écriture.
@@ -144,6 +146,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `formules/TexteFormules.tsx` — Texte court (question, réponse de carte) avec ses formules rendues (J18).
 - `formules/extension.ts` — Formules et tableaux dans l'éditeur (J18, ADR 0015).
 - `guide/Guide.tsx` — Guide (J44, ADR 0041) : catalogue des fonctionnalités, aide contextuelle « ? », raccourcis et gestes.
+- `import/Depot.tsx` — Glisser-déposer des fichiers sur la fenêtre (J51).
 - `import/importer.tsx` — Importer des fichiers (J49, ADR 0046) : Markdown, texte, Word, PDF → notes.
 - `main.tsx` — (sans en-tête)
 - `navigation.ts` — (sans en-tête)
@@ -175,6 +178,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `vues/Classeur.tsx` — (sans en-tête)
 - `vues/Espace.tsx` — (sans en-tête)
 - `vues/Lexique.tsx` — Lexique (J12, N5) : tous les termes définis (« Terme := définition »), par cours.
+- `vues/Mois.tsx` — (sans en-tête)
 - `vues/Note.tsx` — (sans en-tête)
 - `vues/Notes.tsx` — Toutes les notes (J7, N6 + N7) : un intercalaire du Classeur.
 - `vues/Planning.tsx` — (sans en-tête)

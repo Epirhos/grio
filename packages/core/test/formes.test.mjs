@@ -45,3 +45,21 @@ test("maintien : 400 ms immobile, un petit tremblement ne relance pas", () => {
   assert.equal(m.pret(800), false);
   assert.equal(m.pret(850), true);
 });
+
+test("flèche d'un seul geste : hampe puis deux barbes, redressées", () => {
+  const seg = (a, b, n = 12) => Array.from({ length: n }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n, p: 0.5 }));
+  const A = { x: 0, y: 0 }, B = { x: 200, y: 4 }, C1 = { x: 165, y: -28 }, C2 = { x: 168, y: 30 };
+  // Aller-retour depuis la pointe.
+  const geste = [...seg(A, B, 30), ...seg(B, C1), ...seg(C1, B), ...seg(B, C2), { ...C2, p: 0.5 }];
+  const r = reconnaitreForme(geste);
+  assert.equal(r?.forme, "fleche");
+  // D'une barbe à l'autre (pointe en triangle ouvert).
+  const r2 = reconnaitreForme([...seg(A, B, 30), ...seg(B, C1), ...seg(C1, C2), { ...C2, p: 0.5 }]);
+  assert.equal(r2?.forme, "fleche", "pointe dessinée d'une barbe à l'autre");
+  // À main levée, avec tremblement.
+  const r3 = reconnaitreForme([...segment([0, 0], [200, 4], 40), ...segment([200, 4], [165, -28], 10), ...segment([165, -28], [200, 4], 10), ...segment([200, 4], [168, 30], 10), pt(168, 30)]);
+  assert.equal(r3?.forme, "fleche");
+  // Une ligne brisée en Z n'est pas une flèche.
+  const z = reconnaitreForme([...seg({ x: 0, y: 0 }, { x: 200, y: 0 }), ...seg({ x: 200, y: 0 }, { x: 0, y: 150 }), ...seg({ x: 0, y: 150 }, { x: 200, y: 150 }), { x: 200, y: 150, p: 0.5 }]);
+  assert.notEqual(z?.forme, "fleche");
+});

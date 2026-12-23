@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
-import { useChoixFichiers } from "../import/importer";
+import { lireFichiers, useChoixFichiers } from "../import/importer";
+import { depotNote } from "../import/Depot";
 import { blocDocument } from "../editeur/Document";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
@@ -316,7 +317,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
   };
 
   // Import dans la note ouverte (J49) : le texte du fichier s'insère au curseur.
-  const importFichier = useChoixFichiers((lus) => {
+  const recevoirLus = (lus: Awaited<ReturnType<typeof lireFichiers>>) => {
     for (const l of lus) {
       if (l.erreur) { annoncer(`${l.nom} : ${l.erreur}`); continue; }
       // PDF, Word : le document est joint (carte, à ouvrir à côté) ; son texte s'ajoute à la demande.
@@ -325,7 +326,20 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
       window.dispatchEvent(new CustomEvent("grio:inserer-markdown", { detail: `## ${l.r.titre}\n\n${l.r.texte}` }));
       annoncer(`« ${l.nom} » importé dans la note.`);
     }
-  }, false);
+  };
+  const importFichier = useChoixFichiers(recevoirLus, false);
+  // Glisser-déposer (J51) : tant que la note est ouverte, les fichiers lâchés sur la fenêtre viennent ici.
+  const recevoirRef = useRef(recevoirLus);
+  recevoirRef.current = recevoirLus;
+  useEffect(() => {
+    const recevoir = async (fs: File[]) => {
+      for (const f of fs.filter((x) => x.type.startsWith("image/"))) await photoRef.current(f);
+      const autres = fs.filter((x) => !x.type.startsWith("image/"));
+      if (autres.length) recevoirRef.current(await lireFichiers(autres));
+    };
+    depotNote.recevoir = recevoir;
+    return () => { if (depotNote.recevoir === recevoir) depotNote.recevoir = null; };
+  }, []);
   // État des boutons (gras, souligné…) : recalculé à chaque changement de sélection.
   const marques = useEditorState({
     editor: editeur,
@@ -363,7 +377,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
             const { from, to } = editeur.state.selection;
             setFormule({ latex: editeur.state.doc.textBetween(from, to, " "), bloc: false, pos: null });
           }}><Sigma className="ico" /></Outil>
-          <Outil tip={importFichier.lecture ? "Lecture du fichier…" : "Joindre un PDF ou un Word (à lire à côté), ou importer un Markdown ou un texte"} faire={importFichier.ouvrir} desactive={importFichier.lecture}><FileUp className="ico" /></Outil>
+          <Outil tip={importFichier.lecture ? "Lecture du fichier…" : "Joindre un PDF ou un Word (à lire à côté), ou importer un Markdown, un texte ou un CSV (en tableau)"} faire={importFichier.ouvrir} desactive={importFichier.lecture}><FileUp className="ico" /></Outil>
           {importFichier.element}
           {sourcesDisponible() && <Outil tip="Sources : lire un site à côté et citer un passage" faire={() => ouvrirSources()}><Globe className="ico" /></Outil>}
           <input ref={champPhoto} type="file" accept="image/*" capture="environment" hidden aria-hidden="true"

@@ -2,6 +2,7 @@
  * Barre latérale en arbre (J47, ADR 0044).
  * - Un cours se déroule : ses tâches à faire (par échéance), puis ses notes récentes ; 5 de chaque, « Tout voir ».
  * - Une activité se déroule : ses sous-activités (Sport › Basket, Étirements…), puis ses tâches.
+ * - Glisser une activité sur une autre la range dessous (J51) ; la lâcher sur « Activités » la remet à la racine.
  * L'état déroulé est mémorisé sur l'appareil. Badge neutre (jamais rouge) : tâches à faire.
  */
 import { useEffect, useState } from "react";
@@ -21,7 +22,10 @@ const lireOuverts = (): string[] => { try { const v = JSON.parse(localStorage.ge
 const MAX = 5;
 
 export function ArbreEspaces({ espaces, route, aller }: { espaces: Espace[]; route: Route; aller: Aller }) {
-  const { etat } = useEtat();
+  const { etat, envoyer } = useEtat();
+  /** Activité saisie, et cible survolée (id, ou "racine"). Un seul niveau de sous-activités. */
+  const [saisie, setSaisie] = useState<string | null>(null);
+  const [cible, setCible] = useState<string | null>(null);
   const ouvrirTache = useOuvrirTache();
   const actionsTache = useActionsTache();
   const [ouverts, setOuverts] = useState<string[]>(lireOuverts);
@@ -37,6 +41,26 @@ export function ArbreEspaces({ espaces, route, aller }: { espaces: Espace[]; rou
     .sort((a, b) => (a.echeance ?? "9999").localeCompare(b.echeance ?? "9999"));
   const notesDe = (id: string) => etat.notes.filter((n) => n.espaceId === id && (n.titre.trim() || n.texte.trim())).sort((a, b) => b.modifieLe.localeCompare(a.modifieLe));
 
+  const TYPE_GLISSE = "text/grio-activite";
+  const peutRecevoir = (cibleId: string, glisseId: string | null) => {
+    if (!glisseId || glisseId === cibleId) return false;
+    const g = tous.find((x) => x.id === glisseId), c = tous.find((x) => x.id === cibleId);
+    // Cible : une activité de premier niveau ; glissée : une activité sans sous-activités, pas déjà rangée là.
+    return !!g && !!c && c.type !== "matiere" && !c.parentId && g.parentId !== c.id && !tous.some((x) => x.parentId === g.id);
+  };
+  const ranger = (glisseId: string, parentId: string | null) => {
+    const g = etat.espaces.find((x) => x.id === glisseId);
+    if (!g) return;
+    if (parentId) { envoyer({ type: "maj_espace", id: g.id, modif: { parentId } }); setOuverts((o) => (o.includes(parentId) ? o : [...o, parentId])); }
+    else if (g.parentId) { const { parentId: _p, ...reste } = g; envoyer({ type: "remplacer_espace", espace: reste }); }
+  };
+  const finGlisse = () => { setSaisie(null); setCible(null); };
+  /** Zone « remettre à la racine » : la liste elle-même. */
+  const zoneRacine = {
+    onDragOver: (ev: React.DragEvent) => { if (saisie && tous.find((x) => x.id === saisie)?.parentId) { ev.preventDefault(); setCible("racine"); } },
+    onDrop: (ev: React.DragEvent) => { if (cible === "racine" && saisie) { ev.preventDefault(); ranger(saisie, null); } finGlisse(); },
+  };
+
   const branche = (e: Espace, niveau: number) => {
     const ouvert = ouverts.includes(e.id);
     const sous = tous.filter((x) => x.parentId === e.id);
@@ -48,7 +72,14 @@ export function ArbreEspaces({ espaces, route, aller }: { espaces: Espace[]; rou
         <div className="ligne-branche">
           <button className="ouvrir-branche" aria-expanded={vide ? undefined : ouvert} aria-label={ouvert ? `Replier ${e.nom}` : `Déplier ${e.nom}`}
             onClick={() => basculer(e.id)} disabled={vide} tabIndex={vide ? -1 : 0}><ChevronRight className="ico" /></button>
-          <button className="lien-branche" onClick={() => aller({ nom: "espace", id: e.id })} aria-current={courantEspace === e.id ? "page" : undefined}>
+          <button className={`lien-branche${cible === e.id ? " cible-glisse" : ""}${saisie === e.id ? " en-glisse" : ""}`} onClick={() => aller({ nom: "espace", id: e.id })} aria-current={courantEspace === e.id ? "page" : undefined}
+            draggable={activite && !sous.length}
+            onDragStart={(ev) => { ev.dataTransfer.setData(TYPE_GLISSE, e.id); ev.dataTransfer.effectAllowed = "move"; setSaisie(e.id); }}
+            onDragEnd={finGlisse}
+            onDragOver={(ev) => { if (peutRecevoir(e.id, saisie)) { ev.preventDefault(); ev.stopPropagation(); ev.dataTransfer.dropEffect = "move"; setCible(e.id); } }}
+            onDragLeave={() => setCible((c) => (c === e.id ? null : c))}
+            onDrop={(ev) => { if (peutRecevoir(e.id, saisie) && saisie) { ev.preventDefault(); ev.stopPropagation(); ranger(saisie, e.id); } finGlisse(); }}
+            title={activite && !sous.length ? `${e.nom} · glisse sur une autre activité pour l'y ranger` : undefined}>
             <Pastille espace={e} />
             <span className="nom-lien">{e.nom}</span>
             {taches.length > 0 && <span className="badge-branche" aria-label={`${taches.length} tâche${taches.length > 1 ? "s" : ""} à faire`}>{taches.length}</span>}
@@ -76,5 +107,10 @@ export function ArbreEspaces({ espaces, route, aller }: { espaces: Espace[]; rou
     );
   };
 
-  return <div className="arbre">{racines.map((e) => branche(e, 0))}</div>;
+  return (
+    <div className={`arbre${cible === "racine" ? " cible-racine" : ""}`} {...zoneRacine}>
+      {racines.map((e) => branche(e, 0))}
+      {saisie && tous.find((x) => x.id === saisie)?.parentId && <p className="aide-glisse">Lâche ici pour la remettre au premier niveau</p>}
+    </div>
+  );
 }

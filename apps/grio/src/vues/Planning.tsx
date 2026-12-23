@@ -13,6 +13,7 @@ import { useGlisser, useHistorique, type Depot } from "./editionPlanning";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { ouvrirRevue } from "../revue/Revue";
 import { PanneauSemaineType } from "./SemaineType";
+import { GrilleMois, joursDuMois, moisDeSemaine, moisDecale, nomDuMois } from "./Mois";
 import { demandePlacement } from "../navigation";
 import { couleurCss, estActivite, PREFERENCES_PAR_DEFAUT } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
@@ -55,6 +56,11 @@ const minHeure = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:
 export function Planning({ aller }: { aller: Aller }) {
   const { etat, envoyer } = useEtat();
   const [lundi, setLundi] = useState(lundiCourant());
+  /** Échelle (J51) : la semaine pour agir, le mois pour voir loin. Gardée le temps de la session. */
+  const [echelle, setEchelleBrute] = useState<"semaine" | "mois">(() => sessionStorage.getItem("grio.planning.echelle") === "mois" ? "mois" : "semaine");
+  const setEchelle = (e: "semaine" | "mois") => { sessionStorage.setItem("grio.planning.echelle", e); setEchelleBrute(e); };
+  const [mois, setMois] = useState(() => moisDeSemaine(lundiCourant()));
+  const enMois = echelle === "mois";
   const PX_HEURE = usePxHeure();
   const maintenant = useMinuteCourante();
   /** Créneau en cours de modification (sélection unique, double-clic ou « Modifier »). */
@@ -130,8 +136,14 @@ export function Planning({ aller }: { aller: Aller }) {
       return s;
     });
   const changerSemaine = (n: number) => { setLundi(ajouterJours(lundi, 7 * n)); setSelection(new Set()); };
+  /** Aller à une semaine : le mois suit, pour que les deux échelles restent d'accord. */
+  const allerSemaine = (l: string) => { setLundi(l); setMois(moisDeSemaine(l)); setSelection(new Set()); };
+  const joursMois = useMemo(() => new Set(joursDuMois(mois)), [mois]);
   /** Un mois plus tôt ou plus tard (4 ou 5 semaines selon le calendrier). */
-  const changerMois = (n: number) => { const d = new Date(`${lundi}T12:00:00`); d.setMonth(d.getMonth() + n); setLundi(lundiDe(dateLocale(d))); setSelection(new Set()); };
+  const changerMois = (n: number) => {
+    if (enMois) { const m = moisDecale(mois, n); setMois(m); setLundi(lundiDe(`${m}-01`)); return; }
+    const d = new Date(`${lundi}T12:00:00`); d.setMonth(d.getMonth() + n); allerSemaine(lundiDe(dateLocale(d)));
+  };
 
   const selectionnes = etat.creneaux.filter((c) => selection.has(c.id));
   const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? (mot.endsWith("eau") ? "x" : "s") : ""}`;
@@ -210,8 +222,8 @@ export function Planning({ aller }: { aller: Aller }) {
       else if (!mod && selection.size && e.key === "ArrowRight") decalerSelection(1, 0);
       else if (!mod && selection.size && e.key === "ArrowUp") decalerSelection(0, -15);
       else if (!mod && selection.size && e.key === "ArrowDown") decalerSelection(0, 15);
-      else if (!mod && !selection.size && e.key === "PageUp") changerSemaine(-1);
-      else if (!mod && !selection.size && e.key === "PageDown") changerSemaine(1);
+      else if (!mod && !selection.size && e.key === "PageUp") { if (enMois) changerMois(-1); else changerSemaine(-1); }
+      else if (!mod && !selection.size && e.key === "PageDown") { if (enMois) changerMois(1); else changerSemaine(1); }
       else if (!mod && selection.size === 1 && e.key === "Enter") setEdite(selectionnes[0] ?? null);
       else if (e.key === "Escape" && (collage || selection.size)) { setCollage(false); setSelection(new Set()); }
       else fait = false;
@@ -281,26 +293,32 @@ export function Planning({ aller }: { aller: Aller }) {
     <div className="page large">
       <div className="entete">
         <h1>Planning</h1>
-        <span className="sous-titre">Semaine du {jourCourt(lundi)}{lundi !== lundiCourant() && <> · {ecartSemaines(lundi)}</>}{enVacances ? " · vacances" : ""}
-          {chevauches.size > 0 && <span className="chevauchements"> · {pluriel(chevauches.size, "créneau")} se chevauchent</span>}</span>
+        <span className="sous-titre">{enMois
+          ? <span className="nom-mois">{nomDuMois(mois)}</span>
+          : <>Semaine du {jourCourt(lundi)}{lundi !== lundiCourant() && <> · {ecartSemaines(lundi)}</>}{enVacances ? " · vacances" : ""}
+          {chevauches.size > 0 && <span className="chevauchements"> · {pluriel(chevauches.size, "créneau")} se chevauchent</span>}</>}</span>
         <div className="droite">
+          <div className="segments petit echelle" role="radiogroup" aria-label="Échelle du Planning">
+            <button type="button" role="radio" aria-checked={!enMois} onClick={() => setEchelle("semaine")}>Semaine</button>
+            <button type="button" role="radio" aria-checked={enMois} onClick={() => { setMois(moisDeSemaine(lundi)); setEchelle("mois"); }}>Mois</button>
+          </div>
           <span className="nav-temps" role="group" aria-label="Se déplacer dans le temps">
-            <button className="btn icone discret" onClick={() => changerMois(-1)} aria-label="Mois précédent" data-tip="Mois précédent"><ChevronsLeft className="ico" /></button>
-            <button className="btn icone discret" onClick={() => changerSemaine(-1)} aria-label="Semaine précédente" data-tip="Semaine précédente" data-touches="Page préc."><ChevronLeft className="ico" /></button>
-            <button className="btn discret" onClick={() => { setLundi(lundiCourant()); setSelection(new Set()); }} disabled={lundi === lundiCourant()}>Aujourd'hui</button>
-            <button className="btn icone discret" onClick={() => changerSemaine(1)} aria-label="Semaine suivante" data-tip="Semaine suivante" data-touches="Page suiv."><ChevronRight className="ico" /></button>
-            <button className="btn icone discret" onClick={() => changerMois(1)} aria-label="Mois suivant" data-tip="Mois suivant"><ChevronsRight className="ico" /></button>
+            {!enMois && <button className="btn icone discret" onClick={() => changerMois(-1)} aria-label="Mois précédent" data-tip="Mois précédent"><ChevronsLeft className="ico" /></button>}
+            <button className="btn icone discret" onClick={() => enMois ? changerMois(-1) : changerSemaine(-1)} aria-label={enMois ? "Mois précédent" : "Semaine précédente"} data-tip={enMois ? "Mois précédent" : "Semaine précédente"} data-touches="Page préc."><ChevronLeft className="ico" /></button>
+            <button className="btn discret" onClick={() => allerSemaine(lundiCourant())} disabled={enMois ? mois === moisDeSemaine(lundiCourant()) : lundi === lundiCourant()}>Aujourd'hui</button>
+            <button className="btn icone discret" onClick={() => enMois ? changerMois(1) : changerSemaine(1)} aria-label={enMois ? "Mois suivant" : "Semaine suivante"} data-tip={enMois ? "Mois suivant" : "Semaine suivante"} data-touches="Page suiv."><ChevronRight className="ico" /></button>
+            {!enMois && <button className="btn icone discret" onClick={() => changerMois(1)} aria-label="Mois suivant" data-tip="Mois suivant"><ChevronsRight className="ico" /></button>}
             <label className="aller-date" data-tip="Aller à une date"><CalendarSearch className="ico" /><input type="date" aria-label="Aller à une date" value={lundi}
-              onChange={(e) => { if (e.target.value) { setLundi(lundiDe(e.target.value)); setSelection(new Set()); } }} /></label>
+              onChange={(e) => { if (e.target.value) allerSemaine(lundiDe(e.target.value)); }} /></label>
           </span>
           <button className="btn discret" onClick={() => ouvrirRevue(lundi)} title="Revue de cette semaine"><CalendarCheck className="ico" />Revue</button>
           <button className="btn" onClick={() => setPanneau("creneau")}><Plus className="ico" />Créneau</button>
           <button className="btn" onClick={() => setPanneau("type")}><LayoutTemplate className="ico" />Semaine type</button>
           <BoutonImport importe={(d) => { if (d) setLundi(lundiDe(d)); }} />
-          <button className="btn" onClick={() => setSelection(new Set(visibles.map((c) => c.id)))} disabled={!visibles.length}>Toute la semaine</button>
-          <button className={`btn${selection.size ? " principal" : ""}`} disabled={!selection.size} onClick={() => setPanneau("repeter")}>
+          {!enMois && <button className="btn" onClick={() => setSelection(new Set(visibles.map((c) => c.id)))} disabled={!visibles.length}>Toute la semaine</button>}
+          {!enMois && <button className={`btn${selection.size ? " principal" : ""}`} disabled={!selection.size} onClick={() => setPanneau("repeter")}>
             Répéter{selection.size ? ` (${selection.size})` : ""}
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -344,7 +362,13 @@ export function Planning({ aller }: { aller: Aller }) {
         </div>
       )}
 
-      {aPlanifier.length > 0 && (
+      {enMois && (
+        <GrilleMois mois={mois} espaces={etat.espaces}
+          creneaux={filtrerParAgendas(filtrerParVue(etat.creneaux.filter((c) => joursMois.has(dateLocaleDe(c.debut))), vue), multi ? masques : new Set())}
+          ouvrirJour={(j) => { allerSemaine(lundiDe(j)); setEchelle("semaine"); }} />
+      )}
+
+      {!enMois && aPlanifier.length > 0 && (
         // Repliable (J48) : la journée entière doit tenir à l'écran sans défiler.
         <details className="a-planifier" aria-label="À planifier" open={!!tacheChoisie || !!propositions || undefined}>
           <summary className="etiquette">À planifier · {aPlanifier.length} tâche{aPlanifier.length > 1 ? "s" : ""} · touche une tâche puis une heure, ou laisse Grio proposer</summary>
@@ -375,7 +399,7 @@ export function Planning({ aller }: { aller: Aller }) {
         </details>
       )}
 
-      {collage && pp ? (
+      {enMois ? null : collage && pp ? (
         <div className="barre-edition collage" role="region" aria-label="Coller">
           <ClipboardPaste className="ico" />
           <span>{pluriel(pp.creneaux.length, "créneau")} copié{pp.creneaux.length > 1 ? "s" : ""} · <b>touche un jour</b> pour y coller</span>
@@ -399,7 +423,7 @@ export function Planning({ aller }: { aller: Aller }) {
         </div>
       )}
 
-      <div className={`semaine${collage ? " en-collage" : ""}`} style={{ marginTop: "var(--sp-4)" }} ref={grille}>
+      {!enMois && <div className={`semaine${collage ? " en-collage" : ""}`} style={{ marginTop: "var(--sp-4)" }} ref={grille}>
         <span />
         {jours.map((j) => collage ? (
           <button key={j} className={`jour cible-collage${j === dateLocale() ? " aujourdhui" : ""}`} onClick={() => collerIciJour(j)} aria-label={`Coller à partir du ${jourAbrege(j)} ${jourCourt(j)}`}>
@@ -460,7 +484,7 @@ export function Planning({ aller }: { aller: Aller }) {
             ))}
           </div>
         ))}
-      </div>
+      </div>}
 
       {retour && (
         <div className="retour-action" role="status" aria-live="polite">
@@ -472,7 +496,7 @@ export function Planning({ aller }: { aller: Aller }) {
         </div>
       )}
 
-      {total > 0 && (
+      {!enMois && total > 0 && (
         <section className="bloc">
           <span className="etiquette">Équilibre de la semaine</span>
           <div className="equilibre">{parts.map((p) => <i key={p.cle} style={{ ...(p.espace ? varCouleur(p.espace.couleur) : ({ "--c": "var(--text-3)" } as CSSProperties)), width: `${(p.minutes / total) * 100}%` }} />)}</div>

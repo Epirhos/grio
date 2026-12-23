@@ -10,7 +10,10 @@ export type Inflater = (octets: Uint8Array, format: "deflate" | "deflate-raw") =
 export interface FichierImporte { titre: string; texte: string; avertissement?: string }
 
 export const TAILLE_IMPORT_MAX = 25 * 1024 * 1024;
-export const EXTENSIONS_IMPORT = [".md", ".markdown", ".txt", ".docx", ".pdf"] as const;
+export const EXTENSIONS_IMPORT = [".md", ".markdown", ".txt", ".docx", ".pdf", ".csv"] as const;
+/** Bornes d'un tableau importé : au-delà, c'est un tableur, pas une note. */
+export const CSV_LIGNES_MAX = 500;
+export const CSV_COLONNES_MAX = 30;
 
 const sansExtension = (nom: string) => nom.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim() || "Import";
 const decoder = (o: Uint8Array) => new TextDecoder("utf-8").decode(o);
@@ -262,6 +265,57 @@ export async function pdfImporte(o: Uint8Array, nom: string, inflater: Inflater)
 }
 
 /** Point d'entrée : choisit le lecteur selon l'extension. */
+/* ------------------------------------------------------------------ */
+/* CSV → tableau (J51)                                                 */
+/* ------------------------------------------------------------------ */
+
+/** UTF-8 si valide, sinon Windows-1252 (Excel français enregistre souvent ainsi). */
+function decoderTexteTableur(o: Uint8Array): string {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(o); }
+  catch { return new TextDecoder("windows-1252").decode(o); }
+}
+
+/** Lit un CSV : séparateur deviné (« ; » d'Excel français, « , » ou tabulation), guillemets RFC 4180. */
+export function lireCsv(texte: string): string[][] {
+  const t = texte.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const premiere = t.slice(0, t.indexOf("\n") === -1 ? t.length : t.indexOf("\n"));
+  const compte = (c: string) => premiere.split(c).length - 1;
+  const sep = [";", "\t", ","].reduce((m, c) => (compte(c) > compte(m) ? c : m), ";");
+  const lignes: string[][] = [];
+  let ligne: string[] = [], cellule = "", guillemets = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i]!;
+    if (guillemets) {
+      if (c === '"' && t[i + 1] === '"') { cellule += '"'; i++; }
+      else if (c === '"') guillemets = false;
+      else cellule += c;
+    } else if (c === '"' && cellule === "") guillemets = true;
+    else if (c === sep) { ligne.push(cellule); cellule = ""; }
+    else if (c === "\n") { ligne.push(cellule); lignes.push(ligne); ligne = []; cellule = ""; }
+    else cellule += c;
+  }
+  if (cellule !== "" || ligne.length) { ligne.push(cellule); lignes.push(ligne); }
+  return lignes.filter((l) => l.some((x) => x.trim() !== ""));
+}
+
+/** Tableau Markdown (GFM) : la première ligne sert d'en-tête. */
+export function csvEnMarkdown(lignes: string[][]): { markdown: string; tronque: boolean } {
+  const n = Math.min(CSV_COLONNES_MAX, Math.max(1, ...lignes.map((l) => l.length)));
+  const tronque = lignes.length > CSV_LIGNES_MAX || lignes.some((l) => l.length > CSV_COLONNES_MAX);
+  const cel = (x: string | undefined) => (x ?? "").trim().replace(/\n+/g, " ").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+  const rang = (l: string[]) => `| ${Array.from({ length: n }, (_, i) => cel(l[i])).join(" | ")} |`;
+  const [tete = [], ...corps] = lignes.slice(0, CSV_LIGNES_MAX);
+  const md = [rang(tete), `| ${Array.from({ length: n }, () => "---").join(" | ")} |`, ...corps.map(rang)].join("\n") + "\n";
+  return { markdown: md, tronque };
+}
+
+export function csvImporte(octets: Uint8Array, nom: string): FichierImporte {
+  const lignes = lireCsv(decoderTexteTableur(octets));
+  if (!lignes.length) return { titre: sansExtension(nom), texte: "", avertissement: "Ce fichier CSV est vide." };
+  const { markdown, tronque } = csvEnMarkdown(lignes);
+  return { titre: sansExtension(nom), texte: markdown, ...(tronque ? { avertissement: `Tableau limité à ${CSV_LIGNES_MAX} lignes et ${CSV_COLONNES_MAX} colonnes.` } : {}) };
+}
+
 export async function importerFichier(nom: string, octets: Uint8Array, inflater: Inflater): Promise<FichierImporte> {
   if (octets.length > TAILLE_IMPORT_MAX) throw new Error("Fichier trop lourd (25 Mo au plus).");
   const ext = nom.toLowerCase().match(/\.[^.]+$/)?.[0] ?? "";
@@ -269,5 +323,6 @@ export async function importerFichier(nom: string, octets: Uint8Array, inflater:
   if (ext === ".txt") return { titre: sansExtension(nom), texte: decoder(octets).replace(/\r\n?/g, "\n").trim() + "\n" };
   if (ext === ".docx") return docxImporte(octets, nom, inflater);
   if (ext === ".pdf") return pdfImporte(octets, nom, inflater);
-  throw new Error("Format non pris en charge : Markdown, texte, Word (.docx) ou PDF.");
+  if (ext === ".csv") return csvImporte(octets, nom);
+  throw new Error("Format non pris en charge : Markdown, texte, Word (.docx), PDF ou CSV.");
 }

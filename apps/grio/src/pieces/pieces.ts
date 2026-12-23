@@ -99,6 +99,23 @@ export function rangerPieces(textes: readonly string[]) {
   void invoke("ranger_pieces", { utilisees }).catch(() => {});
 }
 
+/** Identifiants des documents joints (blocs « grio-document ») d'un texte de note. */
+export function documentsDuTexte(texte: string): string[] {
+  const ids: string[] = [];
+  for (const m of texte.matchAll(/```grio-document\s*\n([^\n]*)/g)) {
+    const id = /"id"\s*:\s*"([A-Za-z0-9-]{1,64})"/.exec(m[1] ?? "")?.[1];
+    if (id) ids.push(id);
+  }
+  return ids;
+}
+
+/** Même ménage pour les documents joints (J51) : corbeille 30 jours, un document réutilisé en revient. */
+export function rangerDocuments(textes: readonly string[]) {
+  if (!dansApp()) return;
+  const utilises = [...new Set(textes.flatMap(documentsDuTexte))];
+  void invoke("ranger_documents", { utilises }).catch(() => {});
+}
+
 /** Texte alternatif automatique : « Photo du tableau, 20 déc. ». */
 export const altPhoto = () => `Photo du tableau, ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}`;
 

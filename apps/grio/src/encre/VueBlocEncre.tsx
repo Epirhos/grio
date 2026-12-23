@@ -8,7 +8,9 @@ import { NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { COULEURS, varCouleur } from "./couleurs";
 import { useRedressement } from "./redressement";
 import { closeHistory } from "@tiptap/pm/history";
-import { Eraser, Highlighter, Lasso, PenLine, Redo2, Trash2, Undo2 } from "lucide-react";
+import { Eraser, Highlighter, Lasso, PenLine, Redo2, ScanText, Trash2, Undo2 } from "lucide-react";
+import { texteDeLEncre } from "./convertir";
+import { annoncer } from "../composants/Annonce";
 import {
   LARGEUR, PAPIERS, boite, contour, decoder, deplacerTrait, encoder, gommer, idTrait, largeurEn,
   nettoyerLegende, selectionLasso, simplifier, toucheTrait, type BlocEncre, type Papier, type PointEncre, type Trait,
@@ -241,6 +243,26 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
     ecrire({ ...bloc, traits: bloc.traits.filter((t) => !selection.includes(t.id)), effaces: [...bloc.effaces, ...selection] });
     setSelection([]);
   };
+  /** Convertir en texte (J51) : la sélection du lasso, sinon tout le dessin ; le texte vient sous le dessin. */
+  const [conversion, setConversion] = useState(false);
+  const convertir = async () => {
+    const choisis = vu.traits.filter((t) => t.outil !== "surligneur" && (!selection.length || selection.includes(t.id)));
+    if (!choisis.length) { annoncer("Rien à convertir : écris d'abord au stylo."); return; }
+    setConversion(true);
+    try {
+      const texte = await texteDeLEncre(choisis);
+      if (texte === null) { annoncer("La reconnaissance d'écriture n'est pas disponible sur cet appareil."); return; }
+      const lignes = texte.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (!lignes.length) { annoncer("Aucun mot reconnu. Écris un peu plus gros, en lettres détachées, puis réessaie."); return; }
+      const pos = typeof getPos === "function" ? getPos() : undefined;
+      if (pos === undefined) return;
+      editor.chain().focus().insertContentAt(pos + node.nodeSize, lignes.map((l) => ({ type: "paragraph", content: [{ type: "text", text: l }] }))).run();
+      annoncer(`Texte ajouté sous le dessin (${lignes.length} ligne${lignes.length > 1 ? "s" : ""}) : relis-le, la reconnaissance peut se tromper.`);
+    } catch (e) {
+      annoncer(`Reconnaissance impossible : ${e instanceof Error ? e.message : String(e)}`);
+    } finally { setConversion(false); }
+  };
+
   const supprimerBloc = () => {
     const pos = typeof getPos === "function" ? getPos() : undefined;
     if (pos === undefined) return;
@@ -292,6 +314,11 @@ export function VueBlocEncre({ node, editor, getPos }: NodeViewProps) {
             <input type="checkbox" checked={doigt} onChange={(e) => { pref.doigt = e.target.checked; setDoigt(e.target.checked); }} />Dessiner au doigt
           </label>
         )}
+        <button className="convertir-encre" onClick={() => void convertir()} disabled={conversion}
+          aria-label={selection.length ? "Convertir la sélection en texte" : "Convertir l'écriture en texte"}
+          title={selection.length ? "Convertir la sélection en texte (à relire)" : "Convertir l'écriture en texte, sous le dessin (à relire). Entoure au lasso pour une partie seulement."}>
+          <ScanText className="ico" /><span>{conversion ? "Lecture…" : "En texte"}</span>
+        </button>
         <button className="supprimer" aria-label="Supprimer ce dessin" title="Supprimer ce dessin" onClick={supprimerBloc}><Trash2 className="ico" /></button>
       </div>
 

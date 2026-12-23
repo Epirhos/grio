@@ -9,7 +9,7 @@ import { appliquer as appliquerApparence } from "./apparence";
 import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from "react";
 import { etatVide } from "../donnees/demo";
 import { charger, enregistrer } from "./stockage";
-import { rangerPieces } from "../pieces/pieces";
+import { rangerDocuments, rangerPieces } from "../pieces/pieces";
 import type { Action, Etat } from "./types";
 
 /** Toute action locale horodate ce qu'elle change (transfert entre appareils, ADR 0009). */
@@ -218,7 +218,7 @@ export function FournisseurEtat({ children, bacASable }: { children: ReactNode; 
   useEffect(() => {
     if (bacASable) return; // démo : rien n'est lu ni écrit
     charger()
-      .then((e) => { setInitial(e ?? etatVide()); if (e) rangerPieces(e.notes.map((n) => n.texte)); })
+      .then((e) => { setInitial(e ?? etatVide()); if (e) { const textes = e.notes.map((n) => n.texte); rangerPieces(textes); rangerDocuments(textes); } })
       .catch((err: unknown) => { setErreur(String(err)); setInitial(etatVide()); });
   }, []);
   if (!initial) return null;

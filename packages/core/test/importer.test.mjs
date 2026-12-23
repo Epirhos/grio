@@ -54,3 +54,13 @@ test("PDF sans texte : on le dit, rien n'est inventé", async () => {
   assert.ok(r.avertissement);
   await assert.rejects(importerFichier("x.exe", enc("MZ"), inflater));
 });
+
+test("CSV d'Excel (point-virgule, guillemets, Windows-1252) → tableau Markdown", async () => {
+  const { lireCsv, csvImporte } = await import("../dist/index.js");
+  assert.deepEqual(lireCsv('a,b\n"x, y","il dit ""oui"""\n'), [["a", "b"], ["x, y", 'il dit "oui"']]);
+  // « Élève;Note » en Windows-1252 : É = 0xC9.
+  const octets = new Uint8Array([0xc9, 0x6c, 0xe8, 0x76, 0x65, 0x3b, 0x4e, 0x6f, 0x74, 0x65, 0x0d, 0x0a, 0x41, 0x3b, 0x31, 0x32, 0x7c, 0x33, 0x0d, 0x0a]);
+  const r = csvImporte(octets, "notes_classe.csv");
+  assert.equal(r.titre, "notes classe");
+  assert.equal(r.texte, "| Élève | Note |\n| --- | --- |\n| A | 12\\|3 |\n");
+});

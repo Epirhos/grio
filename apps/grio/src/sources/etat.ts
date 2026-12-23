@@ -8,7 +8,7 @@ import { dansApp } from "../etat/stockage";
 
 /** `url` : page affichée (rapportée par la vue) ; `demande` : dernière page demandée par l'élève. */
 /** Document du coffre affiché dans Sources (J50) : PDF dans la visionneuse de la vue web. */
-export interface DocumentJoint { id: string; ext: "pdf" | "docx" | "md" | "txt"; nom: string; taille?: number }
+export interface DocumentJoint { id: string; ext: "pdf" | "docx" | "md" | "txt"; nom: string; taille?: number; /** J51 : encre posée sur les pages d'un PDF (n° de page → BlocEncre encodé) */ annotations?: Record<string, string> }
 export interface EtatSources { ouvert: boolean; url: string; titre: string; chargement: boolean; demande: { url: string; n: number; document?: DocumentJoint } }
 let etat: EtatSources = { ouvert: false, url: "", titre: "", chargement: false, demande: { url: "", n: 0 } };
 const abonnes = new Set<() => void>();
