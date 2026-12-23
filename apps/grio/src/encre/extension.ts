@@ -8,12 +8,14 @@ import { NodeSelection, Plugin, PluginKey } from "@tiptap/pm/state";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { VueBlocEncre } from "./VueBlocEncre";
 import { LANGUE_GRAPHIQUE, VueGraphique } from "../editeur/Graphique";
+import { LANGUE_DOCUMENT, VueDocument } from "../editeur/Document";
 
 export const LANGUE_ENCRE = "grio-encre";
 export const estEncre = (n: PmNode) => n.type.name === "codeBlock" && n.attrs.language === LANGUE_ENCRE;
 export const estGraphique = (n: PmNode) => n.type.name === "codeBlock" && n.attrs.language === LANGUE_GRAPHIQUE;
 /** Blocs rendus par une vue (encre, graphique) : sélectionnés en entier, jamais édités comme du code. */
-const estBlocVue = (n: PmNode) => estEncre(n) || estGraphique(n);
+export const estDocument = (n: PmNode) => n.type.name === "codeBlock" && n.attrs.language === LANGUE_DOCUMENT;
+const estBlocVue = (n: PmNode) => estEncre(n) || estGraphique(n) || estDocument(n);
 
 const vueEncre = ReactNodeViewRenderer(VueBlocEncre, {
   // Le bloc gère lui-même pointeurs et clavier : ProseMirror ne vole ni la sélection ni le défilement.
@@ -22,12 +24,14 @@ const vueEncre = ReactNodeViewRenderer(VueBlocEncre, {
   className: "noeud-encre",
 });
 const vueGraphique = ReactNodeViewRenderer(VueGraphique, { stopEvent: () => true, ignoreMutation: () => true, className: "noeud-graphique" });
+const vueDocument = ReactNodeViewRenderer(VueDocument, { stopEvent: () => true, ignoreMutation: () => true, className: "noeud-document" });
 
 export const CodeEtEncre = CodeBlock.extend({
   addNodeView() {
     return (props) => {
       if (estEncre(props.node)) return vueEncre(props);
       if (estGraphique(props.node)) return vueGraphique(props);
+      if (estDocument(props.node)) return vueDocument(props);
       // Bloc de code ordinaire : rendu standard.
       const pre = document.createElement("pre");
       const code = document.createElement("code");

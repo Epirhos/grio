@@ -7,7 +7,9 @@ import { MOTEURS, type Moteur } from "@grio/core";
 import { dansApp } from "../etat/stockage";
 
 /** `url` : page affichée (rapportée par la vue) ; `demande` : dernière page demandée par l'élève. */
-export interface EtatSources { ouvert: boolean; url: string; titre: string; chargement: boolean; demande: { url: string; n: number } }
+/** Document du coffre affiché dans Sources (J50) : PDF dans la visionneuse de la vue web. */
+export interface DocumentJoint { id: string; ext: "pdf" | "docx" | "md" | "txt"; nom: string; taille?: number }
+export interface EtatSources { ouvert: boolean; url: string; titre: string; chargement: boolean; demande: { url: string; n: number; document?: DocumentJoint } }
 let etat: EtatSources = { ouvert: false, url: "", titre: "", chargement: false, demande: { url: "", n: 0 } };
 const abonnes = new Set<() => void>();
 
@@ -24,6 +26,11 @@ export const useSources = () => useSyncExternalStore((f) => { abonnes.add(f); re
 export function ouvrirSources(url = "") {
   if (!url && etat.ouvert) return;
   majSources({ ouvert: true, url, titre: "", chargement: !!url, demande: { url, n: etat.demande.n + 1 } });
+}
+
+/** Ouvre un document joint dans un onglet de Sources. */
+export function ouvrirDocumentSources(d: DocumentJoint) {
+  majSources({ ouvert: true, url: `grio-document:${d.id}`, titre: d.nom, chargement: true, demande: { url: "", n: etat.demande.n + 1, document: d } });
 }
 
 const CLE_MOTEUR = "grio.moteur";

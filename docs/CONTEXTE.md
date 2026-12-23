@@ -119,6 +119,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `durees/durees.tsx` — Durées personnelles (P4, J30, ADR 0027).
 - `echauffement/Echauffement.tsx` — Échauffement avant un cours (P5, J28, ADR 0025) : 3 questions du cours, non notées, 15 min avant à 5 min après le début du créneau.
 - `ecriture/ecriture.tsx` — Mots écrits pendant un focus (A4, J38, ADR 0035).
+- `editeur/Document.tsx` — Document joint dans une note (J50, ADR 0047) : un bloc « grio-document » (JSON d'une ligne) rendu en carte.
 - `editeur/Graphique.tsx` — Bloc graphique d'une note (J46, ADR 0043) : barres, courbe, camembert, nuage de points.
 - `editeur/Outils.tsx` — Outils de l'éditeur (J46, ADR 0043) : boutons-icônes groupés avec infobulle, et barre flottante du tableau posée juste au-dessus du tableau en cour…
 - `editeur/tableur.ts` — Formules dans les tableaux des notes (J46, ADR 0043).
@@ -190,6 +191,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `coffre.rs` — Coffre local : `grio.json` (espaces, créneaux, tâches, vues) et `notes/<id>.md`.
 - `compagnon.rs` — Compagnon (J45, ADR 0042) — ordinateur seulement.
 - `dictee.rs` — Dictée du système (J46, ADR 0043) — Windows seulement.
+- `documents.rs` — Documents joints aux notes (J50, ADR 0047) : PDF, Word, Markdown, texte dans `documents/<id>.<ext>`.
 - `extension.rs` — Extension de bureau de l'assistant (J16, ADR 0014).
 - `ia.rs` — Assistant IA (ADR 0008) : l'app ne parle jamais à une IA.
 - `lib.rs` — Point d'entrée de Grio, partagé par l'ordinateur et le mobile.

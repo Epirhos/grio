@@ -3,6 +3,7 @@ import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/r
 import StarterKit from "@tiptap/starter-kit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { useChoixFichiers } from "../import/importer";
+import { blocDocument } from "../editeur/Document";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { BookA, BookOpen, Camera, ChartColumn, CircleHelp, Highlighter, Download, Globe, Heading2, Italic, LayoutDashboard, Link2, List, Lock, LockOpen, NotebookPen, Signature, Sigma, Strikethrough, Table2, Underline, Trash2, ListChecks, FileUp } from "lucide-react";
@@ -317,7 +318,10 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
   // Import dans la note ouverte (J49) : le texte du fichier s'insère au curseur.
   const importFichier = useChoixFichiers((lus) => {
     for (const l of lus) {
-      if (l.erreur || !l.r?.texte.trim()) { annoncer(`${l.nom} : ${l.erreur ?? l.r?.avertissement ?? "rien à importer."}`); continue; }
+      if (l.erreur) { annoncer(`${l.nom} : ${l.erreur}`); continue; }
+      // PDF, Word : le document est joint (carte, à ouvrir à côté) ; son texte s'ajoute à la demande.
+      if (l.document) { editeur?.chain().focus().insertContent([blocDocument(l.document), { type: "paragraph" }]).run(); annoncer(`« ${l.nom} » joint à la note. « Ouvrir à côté » pour le lire, « Texte dans la note » pour l'utiliser.`); continue; }
+      if (!l.r?.texte.trim()) { annoncer(`${l.nom} : ${l.r?.avertissement ?? "rien à importer."}`); continue; }
       window.dispatchEvent(new CustomEvent("grio:inserer-markdown", { detail: `## ${l.r.titre}\n\n${l.r.texte}` }));
       annoncer(`« ${l.nom} » importé dans la note.`);
     }
@@ -359,7 +363,7 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
             const { from, to } = editeur.state.selection;
             setFormule({ latex: editeur.state.doc.textBetween(from, to, " "), bloc: false, pos: null });
           }}><Sigma className="ico" /></Outil>
-          <Outil tip={importFichier.lecture ? "Lecture du fichier…" : "Importer un fichier ici : Markdown, texte, Word ou PDF"} faire={importFichier.ouvrir} desactive={importFichier.lecture}><FileUp className="ico" /></Outil>
+          <Outil tip={importFichier.lecture ? "Lecture du fichier…" : "Joindre un PDF ou un Word (à lire à côté), ou importer un Markdown ou un texte"} faire={importFichier.ouvrir} desactive={importFichier.lecture}><FileUp className="ico" /></Outil>
           {importFichier.element}
           {sourcesDisponible() && <Outil tip="Sources : lire un site à côté et citer un passage" faire={() => ouvrirSources()}><Globe className="ico" /></Outil>}
           <input ref={champPhoto} type="file" accept="image/*" capture="environment" hidden aria-hidden="true"

@@ -18,6 +18,8 @@ const MAX_CHAMP: usize = 300;
 
 /// Jeton à usage unique d'une capture demandée par l'élève (10 s).
 static ATTENTE: Mutex<Option<(String, Instant)>> = Mutex::new(None);
+/// Seul document du coffre que la vue peut afficher (J50) : adresse exacte, fixée par Rust.
+static DOCUMENT_PERMIS: Mutex<Option<Url>> = Mutex::new(None);
 /// Dernière demande de raccourci (anti-rafale).
 static DERNIER_RACCOURCI: Mutex<Option<Instant>> = Mutex::new(None);
 
@@ -218,7 +220,9 @@ fn naviguer<R: Runtime>(app: &AppHandle<R>, url: &Url) -> bool {
             recevoir_page(app, url);
             false
         }
-        _ => false, // file:, javascript:, mailto:, intent:… : refusés
+        // Un document du coffre ouvert par l'élève (visionneuse PDF du système) ; aucun autre fichier.
+        "file" => DOCUMENT_PERMIS.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|p| p.path().eq_ignore_ascii_case(url.path())).unwrap_or(false),
+        _ => false, // javascript:, mailto:, intent:… : refusés
     }
 }
 
@@ -255,7 +259,18 @@ fn signaler<R: Runtime>(app: &AppHandle<R>, chargement: bool, titre: Option<Stri
 /// Ouvre (ou réutilise) la vue Sources à l'emplacement donné (pixels CSS de la fenêtre).
 #[tauri::command]
 pub async fn sources_ouvrir<R: Runtime>(app: AppHandle<R>, url: String, x: f64, y: f64, largeur: f64, hauteur: f64) -> Result<(), String> {
-    let cible = web(&url)?;
+    ouvrir_vue(app, web(&url)?, x, y, largeur, hauteur)
+}
+
+/// Affiche un document du coffre dans Sources (PDF : visionneuse intégrée de la vue web).
+#[tauri::command]
+pub async fn sources_ouvrir_document<R: Runtime>(app: AppHandle<R>, id: String, extension: String, x: f64, y: f64, largeur: f64, hauteur: f64) -> Result<(), String> {
+    let cible = crate::documents::url_document(&app, &id, &extension)?;
+    *DOCUMENT_PERMIS.lock().unwrap_or_else(|e| e.into_inner()) = Some(cible.clone());
+    ouvrir_vue(app, cible, x, y, largeur, hauteur)
+}
+
+fn ouvrir_vue<R: Runtime>(app: AppHandle<R>, cible: Url, x: f64, y: f64, largeur: f64, hauteur: f64) -> Result<(), String> {
     if let Some(v) = app.get_webview(LIBELLE) {
         v.navigate(cible).map_err(|e| e.to_string())?;
         return placer(&app, x, y, largeur, hauteur);

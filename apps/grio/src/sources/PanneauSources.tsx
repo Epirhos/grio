@@ -6,11 +6,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { ArrowLeft, ArrowRight, BookmarkPlus, ExternalLink, Globe, Maximize2, Minimize2, Plus, Quote, RotateCw, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookmarkPlus, ExternalLink, FileText, Globe, Maximize2, Minimize2, Plus, Quote, RotateCw, Star, X } from "lucide-react";
 import { extraitValide, pageEnMarkdown, sourcesDeNote, type BlocPage, type Extrait, type Moteur } from "@grio/core";
 import { nouvelId, useEtat } from "../etat/magasin";
 import { annoncer } from "../composants/Annonce";
-import { lireSources, majSources, ouvrirSources, useSources } from "./etat";
+import { lireSources, majSources, ouvrirDocumentSources, ouvrirSources, useSources, type DocumentJoint } from "./etat";
 import { resoudre } from "./resoudre";
 import { ChoixMoteur } from "./ChoixMoteur";
 import { DialogueCitation } from "./DialogueCitation";
@@ -31,7 +31,7 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
   const [siteEnPause, setPauseSite] = useState<{ domaine: string; url: string } | null>(null);
   const zone = useRef<HTMLDivElement>(null);
   /** Onglets (J48) : une seule vue native, chaque onglet garde son adresse et son titre. */
-  const [onglets, setOnglets] = useState<{ id: number; url: string; titre: string }[]>([{ id: 1, url: "", titre: "" }]);
+  const [onglets, setOnglets] = useState<{ id: number; url: string; titre: string; document?: DocumentJoint }[]>([{ id: 1, url: "", titre: "" }]);
   const [actif, setActif] = useState(1);
   /** Agrandi (J48) : le site prend la place de la note ; la note reste en bas pour continuer d'écrire. */
   const [agrandi, setAgrandi] = useState(false);
@@ -45,7 +45,7 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
   useEffect(() => { largeurRef.current = largeur; document.documentElement.style.setProperty("--largeur-sources", `${(largeur * 100).toFixed(1)}vw`); }, [largeur]);
   useEffect(() => { if (!s.chargement) setAdresse(s.url); }, [s.url, s.chargement]);
   // L'onglet actif suit la page affichée.
-  useEffect(() => { setOnglets((os) => os.map((o) => (o.id === actif ? { ...o, url: s.url, titre: s.titre } : o))); }, [s.url, s.titre, actif]);
+  useEffect(() => { setOnglets((os) => os.map((o) => (o.id !== actif ? o : o.document ? { ...o, titre: o.document.nom } : { ...o, url: s.url, titre: s.titre }))); }, [s.url, s.titre, actif]);
   useEffect(() => {
     document.body.classList.toggle("sources-agrandi", s.ouvert && agrandi);
     if (!(s.ouvert && agrandi)) return;
@@ -61,7 +61,8 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
     const o = onglets.find((x) => x.id === id);
     if (!o || id === actif) return;
     setActif(id);
-    if (o.url) ouvrirSources(o.url); else majSources({ url: "", titre: "", chargement: false });
+    if (o.document) ouvrirDocumentSources(o.document);
+    else if (o.url) ouvrirSources(o.url); else majSources({ url: "", titre: "", chargement: false });
   };
   const nouvelOnglet = (url = "") => {
     const id = Math.max(...onglets.map((o) => o.id)) + 1;
@@ -74,7 +75,7 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
     const i = onglets.findIndex((o) => o.id === id);
     const reste = onglets.filter((o) => o.id !== id);
     setOnglets(reste);
-    if (id === actif) { const o = reste[Math.max(0, i - 1)]!; setActif(o.id); if (o.url) ouvrirSources(o.url); else majSources({ url: "", titre: "", chargement: false }); }
+    if (id === actif) { const o = reste[Math.max(0, i - 1)]!; setActif(o.id); if (o.document) ouvrirDocumentSources(o.document); else if (o.url) ouvrirSources(o.url); else majSources({ url: "", titre: "", chargement: false }); }
   };
 
   // Rectangle de l'emplacement, en pixels CSS de la fenêtre.
@@ -86,10 +87,24 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
   // Ouvrir / naviguer quand l'adresse demandée change.
   // Seulement sur demande de l'élève : les navigations dans la page ne font que mettre à jour l'adresse.
   useLayoutEffect(() => {
-    const url = s.demande.url;
-    if (!s.ouvert || !url) return;
+    const url = s.demande.url, doc = s.demande.document;
+    if (!s.ouvert || (!url && !doc)) return;
     const r = rect();
     if (!r) return;
+    if (doc) {
+      // Un document a son onglet : on y revient s'il est déjà ouvert.
+      setOnglets((os) => {
+        const deja = os.find((o) => o.document?.id === doc.id);
+        if (deja) { setActif(deja.id); return os; }
+        const vide = os.find((o) => o.id === actif && !o.url && !o.document);
+        const id = vide ? vide.id : Math.max(...os.map((o) => o.id)) + 1;
+        setActif(id);
+        return vide ? os.map((o) => (o.id === id ? { ...o, document: doc, titre: doc.nom } : o)) : [...os, { id, url: "", titre: doc.nom, document: doc }].slice(-8);
+      });
+      cree.current = true;
+      void invoke("sources_ouvrir_document", { id: doc.id, extension: doc.ext, ...r }).catch((e) => { erreur(e); majSources({ chargement: false }); });
+      return;
+    }
     const p = cree.current ? invoke("sources_aller", { url }) : invoke("sources_ouvrir", { url, ...r });
     cree.current = true;
     p.catch((e) => { cree.current = false; erreur(e); });
@@ -116,6 +131,8 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
     return () => o.disconnect();
   }, [s.ouvert]);
   const visible = s.ouvert && !!s.url && !pause;
+  /** Page web (et non document du coffre) : citer, garder, épingler, ouvrir ailleurs n'ont de sens que là. */
+  const pageWeb = /^https?:/i.test(s.url);
   useEffect(() => { if (cree.current) void invoke("sources_visible", { visible }).catch(() => {}); }, [visible]);
 
   // Messages de la vue native.
@@ -216,25 +233,25 @@ export function PanneauSources({ noteId }: { noteId: string | undefined }) {
           <input value={adresse} onChange={(e) => setAdresse(e.target.value)} onFocus={(e) => e.target.select()}
             placeholder="Adresse, wiki …, def …, ou recherche" aria-label="Adresse ou recherche" spellCheck={false} />
         </form>
-        <button className="btn icone discret" title={epingle ? "Désépingler" : "Épingler (proposé dans Ctrl K)"} aria-pressed={!!epingle} disabled={!s.url} onClick={basculerEpingle}><Star className="ico" /></button>
-        <button className="btn icone discret" title="Ouvrir dans le navigateur" disabled={!s.url} onClick={() => void invoke("sources_navigateur", { url: null }).catch(erreur)}><ExternalLink className="ico" /></button>
+        <button className="btn icone discret" title={epingle ? "Désépingler" : "Épingler (proposé dans Ctrl K)"} aria-pressed={!!epingle} disabled={!pageWeb} onClick={basculerEpingle}><Star className="ico" /></button>
+        <button className="btn icone discret" title="Ouvrir dans le navigateur" disabled={!pageWeb} onClick={() => void invoke("sources_navigateur", { url: null }).catch(erreur)}><ExternalLink className="ico" /></button>
         <button className="btn icone discret" title={agrandi ? "Réduire : la note reprend sa place" : "Agrandir : le site au centre, la note en bas"} aria-pressed={agrandi} onClick={() => setAgrandi(!agrandi)}>{agrandi ? <Minimize2 className="ico" /> : <Maximize2 className="ico" />}</button>
         <button className="btn icone discret" title="Fermer Sources (Ctrl W dans la page)" onClick={fermer}><X className="ico" /></button>
       </div>
       <div className="onglets-sources" role="tablist" aria-label="Onglets">
         {onglets.map((o) => (
           <span key={o.id} className="onglet-source" role="tab" aria-selected={o.id === actif}>
-            <button className="nom-onglet" onClick={() => choisirOnglet(o.id)} title={o.url || "Nouvel onglet"}>{o.titre || (o.url ? new URL(o.url).hostname : "Nouvel onglet")}</button>
+            <button className="nom-onglet" onClick={() => choisirOnglet(o.id)} title={o.document ? `${o.document.nom} (document de la note)` : o.url || "Nouvel onglet"}>{o.document && <FileText className="ico" />}{o.titre || (o.url ? new URL(o.url).hostname : "Nouvel onglet")}</button>
             <button className="fermer-onglet" aria-label="Fermer l'onglet" onClick={() => fermerOnglet(o.id)}><X className="ico" /></button>
           </span>
         ))}
         {onglets.length < 8 && <button className="btn icone discret" aria-label="Nouvel onglet" title="Nouvel onglet" onClick={() => nouvelOnglet()}><Plus className="ico" /></button>}
       </div>
       <div className="barre-sources secondaire">
-        <button className="btn principal petit" disabled={!s.url} onClick={capturer} title="Sélectionne un passage dans la page, puis Citer (Ctrl Maj C)">
+        <button className="btn principal petit" disabled={!pageWeb} onClick={capturer} title="Sélectionne un passage dans la page, puis Citer (Ctrl Maj C)">
           <Quote className="ico" />Citer la sélection
         </button>
-        <button className="btn petit" disabled={!s.url} onClick={() => void invoke("sources_garder").catch(erreur)} title="Garder une copie lisible de la page dans le coffre, pour la lire hors ligne">
+        <button className="btn petit" disabled={!pageWeb} onClick={() => void invoke("sources_garder").catch(erreur)} title="Garder une copie lisible de la page dans le coffre, pour la lire hors ligne">
           <BookmarkPlus className="ico" />Garder la page
         </button>
         <span className="t3 titre-page">{s.titre}</span>

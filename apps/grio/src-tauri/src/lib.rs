@@ -17,6 +17,7 @@ mod coffre;
 mod extension;
 mod ia;
 mod pieces;
+mod documents;
 mod sens;
 
 macro_rules! commandes {
@@ -37,6 +38,8 @@ macro_rules! commandes {
             pieces::lire_piece,
             pieces::ranger_pieces,
             pieces::reconnaitre_texte,
+            documents::enregistrer_document,
+            documents::lire_document,
             sens::sens_etat,
             sens::sens_installer,
             sens::sens_annuler,
@@ -101,7 +104,9 @@ pub fn run() {
             sources::sources_exception,
             sources::sources_fermer,
             sources::sources_navigateur,
-            sources::sources_effacer_donnees
+            sources::sources_effacer_donnees,
+            sources::sources_ouvrir_document,
+            documents::ouvrir_document_systeme
         ]);
 
     #[cfg(mobile)]
