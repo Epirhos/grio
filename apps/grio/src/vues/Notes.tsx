@@ -13,6 +13,7 @@ import type { NoteBrouillon } from "../etat/types";
 import { Pastille, varCouleur } from "../composants/communs";
 import type { Aller } from "../navigation";
 import { Lexique } from "./Lexique";
+import { BoutonImporterNotes } from "../import/importer";
 
 const JOUR = 86_400_000;
 
@@ -65,6 +66,7 @@ export function Notes({ aller }: { aller: Aller }) {
           <button aria-pressed={mode === "carte"} onClick={() => setMode("carte")}>Carte des liens</button>
           <button aria-pressed={mode === "lexique"} onClick={() => setMode("lexique")}>Lexique</button>
         </div>
+        <BoutonImporterNotes ouvrir={(id) => aller({ nom: "note", id })} />
       </div>
       {filtres}
       {mode === "lexique" ? <Lexique q={q} garder={garder} aller={aller} /> : mode === "liste" ? <Liste q={q} garder={garder} parId={parId} aller={aller} index={index} /> : <Carte garder={garder} parId={parId} aller={aller} graphe={index.graphe()} />}

@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { useChoixFichiers } from "../import/importer";
 import { Markdown } from "@tiptap/markdown";
 import { Placeholder } from "@tiptap/extension-placeholder";
-import { BookA, BookOpen, Camera, ChartColumn, CircleHelp, Highlighter, Download, Globe, Heading2, Italic, LayoutDashboard, Link2, List, Lock, LockOpen, NotebookPen, Signature, Sigma, Strikethrough, Table2, Underline, Trash2, ListChecks } from "lucide-react";
+import { BookA, BookOpen, Camera, ChartColumn, CircleHelp, Highlighter, Download, Globe, Heading2, Italic, LayoutDashboard, Link2, List, Lock, LockOpen, NotebookPen, Signature, Sigma, Strikethrough, Table2, Underline, Trash2, ListChecks, FileUp } from "lucide-react";
 import { Outil, BarreTableau, insererGraphique } from "../editeur/Outils";
 import { FormulesTableau } from "../editeur/tableur";
 import { ApercuPlanche, Planche } from "../planche/Planche";
@@ -313,6 +314,14 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
     setLiaison(null);
   };
 
+  // Import dans la note ouverte (J49) : le texte du fichier s'insère au curseur.
+  const importFichier = useChoixFichiers((lus) => {
+    for (const l of lus) {
+      if (l.erreur || !l.r?.texte.trim()) { annoncer(`${l.nom} : ${l.erreur ?? l.r?.avertissement ?? "rien à importer."}`); continue; }
+      window.dispatchEvent(new CustomEvent("grio:inserer-markdown", { detail: `## ${l.r.titre}\n\n${l.r.texte}` }));
+      annoncer(`« ${l.nom} » importé dans la note.`);
+    }
+  }, false);
   // État des boutons (gras, souligné…) : recalculé à chaque changement de sélection.
   const marques = useEditorState({
     editor: editeur,
@@ -350,6 +359,8 @@ function Editeur({ id, texte, changer, aller, reformuler }: { id: string; texte:
             const { from, to } = editeur.state.selection;
             setFormule({ latex: editeur.state.doc.textBetween(from, to, " "), bloc: false, pos: null });
           }}><Sigma className="ico" /></Outil>
+          <Outil tip={importFichier.lecture ? "Lecture du fichier…" : "Importer un fichier ici : Markdown, texte, Word ou PDF"} faire={importFichier.ouvrir} desactive={importFichier.lecture}><FileUp className="ico" /></Outil>
+          {importFichier.element}
           {sourcesDisponible() && <Outil tip="Sources : lire un site à côté et citer un passage" faire={() => ouvrirSources()}><Globe className="ico" /></Outil>}
           <input ref={champPhoto} type="file" accept="image/*" capture="environment" hidden aria-hidden="true"
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void photoRef.current(f); }} />

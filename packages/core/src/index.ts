@@ -46,3 +46,4 @@ export * from "./voix.js";
 export * from "./formes.js";
 export * from "./tableur.js";
 export * from "./graphique.js";
+export * from "./importer.js";

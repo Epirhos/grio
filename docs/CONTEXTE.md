@@ -27,6 +27,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `guide.ts` — Guide (J44, ADR 0041) : le catalogue des fonctionnalités, versionné avec l'app.
 - `horloge.ts` — Horloge logique hybride (HLC) : un horodatage par modification, comparable entre appareils même si leurs horloges sont décalées (ADR 0009).
 - `ics.ts` — Lecture d'un calendrier iCalendar (.ics, RFC 5545) : export d'emploi du temps (CESI, Moodle, Google, Outlook).
+- `importer.ts` — Importer des fichiers dans les notes (J49, ADR 0046) : Markdown, texte, Word (.docx), PDF.
 - `index.ts` — (sans en-tête)
 - `lecture.ts` — Page gardée hors ligne (S5, J32, ADR 0029) : blocs lisibles extraits d'une page web → Markdown neutre.
 - `lexique.ts` — Lexique vivant (J12) et « reformule d'abord ».
@@ -142,6 +143,7 @@ Lire d'abord ce fichier, puis seulement les modules concernés ; les tests (pack
 - `formules/TexteFormules.tsx` — Texte court (question, réponse de carte) avec ses formules rendues (J18).
 - `formules/extension.ts` — Formules et tableaux dans l'éditeur (J18, ADR 0015).
 - `guide/Guide.tsx` — Guide (J44, ADR 0041) : catalogue des fonctionnalités, aide contextuelle « ? », raccourcis et gestes.
+- `import/importer.tsx` — Importer des fichiers (J49, ADR 0046) : Markdown, texte, Word, PDF → notes.
 - `main.tsx` — (sans en-tête)
 - `navigation.ts` — (sans en-tête)
 - `partage/Partage.tsx` — « Partager vers Grio » (J36, ADR 0033) : feuille courte à l'arrivée d'un partage Android.
