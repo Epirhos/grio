@@ -26,6 +26,7 @@
     }
   },
   "bundle": {
+    "copyright": "© 2026 Epirhos. Tous droits réservés. Utilisation gratuite.",
     "active": true,
     "targets": "all",
     "icon": [

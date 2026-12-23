@@ -50,3 +50,7 @@ Ou ouvrir directement `prototype/index.html` et redimensionner la fenêtre : arc
 | Outils MCP | [docs/03-architecture/connecteur-mcp.md](docs/03-architecture/connecteur-mcp.md) |
 | Sécurité | [docs/04-securite/modele-menaces.md](docs/04-securite/modele-menaces.md) |
 | Prochaines étapes | [docs/05-roadmap/phase-0-prototype.md](docs/05-roadmap/phase-0-prototype.md) |
+
+## Licence
+
+Grio est gratuit à utiliser, mais son code reste la propriété d'Epirhos : pas de copie, de modification ni de redistribution sans accord écrit. Détails dans [LICENSE](LICENSE).

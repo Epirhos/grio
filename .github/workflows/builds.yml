@@ -2,8 +2,11 @@
 # Aucun secret : pas de signature ni de publication. Les paquets sont joints au run (14 jours).
 name: Builds
 
-# Suspendu à la demande (23 déc.) : plus de build à chaque push ; lancement à la main (onglet Actions › Run workflow).
+# Pas de build à chaque push (23 déc.) : à la main (onglet Actions › Run workflow),
+# ou en poussant une étiquette « build-* » (toutes les plateformes, iOS compris).
 on:
+  push:
+    tags: ["build-*"]
   workflow_dispatch:
     inputs:
       ios:
@@ -118,7 +121,7 @@ jobs:
 
   ios:
     needs: verifier
-    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    if: startsWith(github.ref, 'refs/tags/build-') || (github.event_name == 'workflow_dispatch' && inputs.ios)
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -126,11 +129,22 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: aarch64-apple-ios-sim }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: apps/grio/src-tauri }
       - run: npm ci
-      - working-directory: apps/grio
+      # Le projet Xcode est généré par xcodegen ; --ci : aucune question interactive.
+      - name: Outils Xcode
+        run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Simulateur iOS
+        working-directory: apps/grio
+        shell: bash
+        # En cas d'échec, les lignes d'erreur deviennent des annotations lisibles sans droits d'administration.
         run: |
-          npx tauri ios init
-          npx tauri ios build --debug --target aarch64-sim
+          set -o pipefail
+          { npx tauri ios init --ci && npx tauri ios build --debug --target aarch64-sim --ci; } 2>&1 | tee ../../ios.log || {
+            grep -E "error(\[|:)|Error|failed|FAILED|panicked" ../../ios.log | grep -v "^warning" | head -25 | while IFS= read -r l; do echo "::error title=iOS::$l"; done
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: grio-ios-simulateur

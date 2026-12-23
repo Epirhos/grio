@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Grio : notes, tâches et temps reliés pour étudiants"
 edition = "2021"
 rust-version = "1.80"
+license-file = "../../../LICENSE"
+publish = false
 
 [lib]
 # staticlib et cdylib : nécessaires aux builds iOS et Android.

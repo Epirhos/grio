@@ -1,0 +1,38 @@
+Licence d'utilisation gratuite de Grio
+Copyright (c) 2026 Epirhos. Tous droits réservés.
+
+Grio (le « Logiciel ») comprend l'application, ses paquets d'installation, son
+code source et sa documentation. Il est la propriété exclusive d'Epirhos.
+
+1. Utilisation gratuite
+   Toute personne peut télécharger, installer et utiliser gratuitement le
+   Logiciel, à titre personnel, scolaire ou professionnel, sur autant
+   d'appareils qu'elle le souhaite.
+
+2. Ce qui n'est pas permis sans l'accord écrit d'Epirhos
+   a. copier, modifier, adapter ou traduire le code source, en tout ou partie ;
+   b. créer une œuvre dérivée, ou réutiliser le code dans un autre logiciel ;
+   c. vendre, louer, distribuer ou mettre en ligne le Logiciel, modifié ou non,
+      ailleurs que depuis ses canaux officiels ;
+   d. retirer ou altérer cette licence, le nom « Grio » ou les mentions de
+      propriété.
+   La consultation du code source sur la plateforme qui l'héberge ne donne
+   aucun de ces droits.
+
+3. Données
+   Les notes, tâches et fichiers créés avec le Logiciel appartiennent à leur
+   auteur. Epirhos n'en revendique aucun droit.
+
+4. Composants tiers
+   Le Logiciel inclut des bibliothèques libres (React, Tauri, TipTap, etc.).
+   Chacune reste soumise à sa propre licence, qui prévaut pour ce composant.
+
+5. Absence de garantie
+   Le Logiciel est fourni « tel quel », sans garantie d'aucune sorte. Dans les
+   limites permises par la loi, Epirhos ne peut être tenu responsable d'aucun
+   dommage né de son utilisation, y compris une perte de données.
+
+6. Droit applicable
+   Cette licence est régie par le droit français.
+
+Pour toute demande d'autorisation : ouvrir une issue sur le dépôt officiel.

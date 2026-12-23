@@ -1,5 +1,6 @@
 {
   "name": "grio",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "version": "0.0.0",
   "description": "Grio — notes, tâches et temps reliés pour étudiants. Local-first, multiplateforme (Tauri 2).",
