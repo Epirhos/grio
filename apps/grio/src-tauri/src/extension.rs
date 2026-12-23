@@ -31,7 +31,7 @@ pub async fn installer_extension_ia<R: Runtime>(app: AppHandle<R>) -> Result<(),
     let f = preparer(&app)?;
     #[cfg(target_os = "windows")] { let mut c = Command::new("explorer.exe"); c.arg(&f); lancer(c) }
     #[cfg(target_os = "macos")] { let mut c = Command::new("open"); c.arg(&f); lancer(c) }
-    #[cfg(all(unix, not(target_os = "macos"), not(target_os = "android")))] { let mut c = Command::new("xdg-open"); c.arg(&f); lancer(c) }
+    #[cfg(all(unix, not(target_os = "macos"), not(target_os = "android"), not(target_os = "ios")))] { let mut c = Command::new("xdg-open"); c.arg(&f); lancer(c) }
     #[cfg(any(target_os = "android", target_os = "ios"))] { let _ = f; Err("Disponible sur ordinateur seulement.".into()) }
 }
 
@@ -41,6 +41,6 @@ pub async fn montrer_extension_ia<R: Runtime>(app: AppHandle<R>) -> Result<(), S
     let f = preparer(&app)?;
     #[cfg(target_os = "windows")] { let mut c = Command::new("explorer.exe"); c.arg(format!("/select,{}", f.display())); lancer(c) }
     #[cfg(target_os = "macos")] { let mut c = Command::new("open"); c.arg("-R").arg(&f); lancer(c) }
-    #[cfg(all(unix, not(target_os = "macos"), not(target_os = "android")))] { let mut c = Command::new("xdg-open"); c.arg(f.parent().unwrap_or(&f)); lancer(c) }
+    #[cfg(all(unix, not(target_os = "macos"), not(target_os = "android"), not(target_os = "ios")))] { let mut c = Command::new("xdg-open"); c.arg(f.parent().unwrap_or(&f)); lancer(c) }
     #[cfg(any(target_os = "android", target_os = "ios"))] { let _ = f; Err("Disponible sur ordinateur seulement.".into()) }
 }
